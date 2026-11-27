@@ -1,0 +1,794 @@
+[
+  {
+    "id": "L01",
+    "note": "乾为天, no moving line, 八纯 六冲",
+    "values": [
+      7,
+      7,
+      7,
+      7,
+      7,
+      7
+    ],
+    "at": {
+      "year": 2026,
+      "month": 11,
+      "day": 19,
+      "hour": 20,
+      "minute": 0
+    },
+    "expected": {
+      "base": "乾为天",
+      "palace": "乾宫八纯",
+      "element": "金",
+      "shi": 6,
+      "ying": 3,
+      "tags": [
+        "六冲"
+      ],
+      "dayPillar": "丁酉",
+      "monthBranch": "亥",
+      "dayVoid": "辰巳",
+      "lines": [
+        "甲子水 子孙 朱雀",
+        "甲寅木 妻财 勾陈",
+        "甲辰土 父母 螣蛇 应 空",
+        "壬午火 官鬼 白虎",
+        "壬申金 兄弟 玄武",
+        "壬戌土 父母 青龙 世"
+      ],
+      "hidden": [],
+      "guaShen": "巳",
+      "moving": [],
+      "changed": null,
+      "changedLines": null,
+      "nuclear": "乾为天",
+      "useNineSix": null
+    },
+    "jishiyuAgrees": true
+  },
+  {
+    "id": "L02",
+    "note": "坤为地, no moving line, 八纯 六冲",
+    "values": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8
+    ],
+    "at": {
+      "year": 2026,
+      "month": 2,
+      "day": 4,
+      "hour": 9,
+      "minute": 15
+    },
+    "expected": {
+      "base": "坤为地",
+      "palace": "坤宫八纯",
+      "element": "土",
+      "shi": 6,
+      "ying": 3,
+      "tags": [
+        "六冲"
+      ],
+      "dayPillar": "己酉",
+      "monthBranch": "寅",
+      "dayVoid": "寅卯",
+      "lines": [
+        "乙未土 兄弟 螣蛇",
+        "乙巳火 父母 白虎",
+        "乙卯木 官鬼 玄武 应 空",
+        "癸丑土 兄弟 青龙",
+        "癸亥水 妻财 朱雀",
+        "癸酉金 子孙 勾陈 世"
+      ],
+      "hidden": [],
+      "guaShen": "亥",
+      "moving": [],
+      "changed": null,
+      "changedLines": null,
+      "nuclear": "坤为地",
+      "useNineSix": null
+    },
+    "jishiyuAgrees": true
+  },
+  {
+    "id": "L03",
+    "note": "乾 all six moving → 坤, 用九",
+    "values": [
+      9,
+      9,
+      9,
+      9,
+      9,
+      9
+    ],
+    "at": {
+      "year": 2025,
+      "month": 6,
+      "day": 21,
+      "hour": 12,
+      "minute": 0
+    },
+    "expected": {
+      "base": "乾为天",
+      "palace": "乾宫八纯",
+      "element": "金",
+      "shi": 6,
+      "ying": 3,
+      "tags": [
+        "六冲"
+      ],
+      "dayPillar": "辛酉",
+      "monthBranch": "午",
+      "dayVoid": "子丑",
+      "lines": [
+        "甲子水 子孙 白虎 ○ 空",
+        "甲寅木 妻财 玄武 ○",
+        "甲辰土 父母 青龙 应 ○",
+        "壬午火 官鬼 朱雀 ○",
+        "壬申金 兄弟 勾陈 ○",
+        "壬戌土 父母 螣蛇 世 ○"
+      ],
+      "hidden": [],
+      "guaShen": "巳",
+      "moving": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "changed": "坤为地",
+      "changedLines": [
+        "乙未 父母 回头克",
+        "乙巳 官鬼 生变爻(泄)",
+        "乙卯 妻财 回头克",
+        "癸丑 父母 生变爻(泄)",
+        "癸亥 子孙 生变爻(泄)",
+        "癸酉 兄弟 生变爻(泄)"
+      ],
+      "nuclear": "乾为天",
+      "useNineSix": "用九"
+    },
+    "jishiyuAgrees": true
+  },
+  {
+    "id": "L04",
+    "note": "坤 all six moving → 乾, 用六",
+    "values": [
+      6,
+      6,
+      6,
+      6,
+      6,
+      6
+    ],
+    "at": {
+      "year": 2024,
+      "month": 12,
+      "day": 31,
+      "hour": 23,
+      "minute": 30
+    },
+    "expected": {
+      "base": "坤为地",
+      "palace": "坤宫八纯",
+      "element": "土",
+      "shi": 6,
+      "ying": 3,
+      "tags": [
+        "六冲"
+      ],
+      "dayPillar": "己巳",
+      "monthBranch": "子",
+      "dayVoid": "戌亥",
+      "lines": [
+        "乙未土 兄弟 螣蛇 ×",
+        "乙巳火 父母 白虎 ×",
+        "乙卯木 官鬼 玄武 应 ×",
+        "癸丑土 兄弟 青龙 ×",
+        "癸亥水 妻财 朱雀 × 空",
+        "癸酉金 子孙 勾陈 世 ×"
+      ],
+      "hidden": [],
+      "guaShen": "亥",
+      "moving": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "changed": "乾为天",
+      "changedLines": [
+        "甲子 妻财 克变爻",
+        "甲寅 官鬼 回头生",
+        "甲辰 兄弟 克变爻",
+        "壬午 父母 回头生",
+        "壬申 子孙 回头生",
+        "壬戌 兄弟 回头生"
+      ],
+      "nuclear": "坤为地",
+      "useNineSix": "用六"
+    },
+    "jishiyuAgrees": true
+  },
+  {
+    "id": "L05",
+    "note": "天风姤 乾宫一世, 初爻 moving, 妻财 hidden under 二爻",
+    "values": [
+      6,
+      7,
+      7,
+      7,
+      7,
+      7
+    ],
+    "at": {
+      "year": 2026,
+      "month": 3,
+      "day": 15,
+      "hour": 7,
+      "minute": 40
+    },
+    "expected": {
+      "base": "天风姤",
+      "palace": "乾宫一世",
+      "element": "金",
+      "shi": 1,
+      "ying": 4,
+      "tags": [],
+      "dayPillar": "戊子",
+      "monthBranch": "卯",
+      "dayVoid": "午未",
+      "lines": [
+        "辛丑土 父母 勾陈 世 ×",
+        "辛亥水 子孙 螣蛇",
+        "辛酉金 兄弟 白虎",
+        "壬午火 官鬼 玄武 应 空",
+        "壬申金 兄弟 青龙",
+        "壬戌土 父母 朱雀"
+      ],
+      "hidden": [
+        "2:妻财甲寅"
+      ],
+      "guaShen": "午",
+      "moving": [
+        1
+      ],
+      "changed": "乾为天",
+      "changedLines": [
+        "甲子 子孙 克变爻",
+        "甲寅 妻财",
+        "甲辰 父母",
+        "壬午 官鬼",
+        "壬申 兄弟",
+        "壬戌 父母"
+      ],
+      "nuclear": "乾为天",
+      "useNineSix": null
+    },
+    "jishiyuAgrees": true
+  },
+  {
+    "id": "L06",
+    "note": "火地晋 乾宫游魂 世四",
+    "values": [
+      8,
+      8,
+      8,
+      9,
+      8,
+      7
+    ],
+    "at": {
+      "year": 2026,
+      "month": 8,
+      "day": 8,
+      "hour": 15,
+      "minute": 5
+    },
+    "expected": {
+      "base": "火地晋",
+      "palace": "乾宫游魂",
+      "element": "金",
+      "shi": 4,
+      "ying": 1,
+      "tags": [
+        "游魂"
+      ],
+      "dayPillar": "甲寅",
+      "monthBranch": "申",
+      "dayVoid": "子丑",
+      "lines": [
+        "乙未土 父母 青龙 应",
+        "乙巳火 官鬼 朱雀",
+        "乙卯木 妻财 勾陈",
+        "己酉金 兄弟 螣蛇 世 ○",
+        "己未土 父母 白虎",
+        "己巳火 官鬼 玄武"
+      ],
+      "hidden": [
+        "1:子孙甲子"
+      ],
+      "guaShen": "卯",
+      "moving": [
+        4
+      ],
+      "changed": "山地剥",
+      "changedLines": [
+        "乙未 父母",
+        "乙巳 官鬼",
+        "乙卯 妻财",
+        "丙戌 父母 回头生",
+        "丙子 子孙",
+        "丙寅 妻财"
+      ],
+      "nuclear": "水山蹇",
+      "useNineSix": null
+    },
+    "jishiyuAgrees": true
+  },
+  {
+    "id": "L07",
+    "note": "火天大有 乾宫归魂 世三, two moving",
+    "values": [
+      7,
+      9,
+      7,
+      7,
+      8,
+      9
+    ],
+    "at": {
+      "year": 2023,
+      "month": 1,
+      "day": 22,
+      "hour": 10,
+      "minute": 0
+    },
+    "expected": {
+      "base": "火天大有",
+      "palace": "乾宫归魂",
+      "element": "金",
+      "shi": 3,
+      "ying": 6,
+      "tags": [
+        "归魂"
+      ],
+      "dayPillar": "庚辰",
+      "monthBranch": "丑",
+      "dayVoid": "申酉",
+      "lines": [
+        "甲子水 子孙 白虎",
+        "甲寅木 妻财 玄武 ○",
+        "甲辰土 父母 青龙 世",
+        "己酉金 兄弟 朱雀 空",
+        "己未土 父母 勾陈",
+        "己巳火 官鬼 螣蛇 应 ○"
+      ],
+      "hidden": [],
+      "guaShen": "寅",
+      "moving": [
+        2,
+        6
+      ],
+      "changed": "雷火丰",
+      "changedLines": [
+        "己卯 妻财",
+        "己丑 父母 克变爻",
+        "己亥 子孙",
+        "庚午 官鬼",
+        "庚申 兄弟",
+        "庚戌 父母 生变爻(泄)"
+      ],
+      "nuclear": "泽天夬",
+      "useNineSix": null
+    },
+    "jishiyuAgrees": true
+  },
+  {
+    "id": "L08",
+    "note": "地水师 坎宫归魂, still",
+    "values": [
+      8,
+      7,
+      8,
+      8,
+      8,
+      8
+    ],
+    "at": {
+      "year": 2026,
+      "month": 11,
+      "day": 1,
+      "hour": 18,
+      "minute": 20
+    },
+    "expected": {
+      "base": "地水师",
+      "palace": "坎宫归魂",
+      "element": "水",
+      "shi": 3,
+      "ying": 6,
+      "tags": [
+        "归魂"
+      ],
+      "dayPillar": "己卯",
+      "monthBranch": "戌",
+      "dayVoid": "申酉",
+      "lines": [
+        "戊寅木 子孙 螣蛇",
+        "戊辰土 官鬼 白虎",
+        "戊午火 妻财 玄武 世",
+        "癸丑土 官鬼 青龙",
+        "癸亥水 兄弟 朱雀",
+        "癸酉金 父母 勾陈 应 空"
+      ],
+      "hidden": [],
+      "guaShen": "申",
+      "moving": [],
+      "changed": null,
+      "changedLines": null,
+      "nuclear": "地雷复",
+      "useNineSix": null
+    },
+    "jishiyuAgrees": true
+  },
+  {
+    "id": "L09",
+    "note": "泽雷随 震宫归魂, three moving",
+    "values": [
+      9,
+      6,
+      8,
+      9,
+      7,
+      8
+    ],
+    "at": {
+      "year": 2022,
+      "month": 9,
+      "day": 10,
+      "hour": 4,
+      "minute": 50
+    },
+    "expected": {
+      "base": "泽雷随",
+      "palace": "震宫归魂",
+      "element": "木",
+      "shi": 3,
+      "ying": 6,
+      "tags": [
+        "归魂"
+      ],
+      "dayPillar": "丙寅",
+      "monthBranch": "酉",
+      "dayVoid": "戌亥",
+      "lines": [
+        "庚子水 父母 朱雀 ○",
+        "庚寅木 兄弟 勾陈 ×",
+        "庚辰土 妻财 螣蛇 世",
+        "丁亥水 父母 白虎 ○ 空",
+        "丁酉金 官鬼 玄武",
+        "丁未土 妻财 青龙 应"
+      ],
+      "hidden": [
+        "4:子孙庚午"
+      ],
+      "guaShen": "申",
+      "moving": [
+        1,
+        2,
+        4
+      ],
+      "changed": "坎为水",
+      "changedLines": [
+        "戊寅 兄弟 生变爻(泄)",
+        "戊辰 妻财 克变爻",
+        "戊午 子孙",
+        "戊申 官鬼 回头生",
+        "戊戌 妻财",
+        "戊子 父母"
+      ],
+      "nuclear": "风山渐",
+      "useNineSix": null
+    },
+    "jishiyuAgrees": true
+  },
+  {
+    "id": "L10",
+    "note": "山雷颐 巽宫游魂, 二 and 五 moving",
+    "values": [
+      7,
+      6,
+      8,
+      8,
+      6,
+      7
+    ],
+    "at": {
+      "year": 2026,
+      "month": 5,
+      "day": 5,
+      "hour": 13,
+      "minute": 0
+    },
+    "expected": {
+      "base": "山雷颐",
+      "palace": "巽宫游魂",
+      "element": "木",
+      "shi": 4,
+      "ying": 1,
+      "tags": [
+        "游魂"
+      ],
+      "dayPillar": "己卯",
+      "monthBranch": "辰",
+      "dayVoid": "申酉",
+      "lines": [
+        "庚子水 父母 螣蛇 应",
+        "庚寅木 兄弟 白虎 ×",
+        "庚辰土 妻财 玄武",
+        "丙戌土 妻财 青龙 世",
+        "丙子水 父母 朱雀 ×",
+        "丙寅木 兄弟 勾陈"
+      ],
+      "hidden": [
+        "3:官鬼辛酉",
+        "5:子孙辛巳"
+      ],
+      "guaShen": "酉",
+      "moving": [
+        2,
+        5
+      ],
+      "changed": "风泽中孚",
+      "changedLines": [
+        "丁巳 子孙",
+        "丁卯 兄弟 化进神",
+        "丁丑 妻财",
+        "辛未 妻财",
+        "辛巳 子孙 克变爻",
+        "辛卯 兄弟"
+      ],
+      "nuclear": "坤为地",
+      "useNineSix": null
+    },
+    "jishiyuAgrees": true
+  },
+  {
+    "id": "L11",
+    "note": "雷天大壮 坤宫四世 六冲, 四 and 上 moving",
+    "values": [
+      7,
+      7,
+      7,
+      9,
+      8,
+      6
+    ],
+    "at": {
+      "year": 2021,
+      "month": 2,
+      "day": 3,
+      "hour": 22,
+      "minute": 10
+    },
+    "expected": {
+      "base": "雷天大壮",
+      "palace": "坤宫四世",
+      "element": "土",
+      "shi": 4,
+      "ying": 1,
+      "tags": [
+        "六冲"
+      ],
+      "dayPillar": "壬午",
+      "monthBranch": "丑",
+      "dayVoid": "申酉",
+      "lines": [
+        "甲子水 妻财 玄武 应",
+        "甲寅木 官鬼 青龙",
+        "甲辰土 兄弟 朱雀",
+        "庚午火 父母 勾陈 世 ○",
+        "庚申金 子孙 螣蛇 空",
+        "庚戌土 兄弟 白虎 ×"
+      ],
+      "hidden": [],
+      "guaShen": "卯",
+      "moving": [
+        4,
+        6
+      ],
+      "changed": "山天大畜",
+      "changedLines": [
+        "甲子 妻财",
+        "甲寅 官鬼",
+        "甲辰 兄弟",
+        "丙戌 兄弟 生变爻(泄)",
+        "丙子 妻财",
+        "丙寅 官鬼 回头克"
+      ],
+      "nuclear": "泽天夬",
+      "useNineSix": null
+    },
+    "jishiyuAgrees": true
+  },
+  {
+    "id": "L12",
+    "note": "地天泰 坤宫三世 六合, still",
+    "values": [
+      7,
+      7,
+      7,
+      8,
+      8,
+      8
+    ],
+    "at": {
+      "year": 2026,
+      "month": 7,
+      "day": 1,
+      "hour": 6,
+      "minute": 30
+    },
+    "expected": {
+      "base": "地天泰",
+      "palace": "坤宫三世",
+      "element": "土",
+      "shi": 3,
+      "ying": 6,
+      "tags": [
+        "六合"
+      ],
+      "dayPillar": "丙子",
+      "monthBranch": "午",
+      "dayVoid": "申酉",
+      "lines": [
+        "甲子水 妻财 朱雀",
+        "甲寅木 官鬼 勾陈",
+        "甲辰土 兄弟 螣蛇 世",
+        "癸丑土 兄弟 白虎",
+        "癸亥水 妻财 玄武",
+        "癸酉金 子孙 青龙 应 空"
+      ],
+      "hidden": [
+        "2:父母乙巳"
+      ],
+      "guaShen": "寅",
+      "moving": [],
+      "changed": null,
+      "changedLines": null,
+      "nuclear": "雷泽归妹",
+      "useNineSix": null
+    },
+    "jishiyuAgrees": true
+  },
+  {
+    "id": "L13",
+    "note": "地火明夷 坎宫游魂, five moving",
+    "values": [
+      9,
+      6,
+      9,
+      6,
+      6,
+      8
+    ],
+    "at": {
+      "year": 2019,
+      "month": 4,
+      "day": 30,
+      "hour": 1,
+      "minute": 0
+    },
+    "expected": {
+      "base": "地火明夷",
+      "palace": "坎宫游魂",
+      "element": "水",
+      "shi": 4,
+      "ying": 1,
+      "tags": [
+        "游魂"
+      ],
+      "dayPillar": "丁酉",
+      "monthBranch": "辰",
+      "dayVoid": "辰巳",
+      "lines": [
+        "己卯木 子孙 朱雀 应 ○",
+        "己丑土 官鬼 勾陈 ×",
+        "己亥水 兄弟 螣蛇 ○",
+        "癸丑土 官鬼 白虎 世 ×",
+        "癸亥水 兄弟 玄武 ×",
+        "癸酉金 父母 青龙"
+      ],
+      "hidden": [
+        "3:妻财戊午"
+      ],
+      "guaShen": "酉",
+      "moving": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "changed": "泽水困",
+      "changedLines": [
+        "戊寅 子孙 化退神",
+        "戊辰 官鬼 化进神",
+        "戊午 妻财 克变爻",
+        "丁亥 兄弟 克变爻",
+        "丁酉 父母 回头生",
+        "丁未 官鬼"
+      ],
+      "nuclear": "雷水解",
+      "useNineSix": null
+    },
+    "jishiyuAgrees": true
+  },
+  {
+    "id": "L14",
+    "note": "水火既济 坎宫三世, 三爻 moving",
+    "values": [
+      7,
+      8,
+      9,
+      8,
+      7,
+      8
+    ],
+    "at": {
+      "year": 2026,
+      "month": 11,
+      "day": 19,
+      "hour": 19,
+      "minute": 36
+    },
+    "expected": {
+      "base": "水火既济",
+      "palace": "坎宫三世",
+      "element": "水",
+      "shi": 3,
+      "ying": 6,
+      "tags": [],
+      "dayPillar": "丁酉",
+      "monthBranch": "亥",
+      "dayVoid": "辰巳",
+      "lines": [
+        "己卯木 子孙 朱雀",
+        "己丑土 官鬼 勾陈",
+        "己亥水 兄弟 螣蛇 世 ○",
+        "戊申金 父母 白虎",
+        "戊戌土 官鬼 玄武",
+        "戊子水 兄弟 青龙 应"
+      ],
+      "hidden": [
+        "3:妻财戊午"
+      ],
+      "guaShen": "寅",
+      "moving": [
+        3
+      ],
+      "changed": "水雷屯",
+      "changedLines": [
+        "庚子 兄弟",
+        "庚寅 子孙",
+        "庚辰 官鬼 回头克",
+        "戊申 父母",
+        "戊戌 官鬼",
+        "戊子 兄弟"
+      ],
+      "nuclear": "火水未济",
+      "useNineSix": null
+    },
+    "jishiyuAgrees": true
+  }
+]

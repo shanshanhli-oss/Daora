@@ -25,7 +25,12 @@
     "v2:screenshots": "node tests/v2-visual.mjs",
     "test:all": "npm run test:bazi && npm run test:v2 && npm run test:landing-static && npm run journey:test && npm run test:ui && npm run test:standalone && npm run test:landing",
     "verify:release": "npm run build:all && npm run test:all",
-    "package:handoff": "node scripts/package.mjs"
+    "package:handoff": "node scripts/package.mjs",
+    "test": "bash scripts/test-platform.sh",
+    "test:platform-ui": "node tests/platform-ui.mjs",
+    "lint": "eslint src/platform src/divination src/ai tests/platform-ui.mjs scripts/platform-lighthouse.mjs",
+    "format:platform": "prettier --single-quote --print-width 120 --write \"src/platform/*.{js,css}\" \"src/divination/*.js\" \"src/ai/*.js\" tests/mingpan.test.mjs tests/platform-ui.mjs tests/platform-content.test.mjs tests/trigram-ring.test.mjs",
+    "test:platform-lighthouse": "node scripts/platform-lighthouse.mjs"
   },
   "dependencies": {
     "iztro": "^2.5.7",
@@ -34,9 +39,14 @@
     "three": "^0.180.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "esbuild": "^0.28.2",
+    "eslint": "^10.15.0",
+    "globals": "^17.14.0",
     "i18n-iso-countries": "^7.14.0",
+    "lighthouse": "^13.6.0",
     "playwright": "^1.65.0",
+    "prettier": "^3.10.1",
     "vite": "^7.3.7"
   },
   "engines": {

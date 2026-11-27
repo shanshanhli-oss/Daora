@@ -1,18 +1,8 @@
+import { TRIGRAMS, XIANTIAN_RING } from '../divination/core.js';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const BRANCHES = '子丑寅卯辰巳午未申酉戌亥';
-const TRIGRAMS = [
-  { angle: 0, bits: [0, 1, 0] },
-  { angle: 45, bits: [0, 0, 1] },
-  { angle: 90, bits: [1, 0, 0] },
-  { angle: 135, bits: [0, 1, 1] },
-  { angle: 180, bits: [1, 0, 1] },
-  { angle: 225, bits: [0, 0, 0] },
-  { angle: 270, bits: [1, 1, 0] },
-  { angle: 315, bits: [1, 1, 1] },
-];
-
 function paintCompass() {
   const size = 1024;
   const canvas = document.createElement('canvas');
@@ -52,7 +42,9 @@ function paintCompass() {
     g.fillText(BRANCHES[i], 0, 0);
     g.restore();
   }
-  TRIGRAMS.forEach(({ angle, bits }) => {
+  XIANTIAN_RING.forEach((name, index) => {
+    const angle = index * 45;
+    const bits = TRIGRAMS[name].lines;
     const rad = (angle * Math.PI) / 180 - Math.PI / 2;
     g.save();
     g.translate(c + Math.cos(rad) * 338, c + Math.sin(rad) * 338);
