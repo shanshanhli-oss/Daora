@@ -22,7 +22,7 @@ const BRANCH_ELEMENT = { 子: '水', 丑: '土', 寅: '木', 卯: '木', 辰: '�
 const ELEMENT_ORDER = ['木', '火', '土', '金', '水'];
 
 /** Each branch totals 10. Stems score 10 each, so stems and branches weigh the same. */
-const HIDDEN_STEMS = {
+export const HIDDEN_STEMS = {
   子: [['癸', 10]],
   丑: [['己', 6], ['癸', 3], ['辛', 1]],
   寅: [['甲', 6], ['丙', 3], ['戊', 1]],
@@ -118,13 +118,25 @@ export function resolveZonedTime({ year, month, day, hour, minute, second = 0 },
   if (!isValidTimeZone(timeZone)) throw new Error(`Unknown timezone: ${timeZone}`);
   const desired = Date.UTC(year, month - 1, day, hour, minute, second);
   const found = new Set();
-  for (let delta = -18; delta <= 18; delta += 1) {
+  const offsets = new Set();
+  for (let delta = -30; delta <= 30; delta += 1) {
     const probe = desired + delta * 3600000;
-    const candidate = desired - offsetMilliseconds(probe, timeZone);
+    const offset = offsetMilliseconds(probe, timeZone);
+    offsets.add(offset);
+    const candidate = desired - offset;
     if (wallKey(partsInZone(candidate, timeZone)) === desired) found.add(candidate);
   }
   const occurrences = [...found].sort((a, b) => a - b).map((ms) => new Date(ms));
-  if (occurrences.length === 0) return { status: 'nonexistent', occurrences };
+  if (occurrences.length === 0) {
+    const interpretations = [...offsets].map((offset) => ({
+      utc: new Date(desired - offset),
+      offset,
+      drift: wallKey(partsInZone(desired - offset, timeZone)) - desired,
+    }));
+    const before = interpretations.filter(({ drift }) => drift > 0).sort((a, b) => a.drift - b.drift)[0];
+    const after = interpretations.filter(({ drift }) => drift < 0).sort((a, b) => b.drift - a.drift)[0];
+    return { status: 'nonexistent', occurrences, interpretations: [before, after].filter(Boolean) };
+  }
   if (occurrences.length === 1) return { status: 'unique', utc: occurrences[0], occurrences };
   return { status: 'ambiguous', occurrences };
 }
@@ -159,6 +171,7 @@ export function formatInZone(date, timeZone) {
 }
 
 function prettyOffset(name) {
+  if (name === 'GMT' || name === 'UTC') return 'UTC+0';
   const match = String(name).match(/([+-])(\d{1,2})(?::?(\d{2}))?/);
   if (!match) return name || '';
   const minutes = match[3] && match[3] !== '00' ? `:${match[3]}` : '';
@@ -204,6 +217,7 @@ export function trueSolarTime(beijing, longitude) {
 function countElements(pillars) {
   const counts = { 金: 0, 木: 0, 水: 0, 火: 0, 土: 0 };
   for (const key of ['year', 'month', 'day', 'hour']) {
+    if (!pillars[key]) continue;
     const [stem, branch] = [...pillars[key]];
     counts[STEM_ELEMENT[stem]] += 1;
     counts[BRANCH_ELEMENT[branch]] += 1;
@@ -232,6 +246,7 @@ function emptyScores() {
 export function rawElementScores(pillars) {
   const scores = emptyScores();
   for (const key of ['year', 'month', 'day', 'hour']) {
+    if (!pillars[key]) continue;
     const [stem, branch] = [...pillars[key]];
     scores[STEM_ELEMENT[stem]] += 10;
     for (const [hidden, weight] of HIDDEN_STEMS[branch]) scores[STEM_ELEMENT[hidden]] += weight;

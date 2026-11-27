@@ -1,3 +1,4 @@
+import { TRIGRAMS, XIANTIAN_RING } from './divination/core.js';
 import * as THREE from 'three';
 import { textTexture } from './materials.js';
 
@@ -13,16 +14,14 @@ export function createBagua() {
   // Small engraved ticks and compass directions.
   ctx.strokeStyle='#b19561';ctx.lineWidth=3;
   for(let i=0;i<64;i++){ctx.save();ctx.rotate(i/64*Math.PI*2);ctx.beginPath();ctx.moveTo(0,-712);ctx.lineTo(0,i%8===0?-690:-702);ctx.stroke();ctx.restore();}
-  const names=['乾','兑','离','震','巽','坎','艮','坤'];
-  const binaries=[[1,1,1],[1,1,0],[1,0,1],[1,0,0],[0,1,1],[0,1,0],[0,0,1],[0,0,0]];
   ctx.font='48px "Noto Serif CJK SC", serif';ctx.textAlign='center';ctx.textBaseline='middle';
   for(let i=0;i<8;i++) {
     ctx.save();ctx.rotate(i/8*Math.PI*2);
-    ctx.fillStyle='#ae915d';ctx.fillText(names[i],0,-642);
+    ctx.fillStyle='#ae915d';ctx.fillText(XIANTIAN_RING[i],0,-642);
     for(let line=0;line<3;line++) {
-      const y=-592+line*30;
+      const y=-532-line*30;
       ctx.fillStyle='#a98b56';
-      if(binaries[i][line])ctx.fillRect(-75,y-6,150,12);
+      if(TRIGRAMS[XIANTIAN_RING[i]].lines[line])ctx.fillRect(-75,y-6,150,12);
       else {ctx.fillRect(-75,y-6,65,12);ctx.fillRect(10,y-6,65,12);}
     }
     ctx.restore();
