@@ -827,21 +827,9 @@ root.addEventListener('input', async (event) => {
     document.querySelector('#cities').innerHTML = '';
     const entered = field.value.trim().toLowerCase();
     if (!entered) return;
-    geo ||= await import('../geo/places.json', { with: { type: 'json' } });
+    geo ||= await import('../geo.js');
     if (!field.isConnected || field.value.trim().toLowerCase() !== entered) return;
-    const { cities, tz } = geo.default;
-    cityOptions = cities
-      .filter((row) =>
-        [row[3], row[4], row[5]].some((name) =>
-          name
-            ?.normalize('NFD')
-            .replace(/\p{Diacritic}/gu, '')
-            .toLowerCase()
-            .startsWith(entered),
-        ),
-      )
-      .slice(0, 12)
-      .map((row) => ({ id: row[0], name: row[3], zh: row[5], lon: row[7], tz: tz[row[8]] }));
+    cityOptions = geo.searchWorldCities(entered);
     document.querySelector('#cities').innerHTML = cityOptions.length
       ? `<label>${tr('选择城市', 'Choose a city')}<select name="city"><option value="">—</option>
       ${cityOptions.map((city) => `<option value="${city.id}">${html(tr(city.zh || city.name, city.name))} · ${html(city.tz)}</option>`).join('')}</select></label>`

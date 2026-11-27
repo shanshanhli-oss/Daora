@@ -42,6 +42,6 @@ Set `CHROME_PATH` to use an installed Chrome for browser checks. To regenerate s
 
 - Clean locked install, lint, default build and `/Daora/` build passed.
 - 157 unit tests passed, including 64 chart cases and 40 divination-engine cases.
-- 156 Playwright route and interaction checks passed. Axe reported zero serious or critical findings on the 18 scanned routes.
+- 156 Playwright route and interaction checks passed on each local server, development and production. Axe reported zero serious or critical findings on the 18 scanned routes.
 - Lighthouse mobile performance in the local run was 95 for Opening, 98 for My Space and 100 for Life Chart.
 - [Route screenshot contact sheet](preview-screenshots/platform-v1/contact-sheet.jpg) and [390px cycle timeline](preview-screenshots/platform-v1/chart-cycles-en-390.jpg).
