@@ -15,7 +15,10 @@ const role = params.get('role') === 'shifu' ? 'shifu' : 'client';
 const shifu = role === 'shifu';
 const store = shifu ? null : consentStore(localStorage);
 const sampleTime = new Date('2026-11-28T19:30:24Z').getTime();
-const chatSamples = () => samples.map((line, i) => ({ ...line, id: 'sample-' + i, at: sampleTime + i * 30000 }));
+const chatSamples = () =>
+  samples
+    .toSorted((a, b) => a.minute - b.minute)
+    .map((line) => ({ ...line, id: 'sample-' + line.minute, at: sampleTime + ((line.minute - 30) * 60 - 24) * 1000 }));
 const now = () => Date.now();
 const state = {
   role,
@@ -23,7 +26,7 @@ const state = {
   room: params.get('room') || 'sample',
   peer: shifu ? 'client' : 'shifu',
   billing: initialBilling(),
-  sync: 'syncing',
+  sync: 'waiting',
   annotations: new Map(),
   messages: chatSamples(),
   both: params.has('both') ? params.get('both') === '1' : shifu,
@@ -39,7 +42,6 @@ const adapter = realtime();
 let stream;
 let toastTimer;
 let pointer;
-let ignoredHello = false;
 
 function route() {
   const target = location.hash.slice(1) || 'hub';
@@ -50,9 +52,16 @@ function route() {
 
 function seedBilling(stage) {
   const tick = now();
-  state.billing = billing(initialBilling(), { type: 'test', now: tick - (stage === 'testing' ? 12000 : 36000) });
+  state.demoTesting = stage === 'testing';
+  state.sampleBillingAt = stage === 'billing';
+  const room = ['room', 'media', 'translation', 'translation-preview', 'annotation', 'report'].includes(route());
+  const elapsed = room ? 728000 : 6000;
+  state.billing = billing(initialBilling(), {
+    type: 'test',
+    now: tick - (stage === 'billing' ? elapsed + 30000 : stage === 'testing' ? 12000 : 36000),
+  });
   if (stage === 'failed') state.billing = billing(state.billing, { type: 'fail', now: tick });
-  if (stage === 'billing') for (const side of ['client', 'shifu']) applyBill('ready', { now: tick - 6000 }, side);
+  if (stage === 'billing') for (const side of ['client', 'shifu']) applyBill('ready', { now: tick - elapsed }, side);
 }
 
 function enter() {
@@ -60,7 +69,8 @@ function enter() {
   state.reply = false;
   if (state.route === 'precall' && state.billing.stage === 'idle') start();
   if (state.route === 'report') {
-    const sample = chatSamples().map((line, i) => ({ ...line, flagged: i === 1 }));
+    const firstLine = Date.parse('2026-11-28T21:07:00Z');
+    const sample = Array.from({ length: 3 }, (_, i) => ({ at: firstLine + i * 60000, flagged: true }));
     state.evidence = evidence(sample, sample[1].at);
   }
   draw();
@@ -106,6 +116,8 @@ function billEvent(type, payload = { now: now() }) {
   draw();
 }
 function start(voice = false) {
+  state.sampleBillingAt = false;
+  state.demoTesting = false;
   if (voice) changeMode(1);
   billEvent('test', { now: now(), voice });
   go('precall');
@@ -133,12 +145,8 @@ for (const type of ['test', 'ready', 'fail', 'end'])
     draw();
   });
 adapter.on('hello', () => {
-  if (!ignoredHello) {
-    ignoredHello = true;
-    adapter.send('hello');
-    if (state.billing.stage === 'testing') adapter.send('test', { now: state.billing.testAt });
-  }
-  draw();
+  adapter.send('pulse');
+  if (state.billing.stage === 'testing') adapter.send('test', { now: state.billing.testAt });
 });
 adapter.on('tool', ({ tool }, side) => {
   if (side !== 'shifu' || !Number.isInteger(tool) || tool < 0 || tool > 3) return;
@@ -233,8 +241,8 @@ function appendChat(line) {
     list.scrollTop = list.scrollHeight;
   }
 }
-function sendChat(text) {
-  const line = { ...mockTranslation.translate(text, english ? 'en' : 'zh'), id: crypto.randomUUID(), at: now() };
+function sendChat(text, source = english || !shifu ? 'en' : 'zh') {
+  const line = { ...mockTranslation.translate(text, source), source, id: crypto.randomUUID(), at: now() };
   appendChat({ ...line, role });
   adapter.send('chat', line);
 }
@@ -361,7 +369,8 @@ root.addEventListener('click', ({ target }) => {
     }
     case 'sample-chat': {
       const line = samples.find((sample) => sample.role === role);
-      sendChat(english ? line.en : line.zh);
+      const source = shifu ? 'zh' : 'en';
+      sendChat(line[source], source);
       break;
     }
     case 'txt':
@@ -475,7 +484,9 @@ setInterval(() => {
       node.textContent = clock(state.billing.stage === 'billing' ? state.elapsed : state.left);
   });
   root.querySelectorAll('[data-sync]').forEach((node) => {
-    node.textContent = syncCopy(adapter.status);
+    if (node.dataset.sync === adapter.status) return;
+    node.dataset.sync = adapter.status;
+    node.innerHTML = syncCopy(adapter.status);
   });
 }, 250);
 

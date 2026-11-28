@@ -1,14 +1,33 @@
 export const samples = [
   {
     role: 'shifu',
-    zh: '你月柱里的午火，传统上看作你所处的环境。我们一起看看。',
-    en: 'I marked 午火 in your month pillar. Traditionally it stands for your surroundings. Let’s look at it together.',
+    minute: 33,
+    zh: '我在盘上圈了月柱的午火，传统上看作你所处的环境，我们一起看。',
+    en: "I've circled 午火 in your month pillar. Traditionally it stands for your surroundings. Let's look at it together.",
   },
-  { role: 'client', zh: '所以这不是在说我能不能通过？', en: 'So it’s more than a yes or no?' },
+  {
+    role: 'client',
+    minute: 31,
+    zh: '我在考虑明年换工作，可以一起看看吗？',
+    en: "I've been thinking about changing jobs next year. Could we look at it together?",
+  },
   {
     role: 'shifu',
-    zh: '命盘是一个视角，决定还在你自己。',
-    en: 'The chart is one way of looking. The decision is still yours.',
+    minute: 32,
+    zh: '好的。我们先看你现在的大运：戊寅（2023–2032），土在身后托着你，适合沉淀、把根扎稳。',
+    en: "Of course. Let's start with your current ten-year phase, 戊寅 (2023–2032): earth supports you from behind, a good time to settle and put down roots.",
+  },
+  {
+    role: 'client',
+    minute: 34,
+    zh: '所以更多是关于节奏，而不是是或否？',
+    en: "So it's more about pacing than a yes or no?",
+  },
+  {
+    role: 'shifu',
+    minute: 35,
+    zh: '是的。命盘是一个视角，决定还在你自己。',
+    en: 'Yes. The chart is one way of looking; the decision is still yours.',
   },
 ];
 export const mockTranslation = {

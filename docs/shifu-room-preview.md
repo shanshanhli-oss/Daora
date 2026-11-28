@@ -33,7 +33,7 @@ Direct preview fragments include `#precall` with `demo=testing|billing|failed`, 
 
 ## Adapter boundaries
 
-- **Realtime.** `realtime().connect(roomId, role)` opens a same-origin BroadcastChannel, with storage events as fallback. `send(type, payload)` posts an allowlisted envelope. `on(type, (payload, role) => ...)` returns an unsubscribe callback. `status` exposes `syncing`, `synced` or `disconnected`. Use the same surface for a future provider with server-authenticated roles, authoritative billing timestamps and reconnect/replay. Keep private consent and practitioner notes outside shared state. Annotation points use a normalized 500 × 400 coordinate plane.
+- **Realtime.** `realtime().connect(roomId, role)` opens a same-origin BroadcastChannel, with storage events as fallback. `send(type, payload)` posts an allowlisted envelope. `on(type, (payload, role) => ...)` returns an unsubscribe callback. `status` reports `waiting` until an opposite-role tab responds, `synced` while peer traffic is current and `disconnected` after 20 seconds without peer traffic. The annotation overview also illustrates the transient `syncing` treatment. Use the same surface for a future provider with server-authenticated roles, authoritative billing timestamps and reconnect/replay. Keep private consent and practitioner notes outside shared state. Annotation points use a normalized 500 × 400 coordinate plane.
 - **Translation.** `translate(text, language)` returns paired `{ zh, en }` text. The mock translates the approved sample lines in both directions and marks other lines as lacking a sample translation. A live provider would need an asynchronous wrapper at the send boundary and review of its retention and data processing terms.
 - **Media.** Mode changes are metadata. The device stream attaches to the local muted self tile. The preview has no remote media transport, recording or upload.
 
@@ -45,7 +45,14 @@ Direct preview fragments include `#precall` with `demo=testing|billing|failed`, 
 - `npm run test:platform-ui` checks Platform v1.
 - `npm run test:shifu-ui` checks both languages, 1440×900 and 390×844, both motion preferences, rendered copy, accessibility and interaction across two tabs. Set `SHIFU_URL` and `PLATFORM_URL` when serving outside the default CI base. Set `SHIFU_SCREENSHOTS=docs/preview-screenshots/shifu-room-v1` to refresh the image set.
 
-The screenshot directory contains the rendered previews and contact sheet. The layout uses the approved palette, artwork direction, desktop three-column room and mobile stacked room. Differences from the static frames include adaptive panel heights, local font fallbacks, simplified silhouettes and controls, the shared platform pillar component, and separate controls for demo navigation and device permissions. Translation and annotation overview panels adapt to one column on narrow screens. The consent switch withdraws immediately, following the locked one-step rule.
+The screenshot directory contains 38 captures and a contact sheet. The 28 approved frames were paired with their matching app captures. The extra images cover alternate widths and annotations received over the same-origin transport.
+
+- Live clocks follow the billing state machine. A seeded timing example starts at 0:06 in the pre-call check or 12:08 in the room. A sandbox tab with no peer shows **等待对方加入 · Waiting**. The live annotation captures show the connected state.
+- The room uses the Platform pillar component and computed sample data. Annotation points remain normalized and tags sit above the stroke, clear of the row-label gutter. The approved stroke positions and illustrated strokes are approximate.
+- Secondary captions prefer EB Garamond with local serif fallbacks. The repository does not bundle EB Garamond. Self and peer tiles use CSS silhouettes, sample initials and simulated speaking indicators.
+- Content can scroll at both widths. Mobile keeps accessible demo links and adds clearance beneath the fixed controls. Mobile also retains quiet access to language, back, and settings controls. Comparison and status overviews stack on narrow screens.
+- Feedback and safety statuses use interactive example transitions. The report form selects one reason and shows three masked sample lines. The reported-user notice offers a reply and appeal. Privacy withdrawal takes effect on one switch action and uses the shared browser store.
+- The draft pre-call and privacy language reflects what the preview actually handles. The free-check duration is 30 seconds in the example state machine. The billing frame’s 24-second free segment is part of the seeded example display.
 
 ## Preview limitations and legal review
 
@@ -58,8 +65,8 @@ The screenshot directory contains the rendered previews and contact sheet. The l
 | Check | Result |
 | --- | --- |
 | Unit | 168 passed, including 11 Shifu tests |
-| Existing regression suite | 41 focused unit checks and all journey, sanctuary, standalone and landing smoke checks passed |
+| Existing regression suite | 41 focused unit checks and all journey, sanctuary, standalone and landing smoke checks passed with Chrome’s reduced-motion preference. Under default motion, the journey regression timed out on the return transition. |
 | Platform UI | 156 route and interaction checks, 18 axe scans |
-| Shifu UI | 144 route checks, 12 interaction checks, 144 axe scans |
-| Lighthouse mobile | Hub 100 performance and 100 accessibility. Room 100 performance and 100 accessibility. |
+| Shifu UI | 144 route checks, 13 interaction checks, 144 axe scans |
+| Lighthouse mobile | Prior pass measured 100 performance and 100 accessibility on both hub and room. Fidelity pass did not rerun Lighthouse. |
 | Builds and lint | Passed |

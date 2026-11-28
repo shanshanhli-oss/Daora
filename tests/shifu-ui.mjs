@@ -105,6 +105,9 @@ try {
   const shifu = await context.newPage();
   const open = (page, query) => page.goto(`${base}?lang=en&room=qa&${query}#precall`);
   await open(client, 'role=client');
+  const sync = (page, status) => page.locator(`[data-sync="${status}"]`);
+  await client.locator('[data-billing="testing"]').waitFor();
+  assert.equal(await sync(client, 'synced').count(), 0);
   await open(shifu, 'role=shifu');
   assert.ok(await action(client, 'ready').isDisabled());
   await client.locator('.demo summary').click();
@@ -117,10 +120,22 @@ try {
   functional++;
   await action(client, 'room').click();
   await action(shifu, 'room').click();
+  await sync(client, 'synced').waitFor();
+  await sync(shifu, 'synced').waitFor();
   await action(shifu, 'tool-1').click();
   await client.getByText('Shared chart · Zi Wei', { exact: true }).waitFor();
   await action(shifu, 'tool-0').click();
   await client.getByText('Shared chart · BaZi', { exact: true }).waitFor();
+  functional++;
+  const lone = await context.newPage();
+  await lone.goto(base + '?lang=en&room=solo#room');
+  await sync(lone, 'waiting').getByText('Waiting', { exact: true }).waitFor();
+  await lone.setViewportSize({ width: 390, height: 844 });
+  const demoSummary = lone.locator('.live .demo summary');
+  await demoSummary.click();
+  await action(lone, 'both').click();
+  await stages(lone, 'billing').waitFor();
+  await lone.close();
   functional++;
   await action(shifu, 'ink-1').click();
   const box = await shifu.locator('.ink').boundingBox();
@@ -136,9 +151,11 @@ try {
     await client.setViewportSize({ width: 1440, height: 900 });
   }
   functional++;
+  const sampleCount = await client.locator('.bubble').count();
+  await shifu.locator('.live .demo summary').click();
   await action(shifu, 'sample-chat').click();
-  await client.waitForFunction(() => document.querySelectorAll('.bubble').length === 4);
-  assert.match(await client.locator('.bubble').last().innerText(), /Translated/);
+  await client.waitForFunction((count) => document.querySelectorAll('.bubble').length === count, sampleCount + 1);
+  assert.match(await client.locator('.chat-message').last().innerText(), /Translated[\s\S]*circled 午火/);
   functional++;
   await action(shifu, 'media-1').click();
   await client.getByRole('status').filter({ hasText: 'switched to Audio' }).waitFor();

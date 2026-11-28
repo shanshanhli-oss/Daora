@@ -8,7 +8,7 @@ const fields = {
   media: ['mode'],
   tool: ['tool'],
   annotation: ['id', 'kind', 'points', 'label', 'remove'],
-  chat: ['id', 'at', 'zh', 'en'],
+  chat: ['id', 'at', 'zh', 'en', 'source'],
 };
 
 function selectPayload(type, input) {
@@ -34,7 +34,7 @@ function selectPayload(type, input) {
 export function realtime(env = globalThis) {
   let transport;
   let role;
-  let status = 'syncing';
+  let status = 'waiting';
   let lastPeer = 0;
   const listeners = new Map();
   let post;
