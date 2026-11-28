@@ -4,7 +4,7 @@ import { dayunCurve, phaseWeights } from '../divination/dayun.js';
 import { comparisonLine, startCopy, ukClockNote } from '../divination/clock-copy.js';
 import { HIDDEN_STEMS } from '../bazi.js';
 import { STEM_ELEMENT } from '../divination/core.js';
-import { english, ganzhi, html, sound, term, tr } from './format.js';
+import { english, ganzhi, html, sound, term, termLabel, tr } from './format.js';
 
 const positions = [
   ['year', '年', 'Year'],
@@ -71,16 +71,17 @@ const fillTime = () =>
   );
 
 export function pillarsTable(chart, { compact = false } = {}) {
+  const chartTerm = compact ? termLabel : term;
   const pillarLabel = (value) => (compact ? html(value ?? '—') : ganzhi(value));
   const row = (label, render) =>
     `<tr><th scope="row">${label}</th>${positions.map(([key]) => `<td>${render(key)}</td>`).join('')}</tr>`;
   const marks = symbolicNotes(chart.pillars);
   return `<div class="table-scroll"><table>
     <thead><tr><th scope="col">${compact ? tr('四柱', 'Pillars') : tr('生辰', 'Birth')}</th>${positions.map(([, zh, en]) => `<th scope="col">${tr(zh, en)}</th>`).join('')}</tr></thead>
-    <tbody>${row(tr('干神', 'Stem relationship'), (key) => (chart.tenGods[key] ? term(chart.tenGods[key]) : '—'))}
-    ${row(term('天干'), (key) => `<strong>${pillarLabel(chart.pillars[key]?.[0])}</strong>`)}
-    ${row(term('地支'), (key) => `<strong>${pillarLabel(chart.pillars[key]?.[1])}</strong>`)}
-    ${row(term('藏干'), (key) => chart.hidden[key]?.map(({ stem }) => pillarLabel(stem)).join(' · ') ?? '—')}
+    <tbody>${row(tr('干神', 'Stem relationship'), (key) => (chart.tenGods[key] ? chartTerm(chart.tenGods[key]) : '—'))}
+    ${row(chartTerm('天干'), (key) => `<strong>${pillarLabel(chart.pillars[key]?.[0])}</strong>`)}
+    ${row(chartTerm('地支'), (key) => `<strong>${pillarLabel(chart.pillars[key]?.[1])}</strong>`)}
+    ${row(chartTerm('藏干'), (key) => chart.hidden[key]?.map(({ stem }) => pillarLabel(stem)).join(' · ') ?? '—')}
     ${
       compact
         ? '</tbody></table></div>'

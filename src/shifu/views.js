@@ -63,7 +63,7 @@ function toolbar(entries, prefix, selected) {
 }
 
 function tools(s) {
-  return `<div class="tools">${toolbar(toolNames, 'tool-', s.tool)}<small>${tr('切换后客户屏幕同步显示', 'The client’s screen follows when you switch')}</small>${s.route === 'room' ? button(tr('私人笔记', 'Private notes'), 'private') : ''}</div>`;
+  return `<div class="tools ${s.route === 'room' ? 'room-tools' : ''}">${toolbar(toolNames, 'tool-', s.tool)}<small>${tr('切换后客户屏幕同步显示', 'The client’s screen follows when you switch')}</small>${s.route === 'room' ? button(tr('私人笔记', 'Private notes'), 'private') : ''}</div>`;
 }
 
 function consentSwitch(s) {
@@ -406,7 +406,7 @@ export function render(s) {
   };
   const paying = s.billing.stage === 'billing';
   const brief = ['precall', 'room', 'translation'].includes(s.route);
-  return `<header class="top"><a href="platform.html?lang=${english ? 'en' : 'zh-Hans'}#/space">◈ DAORA</a><span class="top-title">${brief ? sampleName(s.peer) : tr('师傅连线中枢', 'Master Connect')}</span>
+  return `<header class="top ${brief ? 'top-brief' : ''}"><a href="platform.html?lang=${english ? 'en' : 'zh-Hans'}#/space">◈ DAORA</a><span class="top-title">${brief ? sampleName(s.peer) : tr('师傅连线中枢', 'Master Connect')}</span>
   <div class="actions">${brief ? `<small data-sync>${syncCopy(s.sync)}</small><span class="chip ${paying ? 'paying' : 'free'}" data-billing="${s.billing.stage}">${example()} · ${paying ? tr('计费中', 'Billing') + ' · <span data-clock>' + clock(s.elapsed) + '</span> / 30:00' : tr('免费', 'Free')}</span>` : chip(example())}
   ${link(s, 'hub', tr('返回', 'Back'))}${button(tr('EN', 'Chinese'), 'language', `lang="${english ? 'zh-Hans' : 'en'}"`)}</div></header>
   ${(views[s.route] ?? hub)(s)}<div class="toast" role="status" ${s.toast ? '' : 'hidden'}>${html(s.toast)}</div>`;

@@ -81,6 +81,11 @@ export const sound = (value, pillar) =>
         value,
         sounds[Math.floor(Array.from({ length: 60 }, (_, i) => STEMS[i % 10] + BRANCHES[i % 12]).indexOf(pillar) / 2)],
       );
+export const termLabel = (label) => {
+  const entry = chartTerms.find((item) => item.term === label || item.old === label);
+  return html(entry ? tr(entry.term, entry.en) : label);
+};
+
 export const term = (label) => {
   const index = chartTerms.findIndex((entry) => entry.term === label || entry.old === label);
   return index < 0

@@ -1033,3 +1033,47 @@ h3,
     width: 100%;
   }
 }
+@media (max-width: 720px) {
+  .top-brief {
+    gap: 4px 8px;
+  }
+  .top-brief > a {
+    font-size: 11px;
+  }
+  .top-brief .top-title {
+    font-size: 12px;
+    margin-right: auto;
+  }
+  .top-brief .actions {
+    justify-content: flex-end;
+    font-size: 11px;
+    gap: 4px;
+  }
+  .top-brief .actions > button {
+    padding: 3px 6px;
+    min-height: 26px;
+  }
+  .room-tools {
+    position: relative;
+    padding-right: 64px;
+  }
+  .room-tools small {
+    width: 100%;
+  }
+  .room-tools [data-action='private'] {
+    position: absolute;
+    right: 6px;
+    top: 6px;
+    max-width: 64px;
+    padding: 3px 6px;
+    font-size: 11px;
+  }
+  .board {
+    min-height: 206px;
+  }
+  .video-column .self .tile-label {
+    white-space: nowrap;
+    padding-inline: 4px;
+    font-size: 10px;
+  }
+}
