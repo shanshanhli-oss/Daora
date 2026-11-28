@@ -8,6 +8,7 @@ import { readingRules } from '../divination/reading-rules.js';
 import { HEXAGRAMS, TRIGRAMS, XIANTIAN_RING } from '../divination/core.js';
 import { chartPage, elementRoom } from './chart.js';
 import { chartTerms, english, ganzhi, html, setLanguage, sharedTerms, t, tr } from './format.js';
+import { linSample } from './data/lin-sample.js';
 import { masters } from './data/masters-placeholder.json';
 import dawn from './assets/s1-luofu-dawn.jpg';
 import morning from './assets/s3-shanju-morning.jpg';
@@ -27,6 +28,8 @@ const params = new URLSearchParams(location.search);
 let language =
   params.get('lang') || localStorage.getItem('daora-lang') || (navigator.language.startsWith('en') ? 'en' : 'zh-Hans');
 if (!['en', 'zh-Hans', 'ar-XA'].includes(language)) language = 'zh-Hans';
+const connectLink = () =>
+  `<a class="quiet" href="shifu.html?lang=${language}#hub">${tr('师傅连线中枢', 'Master Connect')}</a>`;
 const key = 'daora-platform-v1';
 let saved = {};
 try {
@@ -85,16 +88,7 @@ const help = (method, topic = '') =>
     'quiet',
   );
 const presets = {
-  lin: {
-    preset: 'lin',
-    date: '1990-06-15',
-    time: '10:30',
-    place: 'Beijing',
-    placeZh: '北京',
-    timeZone: 'Asia/Shanghai',
-    longitude: 116.4074,
-    gender: '女',
-  },
+  lin: linSample,
   chen: {
     preset: 'chen',
     date: '1995-02-04',
@@ -336,7 +330,7 @@ function space() {
       ${link(path, t(key))}<span>${tr(zh, en)}</span></div>`,
       )
       .join('')}</div>
-    <div class="actions"><button data-action="draw">${tr('今日一抽', 'Daily card')}</button>
+    <div class="actions">${connectLink()}<button data-action="draw">${tr('今日一抽', 'Daily card')}</button>
     <button data-action="rhythm">${tr('今日运势', 'Today’s rhythm')} · ${quiet ? tr('宜静', 'Quiet') : tr('平顺', 'Steady')}</button>
     ${quiet ? `<button data-action="rhythm" aria-label="${tr('今日提醒', 'Today’s reminder')}">!</button>` : ''}
     <button data-action="element-room">${tr('你的五行', 'Your five phases')}</button>
@@ -483,7 +477,7 @@ function directory(recommended = false) {
     `
     <div class="actions">${link('/masters', tr('查看全部师傅', 'View all practitioners'))}
     ${['八字命盘', '六爻', '梅花易数'].map((method) => link('/masters?shushu=' + encodeURIComponent(method), tr(method, methodLabel(method)))).join('')}</div>
-    ${facets}${rows.length ? '' : `<p>${tr('这组条件暂时没有示例。', 'There are no examples for these filters.')}</p>`}
+    ${connectLink()}${facets}${rows.length ? '' : `<p>${tr('这组条件暂时没有示例。', 'There are no examples for these filters.')}</p>`}
     <div class="cards">${rows
       .map(
         (m) => `<article class="paper"><small class="eyebrow">${tr('示例', 'Example')}</small>
@@ -547,7 +541,7 @@ function other(path) {
       t('nav.me'),
       `<section class="paper"><h2>${tr('已保存的解读', 'Saved readings')}</h2>
     ${state.history.map((entry) => `<p>${html(entry.question)} · ${hexName(entry.no)} ${help('六爻')}</p>`).join('')}
-    <div class="actions">${link('/glossary', tr('术语', 'Glossary'))} ${link('/masters', tr('找师傅', 'Practitioners'))}
+    <div class="actions">${link('/glossary', tr('术语', 'Glossary'))} ${link('/masters', tr('找师傅', 'Practitioners'))} ${connectLink()}
     <button data-action="delete">${tr('删除我的资料', 'Delete my data')}</button></div></section>`,
     );
   return glossary(path);

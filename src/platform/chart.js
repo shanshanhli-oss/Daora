@@ -70,16 +70,21 @@ const fillTime = () =>
     'Add your birth time to explore what the hour pillar brings to the chart.',
   );
 
-function pillarsTable(chart) {
+export function pillarsTable(chart, { compact = false } = {}) {
+  const pillarLabel = (value) => (compact ? html(value ?? '—') : ganzhi(value));
   const row = (label, render) =>
     `<tr><th scope="row">${label}</th>${positions.map(([key]) => `<td>${render(key)}</td>`).join('')}</tr>`;
   const marks = symbolicNotes(chart.pillars);
   return `<div class="table-scroll"><table>
-    <thead><tr><th scope="col">${tr('生辰', 'Birth')}</th>${positions.map(([, zh, en]) => `<th scope="col">${tr(zh, en)}</th>`).join('')}</tr></thead>
+    <thead><tr><th scope="col">${compact ? tr('四柱', 'Pillars') : tr('生辰', 'Birth')}</th>${positions.map(([, zh, en]) => `<th scope="col">${tr(zh, en)}</th>`).join('')}</tr></thead>
     <tbody>${row(tr('干神', 'Stem relationship'), (key) => (chart.tenGods[key] ? term(chart.tenGods[key]) : '—'))}
-    ${row(term('天干'), (key) => `<strong>${ganzhi(chart.pillars[key]?.[0])}</strong>`)}
-    ${row(term('地支'), (key) => `<strong>${ganzhi(chart.pillars[key]?.[1])}</strong>`)}
-    ${row(term('藏干'), (key) => chart.hidden[key]?.map(({ stem }) => ganzhi(stem)).join(' · ') ?? '—')}
+    ${row(term('天干'), (key) => `<strong>${pillarLabel(chart.pillars[key]?.[0])}</strong>`)}
+    ${row(term('地支'), (key) => `<strong>${pillarLabel(chart.pillars[key]?.[1])}</strong>`)}
+    ${row(term('藏干'), (key) => chart.hidden[key]?.map(({ stem }) => pillarLabel(stem)).join(' · ') ?? '—')}
+    ${
+      compact
+        ? '</tbody></table></div>'
+        : `
     ${row(tr('支神', 'Hidden-stem relationships'), (key) => chart.hidden[key]?.map(({ god }) => term(god)).join(' ') ?? '—')}
     ${row(term('纳音'), (key) => sound(chart.naYin[key], chart.pillars[key]))}</tbody>
   </table></div>
@@ -88,7 +93,8 @@ function pillarsTable(chart) {
   ${row(term('空亡'), (key) => ganzhi(chart.voids[key]))}
   ${row(term('星运'), (key) => (chart.pillars[key] ? term(lifeStage(chart.pillars.day[0], chart.pillars[key][1])) : '—'))}
   ${row(term('自坐'), (key) => (chart.pillars[key] ? term(lifeStage(...chart.pillars[key])) : '—'))}
-  ${row(term('神煞'), (key) => marks[key].map(term).join(' ') || '—')}</tbody></table></div></details>${masters('四柱', 'Four pillars')}`;
+  ${row(term('神煞'), (key) => marks[key].map(term).join(' ') || '—')}</tbody></table></div></details>${masters('四柱', 'Four pillars')}`
+    }`;
 }
 
 function overview(chart, approximate) {
