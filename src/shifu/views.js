@@ -1,3 +1,4 @@
+import { realmDiagram } from '../journey/realm.js';
 import {
   AudioLines,
   Camera,
@@ -826,7 +827,11 @@ export function render(s) {
   const visualLanguage = english ? 'en' : 'zh-Hans';
   const platformPath = `platform.html?lang=${visualLanguage}`;
   const navLinks = journeyNavLinks(journeyNav, '/masters', (_key, zh, en) => tr(zh, en), platformPath);
-  const journeyBack = `<div class="journey-wayfinding"><a href="${platformPath}#/space">${tr('回到我的空间', 'Back to My Space')}</a></div>`;
+  const realmLabel = tr('境界图', 'Realm map');
+  const journeyBack = `<div class="journey-wayfinding"><a href="${platformPath}#/space">← ${tr('回到我的空间', 'Back to My Space')}</a>
+    ${s.route === 'hub' ? `<details class="hub-realm"><summary>${realmLabel}${realmDiagram}</summary>
+      <nav aria-label="${realmLabel}">${navLinks}<a href="${platformPath}#/world">${tr('今日之地', 'Today’s place')}</a></nav>
+    </details>` : ''}</div>`;
   const platformHeader = `<header class="top platform-top journey-platform-top">${brand}<span class="mobile-current">${tr('师傅连线', 'Master Connect')}</span><nav aria-label="${tr('主导航', 'Main navigation')}">${navLinks}</nav><details class="platform-menu"><summary aria-label="${tr('更多选项', 'More options')}">${icon(Sun)}</summary><nav aria-label="${tr('移动导航', 'Mobile navigation')}">${navLinks}${languageButton()}</nav></details>${english && s.route === 'consent' ? link(s, 'hub', 'Back') : ''}${language}</header>`;
   const masterNav = [
     ['today-sessions', '今日连线', 'Today'],
@@ -841,7 +846,7 @@ export function render(s) {
   const noticeHeader = `<header class="top platform-top notice-top">${brand}<span class="mobile-current">${tr('消息', 'Messages')}</span>${link(s, 'hub', tr('返回', 'Back'))}${language}</header>`;
   const privacyHeader = `<header class="top privacy-app-bar"><a href="#hub" aria-label="${tr('返回', 'Back')}">‹</a><span>${bilingual('隐私', 'Privacy')}</span></header>`;
   return `${s.route === 'hub' && s.shifu ? masterHeader : s.route === 'notice' ? noticeHeader : ['hub', 'consent'].includes(s.route) ? platformHeader : header}${s.route === 'consent' ? privacyHeader : ''}
-  ${(views[s.route] ?? hub)(s)}
+  ${s.route === 'hub' ? journeyBack : ''}${(views[s.route] ?? hub)(s)}
   ${['hub', 'precall', 'feedback', 'consent'].includes(s.route) ? '' : guideRoom('需要时，可以回到我的空间。', 'Return to My Space whenever you need.')}
-  ${journeyBack}<div class="toast" role="status" ${s.toast ? '' : 'hidden'}>${html(s.toast)}</div>`;
+  ${s.route === 'hub' ? '' : journeyBack}<div class="toast" role="status" ${s.toast ? '' : 'hidden'}>${html(s.toast)}</div>`;
 }

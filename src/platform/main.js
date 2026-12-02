@@ -8,6 +8,8 @@ import { journeyNav, journeyNavLinks } from '../journey/nav.js';
 import { opening, animateOpening } from './opening.js';
 import { statement, transition, playTransition, typeStatement } from './arrival.js';
 import { read } from '../ai/reader.js';
+import { readingContent } from './ask-reading.js';
+import { realmDiagram } from '../journey/realm.js';
 import { computeMingpan } from '../divination/bazi.js';
 import { clockReassurance, gapCopy } from '../divination/clock-copy.js';
 import { castCoins, liuyao } from '../divination/liuyao.js';
@@ -95,11 +97,11 @@ const head = (title, content) => {
   }
   if (plate && !resultView && query().get('view') !== 'tool') {
     const [image, zh, en, seal, text, textEn, cta, ctaEn] = plate;
-    return `<main id="main" class="tool-page"><header class="tool-entry" style="--scene:url('${image}')">
+    return `<main id="main" class="tool-page">${path === '/ask' ? flowSteps(0) : ''}<header class="tool-entry" style="--scene:url('${image}')">
       <div class="entry-copy"><span class="entry-line" aria-hidden="true"></span><div class="entry-script">
       <h1>${title}</h1><p class="eyebrow">${tr(zh, en)}</p><p>${tr(text, textEn)}</p></div><span class="seal" aria-hidden="true">${seal}</span></div>
       <button class="entry-cta" data-action="open-tool">${tr(cta, ctaEn)} →</button></header>
-      <div id="tool-content" class="tool-content" tabindex="-1">${path === '/ask' ? flowSteps(0) : ''}${content}</div></main>`;
+      <div id="tool-content" class="tool-content" tabindex="-1">${content}</div></main>`;
   }
   const index = ['/ask', '/ask/cast', '/ask/hexagram', '/ask/reading', '/ask/masters'].indexOf(path);
   if (index >= 0) return `<main id="main" class="flow-step" data-step="${index + 1}" style="--flow-landscape:url('${lake}')">
@@ -111,6 +113,7 @@ const head = (title, content) => {
 const flowSteps = (current) => `<ol class="flow-steps" aria-label="${tr('一事一问步骤', 'One Question steps')}">
   ${[['写下问题', 'Ask'], ['摇卦', 'Cast'], ['卦象与卦意', 'Hexagram'], ['AI 解卦', 'AI reading'], ['找真人解卦', 'Practitioners']]
     .map(([zh, en], index) => `<li ${current === index ? 'aria-current="step"' : ''}>${['①','②','③','④','⑤'][index]} ${tr(zh,en)}</li>`).join('')}</ol>`;
+const categories = [['事业', 'Work'], ['感情', 'Relationships'], ['出行', 'Travel'], ['家宅', 'Home'], ['学业', 'Study'], ['其他', 'Other']];
 const book = (no) => sharedTerms.hexagrams[no - 1];
 const hexName = (no) => tr(book(no).full_name, book(no).name_en);
 const verse = (value) => html(value?.replaceAll('灾', '…'));
@@ -144,6 +147,32 @@ let draft = state.input ?? {};
 let timer;
 let cast;
 let castMeta;
+const activeReadingKey = 'daora-active-reading';
+function restoreReading(entry) {
+  const restored = liuyao(entry.values, entry.wall);
+  state.question = entry.question;
+  state.category = entry.category ?? '';
+  state.values = [...entry.values];
+  cast = restored;
+  castMeta = { wall: entry.wall, timeZone: entry.timeZone, ziRollover: entry.ziRollover, engine: entry.engine };
+}
+try {
+  const activeReading = JSON.parse(sessionStorage.getItem(activeReadingKey));
+  if (activeReading && typeof activeReading.question === 'string') restoreReading(activeReading);
+} catch {
+  // An unavailable or outdated session can start a new cast.
+}
+function rememberReading(record) {
+  try {
+    if (record) sessionStorage.setItem(activeReadingKey, JSON.stringify(record));
+    else sessionStorage.removeItem(activeReadingKey);
+  } catch {
+    // The reading still works in memory when browser storage is unavailable.
+  }
+}
+function readingRecord() {
+  return { question: state.question, category: state.category, no: cast.base.no, values: [...state.values], ...castMeta };
+}
 let meihua;
 let draw;
 
@@ -176,7 +205,7 @@ function chrome(path) {
 function wayfinding(path) {
   if (['/', '/welcome', '/transition'].includes(path)) return '';
   return `<div class="wayfinding${path === '/space' ? ' space-wayfinding' : ''}">${link('/space', `← ${t('nav.back')}`, 'quiet')}
-    <button class="realm-trigger" data-action="realm">${t('nav.realmMap')}<svg aria-hidden="true" width="132" height="96" viewBox="0 0 132 96"><circle cx="66" cy="50" r="5" fill="#F2E8D5" opacity=".8"/><line x1="66" y1="50" x2="66.0" y2="16.0" stroke="#D4AF6E" stroke-opacity="0.7"/><circle cx="66.0" cy="16.0" r="6" fill="#D4AF6E" stroke="#D4AF6E" stroke-opacity=".8"/><line x1="66" y1="50" x2="98.3" y2="39.5" stroke="#D4AF6E" stroke-opacity="0.2"/><circle cx="98.3" cy="39.5" r="3.5" fill="none" stroke="#D4AF6E" stroke-opacity=".8"/><line x1="66" y1="50" x2="86.0" y2="77.5" stroke="#D4AF6E" stroke-opacity="0.2"/><circle cx="86.0" cy="77.5" r="3.5" fill="none" stroke="#D4AF6E" stroke-opacity=".8"/><line x1="66" y1="50" x2="46.0" y2="77.5" stroke="#D4AF6E" stroke-opacity="0.2"/><circle cx="46.0" cy="77.5" r="3.5" fill="none" stroke="#D4AF6E" stroke-opacity=".8"/><line x1="66" y1="50" x2="33.7" y2="39.5" stroke="#D4AF6E" stroke-opacity="0.2"/><circle cx="33.7" cy="39.5" r="3.5" fill="none" stroke="#D4AF6E" stroke-opacity=".8"/></svg></button></div>`;
+    <button class="realm-trigger" data-action="realm">${t('nav.realmMap')}${realmDiagram}</button></div>`;
 
 }
 
@@ -418,6 +447,7 @@ function openFeature(button, toggle = false) {
   panel.hidden = !active;
 }
 
+const readingGuideText = () => tr('读到贴近你的地方，可以停一停。', 'Pause wherever something speaks to your question.');
 function ask(path) {
   if (path === '/ask')
     return head(
@@ -428,7 +458,7 @@ function ask(path) {
     <textarea required name="question" maxlength="60">${html(state.question)}</textarea></label>
     <div class="question-meta"><small>${tr('例：这段关系要不要继续？ · 这周出行顺利吗？', 'Examples: Should I continue this relationship? How should I plan this week’s trip?')}</small><small id="question-count">${state.question.length} / 60</small></div>
     <fieldset class="question-categories"><legend class="sr-only">${tr('类别', 'Category')}</legend>
-    ${[['事业', 'Work'], ['感情', 'Relationships'], ['出行', 'Travel'], ['家宅', 'Home'], ['学业', 'Study'], ['其他', 'Other']]
+    ${categories
       .map(([zh, en]) => `<label><input type="radio" name="category" value="${zh}" ${checked(state.category === zh)}><span>${tr(zh, en)}</span></label>`).join('')}</fieldset>
     <div class="question-footer"><button type="submit" class="primary">${tr('静心三息，开始摇卦 →', 'Take three breaths, then cast →')}</button>
     <small class="muted">${tr('免费 · 问题只留在这台浏览器。', 'Free · Your question stays in this browser.')}</small></div></form>`,
@@ -468,29 +498,24 @@ function ask(path) {
   const quoteFor = ({ no, index }) => verse(index === undefined ? book(no).guaci : book(no).yaoci[index]);
   const languageKey = english ? 'en' : 'zh-Hans';
   if (path === '/ask/reading') {
+    const category = categories.find(([zh]) => zh === state.category);
     const response = read({
       question: state.question,
+      category: category ? category[english ? 1 : 0] : '',
       cast,
       rules,
       lang: languageKey,
-      glossary: sharedTerms.hexagrams,
+      nameFor: (hex) => hexName(hex.no),
     });
-    const titles = [
-      tr('总的来说', 'In brief'),
-      tr('对这件事', 'For this question'),
-      tr('调整与建议', 'A small adjustment'),
-      tr('可以留意', 'Something to notice'),
-    ];
     return head(
-      tr('AI 解读 · 预览', 'AI reading · Preview'),
-      `<article class="paper ai-card"><header>${figures(cast.base.lines)}<div><p class="eyebrow">${tr('你的问题', 'Your question')}</p>
-      <p>${html(state.question)}</p><small>${hexName(base.no)} · ${verse(base.guaci)}</small></div>
-      <span class="history-tag">${tr('AI 解卦', 'AI reading')}</span></header>
-      <div class="ai-sections">${response.sections.map((section, index) => `<section>${response.focused ? '' : `<h2>${titles[index]}</h2>`}<p>${html(section)}</p></section>`).join('')}</div>
+      tr('AI 解卦', 'AI reading'),
+      `<article class="paper ai-card">${readingContent(response, state.question, figures, verse)}
       <p class="muted">${t('ask.ai.disclaimer')}</p>
       <div class="actions">${link('/ask/masters', tr('找真人师傅，再听听', 'Hear from a practitioner'))}
       <button data-action="save-reading">${tr('保存这次解卦', 'Save this reading')}</button>
-      ${link('/ask', tr('再问一件事', 'Ask another question'), 'quiet')}</div></article>`,
+      ${link('/ask', tr('再问一件事', 'Ask another question'), 'quiet')}
+      ${link('/space', t('nav.back'), 'quiet')}</div>
+      <div class="reading-guide">${journeyGuide(tr('葫芦导引', 'Hulu guide'), readingGuideText(), 'idle', true)}</div></article>`,
     );
   }
   const trigram = (name, label, labelEn) => {
@@ -500,8 +525,9 @@ function ask(path) {
   return head(
     tr('卦象与卦意', 'Hexagram and meaning'),
     `<div class="hexagram-layout"><section class="hexagram-diagram">
-    <div class="figure-pair"><div>${figures(cast.base.lines, cast.moving)}</div>
-    ${cast.changed ? `<div><p class="eyebrow">${tr('之卦', 'Changed hexagram')}</p><h2>${hexName(cast.changed.no)}</h2>${figures(cast.changed.lines)}</div>` : ''}</div>
+    <div class="figure-pair">${[[cast.base, tr('本卦', 'Original hexagram'), cast.moving], [cast.changed, tr('之卦', 'Changed hexagram'), []]]
+      .filter(([hex]) => hex)
+      .map(([hex, label, marks]) => `<div><p class="eyebrow">${label}</p><h2>${hexName(hex.no)}</h2>${figures(hex.lines, marks)}</div>`).join('')}</div>
     <div class="trigram-captions">${trigram(cast.base.upper, '上卦', 'Upper')}${trigram(cast.base.lower, '下卦', 'Lower')}</div>
     <p>${english ? 'Hexagram ' + base.no : '第' + base.no + '卦'} · ${cast.moving.length ? tr('变爻', 'Changing lines') + ' ' + cast.moving.join(' · ') : tr('六爻皆少，无变爻', 'No changing lines')}</p></section>
     <div class="hexagram-inscription" aria-hidden="true"><span>${verse(base.guaci)}</span><i>${verse(base.guaci.split('：')[0])}</i></div>
@@ -743,14 +769,16 @@ function render() {
                   ? directory()
                   : other(path);
   root.dataset.route = path;
-  const guideText = path === '/ask/hexagram'
+  const guideText = path === '/ask/reading'
+    ? readingGuideText()
+    : path === '/ask/hexagram'
     ? tr('慢慢看，天地相交的一卦。', 'Take a moment to look at the meeting of heaven and earth.')
     : path === '/space'
       ? tr('点一行竖字，看看它通往哪里。', 'Choose a vertical sign to see where it leads.')
       : tr('慢慢来。随时可以回到我的空间。', 'Take your time. You can return to My Space anytime.');
   const guidePose = path === '/space' && spaceDay() === 'low' && rhythmOpen()
     ? 'burst' : path === '/space' && (query().get('intro') || state.tool) && !rhythmOpen() ? 'point' : 'idle';
-  root.innerHTML = `${chrome(path)}${content.replace(/<main[^>]*>/, (openingTag) => openingTag + wayfinding(path))}${path === '/world' ? '' : journeyGuide(tr('葫芦导引', 'Hulu guide'), guideText, guidePose)}<dialog id="panel"><article><button class="dismiss" data-action="close" aria-label="${tr('关闭', 'Close')}">×</button><div id="dialog-content"></div></article></dialog>`;
+  root.innerHTML = `${chrome(path)}${path === '/space' ? content.replace(/<main[^>]*>/, (openingTag) => openingTag + wayfinding(path)) : wayfinding(path) + content}${path === '/world' ? '' : journeyGuide(tr('葫芦导引', 'Hulu guide'), guideText, guidePose)}<dialog id="panel"><article><button class="dismiss" data-action="close" aria-label="${tr('关闭', 'Close')}">×</button><div id="dialog-content"></div></article></dialog>`;
   if (path === '/transition') {
     playTransition(root.querySelector('.tx-root'), query().get('frame'), reduced(), () => {
       location.hash = '/welcome';
@@ -980,20 +1008,19 @@ root.addEventListener('click', (event) => {
         engine: 'platform-v1',
       };
       cast = liuyao(state.values, wall);
+      rememberReading(readingRecord());
       location.hash = '/ask/hexagram';
       break;
     }
     case 'reopen-reading': {
       const entry = state.history[Number(button.dataset.index)];
-      state.question = entry.question;
-      state.values = [...entry.values];
-      cast = liuyao(state.values, entry.wall);
-      castMeta = { wall: entry.wall, timeZone: entry.timeZone, ziRollover: entry.ziRollover, engine: entry.engine };
+      restoreReading(entry);
+      rememberReading(readingRecord());
       location.hash = '/ask/hexagram';
       break;
     }
     case 'save-reading':
-      state.history.push({ question: state.question, no: cast.base.no, values: [...state.values], ...castMeta });
+      state.history.push(readingRecord());
       persist();
       location.hash = '/me';
       break;
@@ -1033,6 +1060,7 @@ root.addEventListener('click', (event) => {
       draft = {};
       cast = null;
       castMeta = null;
+      rememberReading();
       location.hash = '/';
       break;
     case 'draw':
@@ -1160,9 +1188,10 @@ root.addEventListener('submit', (event) => {
     location.hash = returning ? '/chart' : '/world';
   } else if (form.id === 'question-form') {
     state.question = fields.get('question');
-    state.category = fields.get('category') || state.category;
+    state.category = fields.get('category') || '';
     state.values = [];
     cast = null;
+    rememberReading();
     location.hash = '/ask/cast';
   } else if (form.id === 'interest-form') {
     localStorage.setItem('daora-platform-interest', fields.get('email'));

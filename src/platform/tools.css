@@ -64,13 +64,14 @@
 .tool-entry .entry-script .eyebrow { padding-top: 6px; color: #d4af6e; font-size: 13px; letter-spacing: .4em; }
 .tool-entry .seal, .hexagram-inscription i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 3px; background: #9e2a22; color: #f6e7c4; font-style: normal; }
 .tool-entry .entry-cta { position: absolute; top: 75%; left: 12.5%; }
-#platform .flow-step { min-height: 100svh; padding-top: 78px; }
-.flow-step[data-step='3'] .flow-content { width: min(1120px, 90%); margin-inline: auto 0; padding-top: 74px; }
-.flow-step[data-step='3'] .flow-content > h1 { position: absolute; clip-path: inset(50%); }
+#platform .flow-step { min-height: 100svh; }
+.flow-step[data-step='3'] .flow-content { width: min(1120px, 90%); margin-inline: auto 0; }
 .hexagram-layout { display: grid; grid-template-columns: minmax(235px, 360px) 48px minmax(0, 620px); gap: 14px; align-items: start; }
 .hexagram-diagram { text-align: center; padding-top: 20px; }
-.hexagram-diagram .figure-pair { display: flex; justify-content: center; padding: 30px 26px; background: #0a0a0c8c; border-radius: 6px; box-shadow: inset 0 0 0 1px #d4af6e4d, 0 0 80px #d4af6e20; }
-.hexagram-diagram .figure { width: min(220px, 100%); min-width: 70px; }
+.hexagram-diagram .figure-pair { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 20px; padding: 24px 18px; background: #0a0a0c8c; border-radius: 6px; box-shadow: inset 0 0 0 1px #d4af6e4d, 0 0 80px #d4af6e20; }
+.hexagram-diagram .figure-pair > div { display: grid; grid-template-rows: subgrid; grid-row: span 3; gap: 8px; }
+.hexagram-diagram .figure-pair :is(h2, p) { margin: 0; }
+.hexagram-diagram .figure-pair h2 { font-size: clamp(15px, 2vw, 20px); }
 .hexagram-diagram .yao { height: 16px; }
 .trigram-captions { display: flex; justify-content: center; gap: 30px; margin-top: 16px; }
 .hexagram-inscription { display: grid; justify-items: center; gap: 10px; padding-top: 14px; }
@@ -82,10 +83,9 @@
 @media (max-width: 800px) {
   .tool-entry .entry-script h1 { font-size: 32px; }
   .tool-entry .entry-copy { top: 20%; }
-  .flow-step[data-step='3'] .flow-content { width: 100%; padding-top: 0; }
+  .flow-step[data-step='3'] .flow-content { width: 100%; }
   .hexagram-layout { grid-template-columns: minmax(0, 1fr); }
   .hexagram-inscription { display: none; }
-  #platform .flow-step { padding-top: 115px; }
 }
 
 #platform > main.tool-result {
@@ -123,7 +123,7 @@
   .result-figure .figure { width: 58px; }
   .result-figure .yao { height: 10px; }
 }
-.hexagram-diagram .figure { width: 220px; max-width: 100%; }
+.hexagram-diagram .figure { width: 220px; max-width: 100%; padding-inline-end: 10px; }
 .hexagram-diagram .figure-pair:has(> div:nth-child(2)) .figure { width: 95px; }
 .hexagram-diagram .yao.yang { background: linear-gradient(#f0d28c,#d4af6e 60%,#a8864a); border-radius: 2px; box-shadow: 0 0 14px #d4af6e73; }
 .hexagram-diagram .yao.yin { background: linear-gradient(90deg,#d4af6e 43%,transparent 43% 57%,#d4af6e 57%); }
@@ -145,7 +145,6 @@
 .question-categories input:focus-visible + span { outline: 2px solid #d4af6e; outline-offset: 2px; }
 .question-footer, .cast-manual, .ai-card .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .flow-step[data-step='2'] .flow-content { width: min(1100px, 90%); margin-inline: auto 0; }
-.flow-step[data-step='2'] .flow-content > h1, .flow-step[data-step='4'] .flow-content > h1 { position: absolute; clip-path: inset(50%); }
 .cast-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 36px; }
 .cast-desk { text-align: center; }
 .cast-count { font-size: 30px; letter-spacing: .18em; }
@@ -160,31 +159,54 @@
 .cast-lines li { display: grid; grid-template-columns: auto minmax(45px, 1fr) minmax(52px, auto); align-items: center; gap: 12px; font-size: 13px; }
 .cast-lines .yao { height: 16px; color: #d4af6e; }
 .cast-lines .yao.empty { background: transparent; border: 1px solid #f2e8d533; border-radius: 2px; }
-.flow-step[data-step='4'] .flow-content { width: min(940px, 90%); padding-top: 28px; }
-.ai-card header { display: flex; align-items: center; gap: 24px; padding-bottom: 18px; border-bottom: 1px solid #f2e8d530; }
-.ai-card header .figure { flex: 0 0 80px; }
-.ai-card header > div:not(.figure) { flex: 1; }
-.ai-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 40px; margin-top: 20px; }
-.ai-sections h2 { font-size: 16px; color: #d4af6e; letter-spacing: .14em; }
+.flow-step[data-step='4'] .flow-content { width: min(940px, 90%); }
+#platform .ai-card { border-top-color: #d4af6e; border-radius: 6px; }
+.reading-question { font-size: 1.25rem; }
+.reading-figures {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center; text-align: center; gap: clamp(8px, 3vw, 24px);
+}
+.reading-figure { min-width: 0; padding: 12px; border: 1px solid #d4af6e55; background: #0a0a0c; border-radius: 6px; }
+.reading-figure p { margin-block: 0 8px; }
+.reading-figure .figure { max-width: 132px; margin-inline: auto; padding-inline-end: 12px; }
+.reading-figure .yao { height: 12px; }
+.reading-section { border-block-start: 1px solid #d4af6e55; padding-block: 16px; }
+.reading-section h2 { font-size: 1.12rem; color: #e6c68a; }
+.reading-section h3 { font-size: 1rem; }
+.reading-section blockquote { margin-inline: 0; padding: 8px 12px; border-inline-start: 2px solid #d4af6e; }
+.reading-template, .reading-primary h3 small { color: #e6c68a; }
+.reading-template { display: inline-block; margin-inline-end: .3em; }
+.reading-lines { padding-inline-start: 1.35em; }
+.reading-lines > li { padding: 10px 12px; margin-block: 8px; border-radius: 4px; }
+.reading-lines .reading-primary { border: 1px solid #d4af6e80; background: #d4af6e12; }
+#platform[data-route='/ask/reading'] > .journey-guide { pointer-events: none; }
+#platform[data-route='/ask/reading'] > .journey-guide summary,
+#platform[data-route='/ask/reading'] > .journey-guide .guide-message { pointer-events: auto; }
 @media (max-width: 800px) {
   .flow-step[data-step='1'] .flow-content, .flow-step[data-step='2'] .flow-content, .flow-step[data-step='4'] .flow-content { width: 100%; }
   .flow-step[data-step='1'] .flow-content { margin-top: 18px; padding: 18px; }
-  .cast-layout, .ai-sections { grid-template-columns: 1fr; gap: 10px; }
+  .cast-layout { grid-template-columns: 1fr; gap: 10px; }
   .cast-desk .coins { min-height: 132px; }
   .cast-count { font-size: 23px; }
   .cast-panel { margin-top: 0; }
-  .ai-card header { gap: 12px; }
-  .ai-card header .figure { flex-basis: 43px; }
 }
 #platform .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (min-width: 801px) {
-  #platform > main.flow-step { padding-top: 84px; }
   .flow-step .flow-steps { margin: 0; padding: 0; gap: 8px; }
   .flow-step .flow-steps li { font-size: 13px; padding: 4px 14px; }
-  .flow-step[data-step='1'] .flow-content { margin-top: 85px; }
-  .flow-step[data-step='2'] .flow-content { padding-top: 78px; }
-  .flow-step[data-step='3'] .flow-content { padding-top: 85px; }
-  .flow-step[data-step='4'] .flow-content { padding-top: 35px; }
   .hexagram-layout { gap: 24px; }
   .hexagram-reading, .ai-card { margin-block: 0; }
 }
+
+#platform .flow-step .flow-content { padding-block-start: 12px; }
+.flow-step[data-step='4'] .flow-colophon { inset-block-start: 130px; }
+.tool-page > .flow-steps { margin: 0; }
+@media (max-width: 800px) {
+  #platform[data-route='/ask/reading'] > .journey-guide { display: none; }
+  .ai-card .reading-guide { margin-top: 12px; }
+  .ai-card .reading-guide .journey-guide { position: relative; margin: 0; max-width: 100%; }
+  .ai-card .reading-guide .journey-guide[open] { display: flex; align-items: center; gap: 10px; }
+  .ai-card .reading-guide .guide-message { max-width: calc(100% - 52px); }
+  .ai-card .reading-guide summary { width: 42px; height: 58px; }
+}
+@media (min-width: 801px) { .reading-guide { display: none; } }

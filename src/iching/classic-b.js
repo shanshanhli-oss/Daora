@@ -84,8 +84,8 @@ export const CLASSIC_B = [
   H(39, '利西南，不利东北。利见大人，贞吉。',
     '蹇，难也，险在前也。见险而能止，知矣哉。蹇利西南，往得中也。不利东北，其道穷也。利见大人，往有功也。当位贞吉，以正邦也。蹇之时用大矣哉。',
     '山上有水，蹇。君子以反身修德。',
-    '路难走。西南利，东北不利。看见险就停，是知。更该反身修自己。',
-    'The path is hard. The southwest profits, the northeast does not. Seeing danger and stopping is understanding. Even more, turn back and repair your own virtue.',
+    '路难走。西南利，东北不利。察觉路不好走时，先停一停，再回看自己能调整的地方。',
+    'The path is hard. The text contrasts a more open route to the southwest with a harder one to the northeast. Take time to pause and consider what you can adjust.',
     [
       L('往蹇，来誉。', '往前是难，回来有誉。', 'Going is the limp. Coming back has a good name.'),
       L('王臣蹇蹇，匪躬之故。', '王的臣一再犯难，不是为了自己。', 'The king’s servant limps and limps again, and not for their own sake.'),

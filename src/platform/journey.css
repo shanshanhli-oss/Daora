@@ -104,6 +104,17 @@ html[data-journey-motion='reduce'] #platform *, html[data-journey-motion='reduce
 #platform > main { position: relative; }
 #platform > main:not(.scene,.space-stage,.journey-opening,.journey-transition,.world-main,.flow-step,.tool-page) { padding-block-start: 106px; }
 #platform main > .wayfinding { position: absolute; inset: 84px 40px auto; max-width: none; margin: 0; padding: 0; z-index: 8; background: none; border: 0; pointer-events: none; display: flex; justify-content: space-between; }
+#platform:has(> .wayfinding) > .top { position: relative; height: auto; min-height: 64px; }
+#platform > .wayfinding {
+  display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap;
+  gap: 10px; padding: 10px 40px;
+}
+@media (max-width: 800px) {
+  #platform:has(> .wayfinding) > .top { min-height: 56px; gap: 8px; }
+  #platform:has(> .wayfinding) > .top .mobile-current { min-width: 0; overflow-wrap: anywhere; }
+  #platform > .wayfinding { align-items: center; padding-inline: 16px; }
+  #platform > .wayfinding .realm-trigger { min-height: 36px; border-radius: 22px; }
+}
 #platform main > .wayfinding > * { pointer-events: auto; }
 #platform .realm-trigger { display: grid; justify-items: center; border-radius: 6px; padding: 4px 10px; background: #0c0c0ecc; font-size: 12px; }
 #platform .realm-trigger span { color: #d4af6e; }
@@ -444,3 +455,6 @@ html[data-journey-motion='reduce'] #platform *, html[data-journey-motion='reduce
 #place-picker > .place-fields:not(:has(> .place-combo:nth-child(2):not([hidden]))) > :first-child { grid-column: 1 / -1; }
 #place-picker > .place-fields:has(> .place-combo:nth-child(2):not([hidden])) .place-combo:nth-child(-n + 2) ul { min-inline-size: 100%; inline-size: min(19rem, 76vw); }
 #place-picker > .place-fields .place-combo:nth-child(2) ul { inset-inline: auto 0; }
+
+#platform > .wayfinding + main:not(.world-main, .tool-page) { padding-block-start: clamp(16px, 3vw, 36px); }
+#platform[data-route='/masters'] > main > h1 { position: static; clip-path: none; }
