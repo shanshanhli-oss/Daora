@@ -1,0 +1,189 @@
+{
+ "meta": {
+  "status": "示例 / EXAMPLE ONLY. Invented placeholders, not real people. Every card must show the 示例 tag.",
+  "pricing": "Holly 21 Nov: fixed price per 30-minute session, about £25–60; no per-minute billing; platform commission 50% (internal, never shown to users). Prices below are Daora 3D's normalisation of research/master-profiles-placeholder.md to the locked 30-min model; the written-reply and 60-min services in that file are NOT in scope for v1.",
+  "payments": "No real booking or payment in v1. 'Book' opens a 'coming soon / register interest' sheet with no data sent anywhere unless a consented form exists. Payouts and verification: deferred by Holly."
+ },
+ "masters": [
+  {
+   "id": "qinglan",
+   "example": true,
+   "name_zh": "清岚",
+   "name_pinyin": "Qing Lan",
+   "methods": [
+    "六爻"
+   ],
+   "one_line": {
+    "zh-Hans": "一事一问，先把问题说清楚，再看卦。",
+    "en": "One question at a time: first make the question clear, then read the hexagram."
+   },
+   "years_self_stated": 12,
+   "lineage_self_stated": "自学加师友切磋",
+   "languages": [
+    "zh"
+   ],
+   "availability": "本周",
+   "session": {
+    "minutes": 30,
+    "price_gbp": 35
+   },
+   "bio": {
+    "zh-Hans": "习六爻多年，擅长把一件具体的事拆成几个可思考的方面。不预测寿数，不谈灾祸，不承诺结果。"
+   },
+   "verified": false,
+   "rating": null,
+   "review_count": 0
+  },
+  {
+   "id": "meixi",
+   "example": true,
+   "name_zh": "梅溪",
+   "name_pinyin": "Mei Xi",
+   "methods": [
+    "梅花易数"
+   ],
+   "one_line": {
+    "zh-Hans": "随手一景，也是一卦。",
+    "en": "Any passing scene can become a hexagram."
+   },
+   "years_self_stated": 8,
+   "lineage_self_stated": "《梅花易数》研读",
+   "languages": [
+    "zh",
+    "en"
+   ],
+   "availability": "今日可约",
+   "session": {
+    "minutes": 30,
+    "price_gbp": 30
+   },
+   "bio": {
+    "zh-Hans": "喜欢从当下的时间和所见起卦，再回到《周易》卦辞里找可以反思的地方。"
+   },
+   "verified": false,
+   "rating": null,
+   "review_count": 0
+  },
+  {
+   "id": "shouzhuo",
+   "example": true,
+   "name_zh": "守拙",
+   "name_pinyin": "Shou Zhuo",
+   "methods": [
+    "八字命盘"
+   ],
+   "one_line": {
+    "zh-Hans": "看清自己的节奏，而不是被命盘吓住。",
+    "en": "See your own rhythm, without being frightened by your chart."
+   },
+   "years_self_stated": 15,
+   "lineage_self_stated": "子平法研习",
+   "languages": [
+    "zh",
+    "yue",
+    "en"
+   ],
+   "availability": "预约制 (3 天内)",
+   "session": {
+    "minutes": 30,
+    "price_gbp": 45
+   },
+   "bio": {
+    "zh-Hans": "以《子平真诠》《滴天髓》为基础，讲解五行和大运，重点是怎么安排生活，不下断语。"
+   },
+   "verified": false,
+   "rating": null,
+   "review_count": 0
+  },
+  {
+   "id": "xingshu",
+   "example": true,
+   "name_zh": "星枢",
+   "name_pinyin": "Xing Shu",
+   "methods": [
+    "紫微斗数"
+   ],
+   "one_line": {
+    "zh-Hans": "十二宫里，看今年适合做什么。",
+    "en": "Within the twelve palaces, see what this year suits."
+   },
+   "years_self_stated": 10,
+   "lineage_self_stated": "北派紫微研习",
+   "languages": [
+    "zh",
+    "en"
+   ],
+   "availability": "本周",
+   "session": {
+    "minutes": 30,
+    "price_gbp": 40
+   },
+   "bio": {
+    "zh-Hans": "擅长用宫位和四化说明工作、关系的阶段，强调参考而不是定论。"
+   },
+   "verified": false,
+   "rating": null,
+   "review_count": 0
+  },
+  {
+   "id": "linquan",
+   "example": true,
+   "name_zh": "林泉",
+   "name_pinyin": "Lin Quan",
+   "methods": [
+    "风水"
+   ],
+   "one_line": {
+    "zh-Hans": "让居所安静、通风、有光，就是好风水的开始。",
+    "en": "A quiet, airy, light-filled home is where good feng shui begins."
+   },
+   "years_self_stated": 18,
+   "lineage_self_stated": "形势派与理气派并学",
+   "languages": [
+    "zh",
+    "en"
+   ],
+   "availability": "预约制 (1 周内)",
+   "session": {
+    "minutes": 30,
+    "price_gbp": 60
+   },
+   "bio": {
+    "zh-Hans": "先看采光、动线和整洁，再谈方位。不推荐购买任何\"化解\"物品。"
+   },
+   "verified": false,
+   "rating": null,
+   "review_count": 0
+  },
+  {
+   "id": "jichen",
+   "example": true,
+   "name_zh": "吉辰",
+   "name_pinyin": "Ji Chen",
+   "methods": [
+    "择日"
+   ],
+   "one_line": {
+    "zh-Hans": "为搬家、开业、出行挑一个舒服的日子。",
+    "en": "Choosing a comfortable day for a move, an opening or a journey."
+   },
+   "years_self_stated": 9,
+   "lineage_self_stated": "《协纪辨方书》研习",
+   "languages": [
+    "zh",
+    "en"
+   ],
+   "availability": "今日可约",
+   "session": {
+    "minutes": 30,
+    "price_gbp": 25
+   },
+   "bio": {
+    "zh-Hans": "以传统历法和《协纪辨方书》为参考，给出几个可选的日子，最后由你自己决定。"
+   },
+   "verified": false,
+   "rating": null,
+   "review_count": 0
+  }
+ ]
+}

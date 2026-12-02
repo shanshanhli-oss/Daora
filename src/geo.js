@@ -109,6 +109,11 @@ export function searchCities({ countryCode, regionCode = '', query, limit = 8 })
   return take(pool, query, (city) => [city.name, city.ascii, city.zh], limit);
 }
 
+export function searchWorldCities(query, limit = 12) {
+  if (!query?.trim()) return [];
+  return take(cities, query, (city) => [city.name, city.ascii, city.zh], limit);
+}
+
 export function getCity(id) {
   return cityById.get(String(id || '')) || null;
 }

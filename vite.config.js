@@ -17,6 +17,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(root, 'index.html'),
+        shifu: resolve(root, 'shifu.html'),
+        platform: resolve(root, 'platform.html'),
         sanctuary: resolve(root, 'sanctuary.html'),
       },
       output: {

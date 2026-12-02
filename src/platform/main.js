@@ -1,0 +1,897 @@
+import './style.css';
+import { read } from '../ai/reader.js';
+import { computeMingpan } from '../divination/bazi.js';
+import { clockReassurance, gapCopy } from '../divination/clock-copy.js';
+import { castCoins, liuyao } from '../divination/liuyao.js';
+import { meihuaByNumbers, meihuaByTime } from '../divination/meihua.js';
+import { readingRules } from '../divination/reading-rules.js';
+import { HEXAGRAMS, TRIGRAMS, XIANTIAN_RING } from '../divination/core.js';
+import { chartPage, elementRoom } from './chart.js';
+import { chartTerms, english, ganzhi, html, setLanguage, sharedTerms, t, tr } from './format.js';
+import { linSample } from './data/lin-sample.js';
+import { masters } from './data/masters-placeholder.json';
+import dawn from './assets/s1-luofu-dawn.jpg';
+import morning from './assets/s3-shanju-morning.jpg';
+import hangu from './assets/scene-hangu.jpg';
+import butterfly from './assets/scene-butterfly.jpg';
+import luofu from './assets/scene-luofu.jpg';
+import peaks from './assets/bg-inkpeaks.jpg';
+import lake from './assets/bg-ink-lake.jpg';
+import stars from './assets/bg-ink-stars.jpg';
+import bamboo from './assets/bg-ink-bamboo.jpg';
+import peak from './assets/bg-ink-peak.jpg';
+import incense from './assets/bg-ink-incense.jpg';
+import hulu from './assets/hulu-96.png';
+
+const root = document.querySelector('#platform');
+const params = new URLSearchParams(location.search);
+let language =
+  params.get('lang') || localStorage.getItem('daora-lang') || (navigator.language.startsWith('en') ? 'en' : 'zh-Hans');
+if (!['en', 'zh-Hans', 'ar-XA'].includes(language)) language = 'zh-Hans';
+const connectLink = () =>
+  `<a class="quiet" href="shifu.html?lang=${language}#hub">${tr('师傅连线中枢', 'Master Connect')}</a>`;
+const key = 'daora-platform-v1';
+let saved = {};
+try {
+  saved = JSON.parse(localStorage.getItem(key) || '{}') || {};
+} catch {
+  // Ignore an incomplete local record from an earlier preview.
+}
+const state = {
+  input: saved.input ?? null,
+  result: saved.result ?? null,
+  history: saved.history ?? [],
+  tab: 'chart',
+  alternate: false,
+  reading: 2,
+  nominal: language === 'zh-Hans',
+  monochrome: false,
+  masterFilters: { language: '', price: '', sort: 'recommended', today: false },
+  question: '',
+  values: [],
+  statement: false,
+  tour: 0,
+};
+const persist = () =>
+  localStorage.setItem(key, JSON.stringify({ input: state.input, result: state.result, history: state.history }));
+const route = () => (location.hash.slice(1) || '/').split('?')[0].replace(/\/$/, '') || '/';
+const query = () => new URLSearchParams(location.hash.split('?')[1] || '');
+const nav = [
+  ['/space', 'nav.mySpace'],
+  ['/ask', 'nav.oneQuestion'],
+  ['/chart', 'nav.chart'],
+  ['/divination', 'nav.divination'],
+  ['/tongling', 'nav.tongling'],
+  ['/ritual', 'nav.ritual'],
+  ['/me', 'nav.me'],
+];
+const selected = (value, current) => (value === current ? 'selected' : '');
+const checked = (value) => (value ? 'checked' : '');
+const link = (path, label, style = 'button') => `<a href="#${path}" class="${style}">${label}</a>`;
+const head = (title, content) => {
+  const plate = entryPlates[route()];
+  return `<main id="main">${plate ? `<header class="entry" style="--scene:url('${plate[0]}')"><p class="eyebrow">${tr(plate[1], plate[2])}</p><h1>${title}</h1></header>` : `<h1>${title}</h1>`}${content}</main>`;
+};
+const book = (no) => sharedTerms.hexagrams[no - 1];
+const hexName = (no) => tr(book(no).full_name, book(no).name_en);
+const entryPlates = {
+  '/ask': [lake, '静湖', 'Quiet lake'],
+  '/chart': [stars, '星野', 'Field of stars'],
+  '/divination': [bamboo, '竹林', 'Bamboo grove'],
+  '/tongling': [peak, '云峰', 'Cloud peak'],
+  '/ritual': [incense, '晨香', 'Morning incense'],
+};
+const help = (method, topic = '') =>
+  link(
+    `/masters?shushu=${encodeURIComponent(method)}&topic=${encodeURIComponent(topic)}&from=${route().slice(1)}`,
+    tr('找师傅聊聊', 'Talk with a practitioner'),
+    'quiet',
+  );
+const presets = {
+  lin: linSample,
+  chen: {
+    preset: 'chen',
+    date: '1995-02-04',
+    time: '15:19',
+    place: 'Shanghai',
+    placeZh: '上海',
+    timeZone: 'Asia/Shanghai',
+    longitude: 121.4737,
+    gender: '男',
+  },
+};
+let draft = state.input ?? {};
+let cityOptions = [];
+let geo;
+let transitionTimer;
+let timer;
+let cast;
+let castMeta;
+let meihua;
+let draw;
+
+function figures(lines, moving = []) {
+  return `<div class="figure" aria-hidden="true">${lines
+    .map(
+      (bit, i) =>
+        `<span class="yao ${bit ? 'yang' : 'yin'}">${moving.includes(i + 1) ? `<i>${bit ? '○' : '×'}</i>` : ''}</span>`,
+    )
+    .join('')}</div>`;
+}
+
+function chrome(path) {
+  const bottom = [nav[0], nav[1], nav[2], nav[6]]
+    .map(
+      ([to, key]) =>
+        `<a href="#${to}" ${path === to || path.startsWith(to + '/') ? 'aria-current="page"' : ''}>${t(key)}</a>`,
+    )
+    .join('');
+  const links = nav
+    .map(
+      ([to, key]) =>
+        `<a href="#${to}" ${path === to || path.startsWith(to + '/') ? 'aria-current="page"' : ''}>${t(key)}</a>`,
+    )
+    .join('');
+  return `<a class="skip-link" href="#main" data-action="main">${tr('跳到内容', 'Skip to content')}</a>
+    <header class="top"><a class="brand" href="#/">${tr('道 DAORA', 'DAORA')}</a>
+    <nav aria-label="${tr('主导航', 'Main navigation')}">${links}</nav>
+    <details class="mobile-menu"><summary>${tr('菜单', 'Menu')}</summary><nav aria-label="${tr('移动导航', 'Mobile navigation')}">${links}</nav></details>
+    <button data-action="language">${tr('EN', '中文')}</button></header>
+    ${['/', '/transition', '/welcome', '/world'].includes(path) ? '' : `<nav class="bottom-nav" aria-label="${tr('快捷导航', 'Quick navigation')}">${bottom}</nav>`}
+    ${['/', '/welcome', '/transition', '/space'].includes(path) ? '' : `<div class="wayfinding">${link('/space', `← ${t('nav.back')}`, 'quiet')}${link('/space', t('nav.realmMap'), 'quiet')}</div>`}`;
+}
+
+function opening() {
+  return `<main id="main" class="scene opening" style="--scene:url('${dawn}')">
+    <section><p class="eyebrow">${tr('罗浮 · 拂晓', 'Mount Luofu · Dawn')}</p><h1>${tr('道', 'DAORA')}</h1>
+    <p>${tr('观天之道，执天之行。', 'Observe the way of heaven. Walk with it.')}</p>
+    ${link('/transition', tr('入境', 'Enter DAORA'))}</section>
+    <div class="ring" role="img" aria-label="${tr('先天八卦：乾巽坎艮坤震离兑', 'Earlier Heaven trigrams: Heaven, Wind, Water, Mountain, Earth, Thunder, Fire, Lake')}">
+      <span class="taiji" aria-hidden="true"></span>${XIANTIAN_RING.map(
+        (name, index) =>
+          `<div class="trigram" style="--angle:${index * 45}deg">${figures(TRIGRAMS[name].lines)}<span>${tr(name, TRIGRAMS[name].en)}</span></div>`,
+      ).join('')}</div>
+  </main>`;
+}
+
+function transition() {
+  return `<main id="main" class="scene transition" style="--scene:url('${morning}')"><section><h1>${t('transition.line')}</h1>
+    ${link('/welcome', t('common.skip'))}</section></main>`;
+}
+
+function inputFor(data) {
+  const [year, month, day] = data.date.split('-').map(Number);
+  const [hour, minute] = (data.time || '').split(':').map(Number);
+  return { ...data, year, month, day, hour, minute, xinjiang: data.timeZone === 'Asia/Urumqi' };
+}
+
+function capture(form) {
+  const fields = new FormData(form);
+  const city = cityOptions.find((option) => String(option.id) === fields.get('city'));
+  return {
+    name: fields.get('name'),
+    preset: draft.preset,
+    date: fields.get('date'),
+    time: fields.get('time') || draft.time,
+    place: city?.name ?? draft.place,
+    placeZh: city?.zh || draft.placeZh,
+    timeZone: city?.tz || fields.get('timeZone'),
+    longitude: city?.lon ?? (fields.get('longitude') === '' ? null : Number(fields.get('longitude'))),
+    dstChoice: fields.get('dstChoice'),
+    gender: fields.get('gender'),
+    xinjiangClock: fields.get('xinjiangClock') || draft.xinjiangClock,
+    unknownTime: fields.has('unknownTime'),
+    useTrueSolar: fields.has('useTrueSolar'),
+    ziRule: fields.get('ziRule'),
+  };
+}
+
+function welcome() {
+  const { date, time, place, placeZh, timeZone, longitude, gender, unknownTime, useTrueSolar, ziRule } = draft;
+  return `<main id="main" class="scene welcome" style="--scene:url('${morning}')">
+    <section class="paper"><h1>${tr('初见', 'Welcome')}</h1>
+    <details ${state.statement ? 'open' : ''}><summary>${tr('启卷', 'Opening statement')}</summary><p>${t('welcome.statement')}</p></details>
+    <p>${t('welcome.lead')}</p>
+    <div class="actions"><button data-preset="lin">${tr('示例 · 林小姐', 'Example · Ms Lin')}</button>
+    <button data-preset="chen">${tr('示例 · 陈先生', 'Example · Mr Chen')}</button></div>
+    <form id="birth-form" class="form-grid">
+      <label class="wide">${t('welcome.nickname')}<input name="name" maxlength="60" value="${html(draft.name)}"></label>
+      <label>${tr('出生日期', 'Birth date')}<input name="date" type="date" min="1800-01-01" max="2099-12-31" required value="${html(date)}"></label>
+      <label>${tr('出生时间', 'Birth time')}<input name="time" type="time" value="${html(time)}" ${unknownTime ? 'disabled' : 'required'}></label>
+      <div id="xinjiang" class="wide"></div>
+      <label class="wide check"><input name="unknownTime" type="checkbox" ${checked(unknownTime)}> ${t('welcome.unknownTime')}</label>
+      <label class="wide">${t('welcome.place')}<input id="city-search" type="search" placeholder="${tr('搜索城市', 'Find a city')}" value="${html(tr(placeZh || place, place))}" autocomplete="off"></label>
+      <div id="cities" class="wide"></div>
+      <label class="wide">${tr('时区（IANA）', 'Time zone (IANA)')}<input name="timeZone" required value="${html(timeZone)}" placeholder="Europe/London"></label>
+      <label>${tr('经度', 'Longitude')}<input name="longitude" type="number" min="-180" max="180" step="any" value="${html(longitude)}"></label>
+      <label>${tr('排运资料（选填）', 'Cycle direction (optional)')}<select name="gender">
+      <option value="">${tr('暂不选择', 'Prefer not to say')}</option>
+      <option value="女" ${selected('女', gender)}>${tr('女', 'Female')}</option><option value="男" ${selected('男', gender)}>${tr('男', 'Male')}</option></select></label>
+      <label class="wide check"><input name="useTrueSolar" type="checkbox" ${checked(useTrueSolar)}> ${tr('真太阳时', 'Local solar time')}</label>
+      <label class="wide">${tr('子时规则', 'Late-night hour rule')}<select name="ziRule"><option value="same_day">${tr('晚子时不换日', 'Day changes at midnight')}</option>
+      <option value="next_day" ${selected('next_day', ziRule)}>${tr('子时换日', 'Day changes at 23:00')}</option></select></label>
+      <div class="wide" id="clock-settings"></div>
+      <div class="wide" id="birth-preview" aria-live="polite"></div>
+      <small class="muted wide">${t('welcome.privacy')} · ${tr('保存在此浏览器。', 'Stored on this browser.')}</small>
+      <button class="primary wide" type="submit">${state.result ? tr('保存生辰', 'Save birth details') : tr('进入我的空间', 'Enter My Space')}</button>
+    </form></section></main>`;
+}
+
+function updateBirth() {
+  const form = document.querySelector('#birth-form');
+  if (!form) return null;
+  const time = form.elements.time;
+  time.disabled = form.elements.unknownTime.checked;
+  time.required = !time.disabled;
+  const data = capture(form);
+  const xinjiang = document.querySelector('#xinjiang');
+  if (data.timeZone === 'Asia/Urumqi') {
+    if (!xinjiang.firstElementChild)
+      xinjiang.innerHTML = `<label>${tr('新疆常用北京时间登记。此记录用：', 'Birth records in Xinjiang are usually kept in Beijing time. This record uses:')}
+      <select name="xinjiangClock"><option value="beijing">${tr('北京时间（UTC+8）', 'Beijing time (UTC+8)')}</option>
+      <option value="local" ${selected('local', data.xinjiangClock)}>${tr('新疆时间（UTC+6）', 'Xinjiang time (UTC+6)')}</option></select></label><small class="muted"></small>`;
+    xinjiang.querySelector('small').textContent = data.useTrueSolar
+      ? ''
+      : tr(
+          '与东经 120° 相差约两小时，可以试试真太阳时。',
+          'The longitude differs from 120°E by roughly two hours. You can try local solar time.',
+        );
+  } else xinjiang.innerHTML = '';
+  const preview = document.querySelector('#birth-preview');
+  const clock = document.querySelector('#clock-settings');
+  const submit = form.querySelector('[type=submit]');
+  submit.disabled = true;
+  if (!data.date || !data.timeZone || (!data.unknownTime && !data.time)) {
+    preview.textContent = '';
+    clock.innerHTML = '';
+    return null;
+  }
+  if (data.useTrueSolar && data.longitude === null) {
+    preview.textContent = tr('请填写出生地经度。', 'Please enter the birthplace longitude.');
+    return null;
+  }
+  try {
+    const live = capture(form);
+    const result = computeMingpan(inputFor({ ...live, dstChoice: live.dstChoice || draft.dstChoice }));
+    if (result.status === 'ambiguous') {
+      if (!clock.querySelector('select'))
+        clock.innerHTML = `<label>${tr('这段时钟读数出现过两次。', 'The clock showed this time twice.')}
+        <select name="dstChoice"><option value="unknown">${tr('不确定 · 按第一次读法排 · 可改', 'Unsure · Use the first reading for now')}</option>
+        <option value="earlier">${tr('第一次', 'First reading')}</option><option value="later">${tr('第二次', 'Second reading')}</option></select></label><p></p>`;
+      if (!data.dstChoice && draft.dstChoice) clock.querySelector('select').value = draft.dstChoice;
+      clock.querySelector('p').textContent = clockReassurance(result, english);
+    } else if (result.status === 'nonexistent') {
+      clock.innerHTML = `<p>${tr(gapCopy.zh, gapCopy.en)} ${clockReassurance(result, english)}</p>`;
+    } else clock.innerHTML = '';
+    preview.innerHTML = `<small>${t('welcome.pillarsPreview')}</small><p>${Object.values(result.chart.pillars).map(ganzhi).join(' · ')}</p>
+      ${data.unknownTime ? '' : `<small>${tr('所用标准时', 'Standard time used')} · ${result.standard.slice(11)} · UTC${result.meridian >= 0 ? '+' : ''}${result.meridian / 3600}</small>`}`;
+    submit.disabled = !form.checkValidity();
+    return result;
+  } catch {
+    preview.textContent = t('welcome.placeError');
+    return null;
+  }
+}
+
+const stories = [
+  [
+    hangu,
+    '函谷关 · 紫气东来',
+    'Hangu Pass · Purple qi in the east',
+    '老子西游，关令尹喜望见有紫气浮关，而老子果乘青牛而过也。',
+    '汉·刘向《列仙传》（《史记·老子韩非列传》司马贞《索隐》引）',
+    'Liu Xiang, Biographies of the Immortals, cited in the Records of the Grand Historian commentary',
+    'At the pass, purple qi rose in the east; Laozi rode a green ox through, and left five thousand words on the Way.',
+  ],
+  [
+    butterfly,
+    '庄周梦蝶',
+    'Zhuang Zhou and the butterfly',
+    '昔者庄周梦为胡蝶，栩栩然胡蝶也，自喻适志与！不知周也。俄然觉，则蘧蘧然周也。不知周之梦为胡蝶与，胡蝶之梦为周与？周与胡蝶，则必有分矣。此之谓物化。',
+    '《庄子·齐物论》',
+    'Zhuangzi, Equalising Things',
+    'Once Zhuang Zhou dreamed he was a butterfly… On waking he could not tell which had dreamed the other.',
+  ],
+  [
+    luofu,
+    '葛洪 · 罗浮山',
+    'Ge Hong · Mount Luofu',
+    '非欲为荣，以有丹耳。…至广州，刺史邓岳留不听去，洪乃止罗浮山炼丹。',
+    '《晋书》卷七十二《葛洪传》',
+    'Book of Jin, volume 72, Biography of Ge Hong',
+    'Not for honour, but for the elixir — Ge Hong stayed at Mount Luofu to refine the work.',
+  ],
+];
+function dailyIndex() {
+  const now = new Date();
+  return Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+}
+function world() {
+  const [image, zh, en, quote, source, sourceEn, line] = stories[dailyIndex() % stories.length];
+  return `<main id="main" class="scene" style="--scene:url('${image}')"><section class="paper story">
+    <h1>${tr(zh, en)}</h1><blockquote>${tr(quote, line)}</blockquote><p class="muted">${tr(source, sourceEn)}</p>
+    <button data-timer="60">${tr('静坐一息 · 一分钟', 'Sit quietly · One minute')}</button><p id="timer" role="status"></p>
+    ${link('/space', t('nav.mySpace'))} ${help('周易')}</section></main>`;
+}
+function space() {
+  const quiet = dailyIndex() % 3 === 2;
+  const features = [
+    ['/ask', 'nav.oneQuestion', '问一件心事', 'Bring one question'],
+    ['/chart', 'nav.chart', '看你的五行', 'Explore your five phases'],
+    ['/divination', 'nav.divination', '签 · 卦 · 梅花', 'Lots · Hexagrams · Plum Blossom'],
+    ['/tongling', 'nav.tongling', '静心感应', 'Listen inward'],
+    ['/ritual', 'nav.ritual', '一炷香的清晨', 'Make space for a morning practice'],
+  ];
+  return `<main id="main" class="scene space" style="--scene:url('${peaks}')"><section>
+    <p class="eyebrow">DAORA</p><h1>${t('nav.mySpace')}</h1>
+    <div class="space-features">${features
+      .map(
+        ([path, key, zh, en]) => `<div class="feature">
+      ${link(path, t(key))}<span>${tr(zh, en)}</span></div>`,
+      )
+      .join('')}</div>
+    <div class="actions">${connectLink()}<button data-action="draw">${tr('今日一抽', 'Daily card')}</button>
+    <button data-action="rhythm">${tr('今日运势', 'Today’s rhythm')} · ${quiet ? tr('宜静', 'Quiet') : tr('平顺', 'Steady')}</button>
+    ${quiet ? `<button data-action="rhythm" aria-label="${tr('今日提醒', 'Today’s reminder')}">!</button>` : ''}
+    <button data-action="element-room">${tr('你的五行', 'Your five phases')}</button>
+    <button data-action="tour">${tr('空间导览', 'Space tour')}</button></div>
+    ${draw ? `<article class="paper"><h2>${tr('今日一抽', 'Daily card')}</h2><p>${html(draw)}</p>${help('周易')}</article>` : ''}
+    </section><img class="guide" src="${hulu}" alt="" width="65" height="65"></main>`;
+}
+
+function ask(path) {
+  if (path === '/ask')
+    return head(
+      t('nav.oneQuestion'),
+      `<form id="question-form" class="paper">
+    <label>${tr('写下一件想问的事', 'Write one question')}<textarea required name="question" maxlength="60">${html(state.question)}</textarea></label>
+    <small id="question-count">${state.question.length}/60</small>
+    <label>${tr('类别', 'Category')}<select name="category">${[
+      ['事业', 'Work'],
+      ['感情', 'Relationships'],
+      ['出行', 'Travel'],
+      ['家宅', 'Home'],
+      ['学业', 'Study'],
+      ['其他', 'Other'],
+    ]
+      .map(([zh, en]) => `<option value="${zh}">${tr(zh, en)}</option>`)
+      .join('')}</select></label>
+    <p class="muted">${tr('先缓缓呼吸三次。问题只留在这台浏览器。', 'Take three easy breaths. Your question stays in this browser.')}</p>
+    <button type="submit" class="primary">${tr('开始摇卦', 'Begin the cast')}</button></form>`,
+    );
+  if (path === '/ask/cast')
+    return head(
+      tr('摇卦', 'Cast the hexagram'),
+      `<section class="paper"><p>${tr('字为三，背为二 · 由下往上', 'Inscription side counts as three, reverse as two · Bottom first')}</p>
+    <p>${state.values.length} / 6</p><p>${state.values.join(' · ')}</p>
+    ${
+      state.values.length < 6
+        ? `<button data-action="coin">${tr('掷三枚铜钱', 'Toss three coins')}</button>
+    <div class="actions" aria-label="${tr('手动录入', 'Manual line values')}">${[6, 7, 8, 9].map((i) => `<button data-line="${i}">${i}</button>`).join('')}</div>`
+        : '<button data-action="finish-cast">' + tr('看卦象', 'See the hexagram') + '</button>'
+    }</section>`,
+    );
+  if (!cast) return head(t('nav.oneQuestion'), link('/ask', tr('开始一事一问', 'Start One Question')));
+  if (path === '/ask/masters') return directory(true);
+  const base = book(cast.base.no);
+  const rules = readingRules(cast);
+  const quoteFor = ({ no, index }) => html(index === undefined ? book(no).guaci : book(no).yaoci[index]);
+  const languageKey = english ? 'en' : 'zh-Hans';
+  if (path === '/ask/reading') {
+    const response = read({
+      question: state.question,
+      cast,
+      rules,
+      lang: languageKey,
+      glossary: sharedTerms.hexagrams,
+    });
+    const titles = [
+      tr('总的来说', 'In brief'),
+      tr('对这件事', 'For this question'),
+      tr('调整与建议', 'A small adjustment'),
+      tr('可以留意', 'Something to notice'),
+    ];
+    return head(
+      tr('AI 解读 · 预览', 'AI reading · Preview'),
+      `<article class="paper">
+      ${response.sections.map((section, index) => `${response.focused ? '' : `<h2>${titles[index]}</h2>`}<p>${html(section)}</p>`).join('')}
+      <p class="muted">${t('ask.ai.disclaimer')}</p>
+      ${response.focused ? '' : link('/ask/masters', tr('找真人师傅，再听听', 'Hear from a practitioner'))}
+      <button data-action="save-reading">${tr('保存这次解卦', 'Save this reading')}</button>
+      ${link('/ask', tr('再问一件事', 'Ask another question'), 'quiet')}</article>`,
+    );
+  }
+  return head(
+    tr('卦象与卦意', 'Hexagram and meaning'),
+    `<article class="paper">
+    <div class="figure-pair"><div><h2>${hexName(base.no)}</h2>${figures(cast.base.lines, cast.moving)}</div>
+    ${cast.changed ? `<div><h2>${hexName(cast.changed.no)}</h2>${figures(cast.changed.lines)}</div>` : ''}</div>
+    <blockquote lang="zh-Hans">${html(base.guaci)}<br>${html(base.daxiang)}</blockquote>
+    <p>${html(base.plain[languageKey])}</p>
+    <h2>${tr('朱熹读法', 'Zhu Xi’s reading method')}</h2>
+    ${rules.primary.map((ref) => `<blockquote lang="zh-Hans">${quoteFor(ref)}</blockquote>`).join('')}
+    ${rules.reference ? `<p>${t('bianyao.legend1')}</p><blockquote lang="zh-Hans">${quoteFor(rules.reference)}</blockquote>` : ''}
+    <a href="${html(base.source_url)}">${tr('《周易》', 'Book of Changes')}</a>
+    ${link('/ask/reading', tr('继续解读', 'Continue to the reading'))}</article>`,
+  );
+}
+
+function directory(recommended = false) {
+  const method = query().get('shushu') || (recommended ? '六爻' : '');
+  const methodLabel = (key) =>
+    ({ 六爻: 'Six Lines', 梅花易数: 'Plum Blossom', 八字命盘: 'Four Pillars', 周易: 'Book of Changes' })[key] ??
+    'Traditional practice';
+  const today = (entry) => entry.availability === '今日可约';
+  const offset = dailyIndex() % masters.length;
+  const ordered = [...masters.slice(offset), ...masters.slice(0, offset)].sort(
+    (a, b) => Number(b.methods.includes(method)) - Number(a.methods.includes(method)),
+  );
+  const matching = ordered.filter((entry) => entry.methods.includes(method));
+  const filters = state.masterFilters;
+  const rows = recommended
+    ? ordered.slice(0, 3)
+    : (matching.length ? matching : ordered).filter(
+        (entry) =>
+          (!filters.language || entry.languages.includes(filters.language)) &&
+          (!filters.price || entry.session.price_gbp <= Number(filters.price)) &&
+          (!filters.today || today(entry)),
+      );
+  if (!recommended && filters.sort === 'price') rows.sort((a, b) => a.session.price_gbp - b.session.price_gbp);
+  if (!recommended && filters.sort === 'availability') rows.sort((a, b) => Number(today(b)) - Number(today(a)));
+  const option = (value, label, current) => `<option value="${value}" ${selected(value, current)}>${label}</option>`;
+  const facets = recommended
+    ? ''
+    : `<form id="masters-filters" class="form-grid paper">
+      <label>${tr('咨询语言', 'Consultation language')}<select name="language">
+        ${[
+          ['', tr('全部语言', 'All languages')],
+          ['zh', tr('普通话', 'Mandarin')],
+          ['yue', tr('粤语', 'Cantonese')],
+          ['en', 'English'],
+        ]
+          .map(([value, label]) => option(value, label, filters.language))
+          .join('')}</select></label>
+      <label>${tr('价格上限', 'Price limit')}<select name="price">
+        ${[
+          ['', tr('不限', 'Any price')],
+          ['30', '£30'],
+          ['40', '£40'],
+          ['50', '£50'],
+        ]
+          .map(([value, label]) => option(value, label, filters.price))
+          .join('')}</select></label>
+      <label>${tr('排序', 'Sort by')}<select name="sort">
+        ${[
+          ['recommended', tr('推荐', 'Recommended')],
+          ['price', tr('价格', 'Price')],
+          ['availability', tr('可约时间', 'Availability')],
+        ]
+          .map(([value, label]) => option(value, label, filters.sort))
+          .join('')}</select></label>
+      <label class="check"><input name="today" type="checkbox" ${checked(filters.today)}> ${tr('今日可约', 'Available today')}</label>
+      <button type="submit" class="wide">${tr('应用筛选', 'Apply filters')}</button></form>`;
+  return head(
+    recommended
+      ? tr('想听听真人怎么说？', 'Would you like to hear from a practitioner?')
+      : tr('找师傅', 'Practitioners'),
+    `
+    <div class="actions">${link('/masters', tr('查看全部师傅', 'View all practitioners'))}
+    ${['八字命盘', '六爻', '梅花易数'].map((method) => link('/masters?shushu=' + encodeURIComponent(method), tr(method, methodLabel(method)))).join('')}</div>
+    ${connectLink()}${facets}${rows.length ? '' : `<p>${tr('这组条件暂时没有示例。', 'There are no examples for these filters.')}</p>`}
+    <div class="cards">${rows
+      .map(
+        (m) => `<article class="paper"><small class="eyebrow">${tr('示例', 'Example')}</small>
+      <h2>${tr(m.name_zh, m.name_pinyin)}</h2><p>${html(m.one_line[english ? 'en' : 'zh-Hans'])}</p>
+      <p>${m.methods.map((method) => tr(method, methodLabel(method))).join(' · ')}</p>
+      <p>${tr('30 分钟', '30 minutes')} · £${m.session.price_gbp}</p>
+      <small>${tr(m.availability, today(m) ? 'Available today' : m.availability === '本周' ? 'This week' : 'By appointment')} · ${tr('自述从业', 'Self-reported practice')} ${m.years_self_stated} ${tr('年', 'years')}</small><br><button data-action="booking">${tr('预约这位师傅', 'Book a session')}</button>
+      ${link(recommended ? '/ask/reading' : '/space', tr('先不用', 'Not now'), 'quiet')}</article>`,
+      )
+      .join('')}</div>`,
+  );
+}
+
+function other(path) {
+  if (path === '/chart')
+    return state.result
+      ? chartPage(state)
+      : head(
+          t('nav.chart'),
+          `<section class="paper">${link('/welcome', tr('填写生辰资料', 'Enter birth details'))}</section>`,
+        );
+  if (path === '/divination')
+    return head(
+      t('nav.divination'),
+      `<section class="paper actions">
+    <button data-action="draw">${tr('抽签', 'Draw a lot')}</button>${link('/ask/cast', tr('六爻', 'Six Lines'))}
+    <button data-action="meihua-time">${tr('梅花易数 · 时间', 'Plum Blossom · Time')}</button>
+    <form id="number-form" class="actions"><label>${tr('第一个数', 'First number')}<input type="number" name="first" min="1" required></label>
+      <label>${tr('第二个数', 'Second number')}<input type="number" name="second" min="1" required></label>
+      <button>${tr('梅花易数 · 数字', 'Plum Blossom · Numbers')}</button></form>
+    ${draw ? `<p>${html(draw)}</p>` : ''}${
+      meihua
+        ? `<div class="figure-pair">${[meihua.base, meihua.nuclear, meihua.changed]
+            .filter(Boolean)
+            .map(
+              (item) =>
+                `<div><strong>${hexName(item.no)}</strong>${figures(item.lines ?? HEXAGRAMS[item.no - 1].lines)}</div>`,
+            )
+            .join('')}</div>`
+        : ''
+    }
+    ${help('梅花易数')}</section>`,
+    );
+  if (path === '/tongling')
+    return head(
+      t('nav.tongling'),
+      `<section class="paper"><p>${tr('留一段安静时间，静心感受当下。', 'Take a little quiet time to listen inward. This is a reflective practice without mediumship or prediction.')}</p>
+    <form id="interest-form"><label>${tr('邮箱', 'Email')}<input name="email" type="email" required></label><label class="check"><input type="checkbox" required>
+    ${tr('我同意在此浏览器上保存兴趣登记。', 'I agree to save my interest on this browser.')}</label><button>${tr('登记兴趣', 'Register interest')}</button></form>${help('周易')}</section>`,
+    );
+  if (path === '/ritual')
+    return head(
+      t('nav.ritual'),
+      `<section class="paper"><p>${tr('坐稳，慢慢呼吸。', 'Sit comfortably and let your breath settle.')}</p>
+    <button data-timer="180">${tr('三分钟静息', 'Three minutes of breathing')}</button><p id="timer" role="status"></p>
+    <blockquote>${tr('致虚极，守静笃。', 'Make room for quiet and stay with it.')}</blockquote>
+    <p>${tr('此刻有什么可以放一放？', 'What could you set aside for now?')}</p>${help('周易')}</section>`,
+    );
+  if (path === '/me')
+    return head(
+      t('nav.me'),
+      `<section class="paper"><h2>${tr('已保存的解读', 'Saved readings')}</h2>
+    ${state.history.map((entry) => `<p>${html(entry.question)} · ${hexName(entry.no)} ${help('六爻')}</p>`).join('')}
+    <div class="actions">${link('/glossary', tr('术语', 'Glossary'))} ${link('/masters', tr('找师傅', 'Practitioners'))} ${connectLink()}
+    <button data-action="delete">${tr('删除我的资料', 'Delete my data')}</button></div></section>`,
+    );
+  return glossary(path);
+}
+
+function glossary(path) {
+  const id = query().get('term') || path.slice('/glossary/'.length);
+  const chartEntries = chartTerms.map((entry) => ({
+    id: 'chart.' + entry.term,
+    zh: entry.term,
+    pinyin: entry.pinyin,
+    name_en: entry.en,
+    plain: { 'zh-Hans': entry.zh_plain, en: entry.en_plain },
+  }));
+  const items = [
+    ...sharedTerms.terms,
+    ...sharedTerms.trigrams,
+    ...sharedTerms.stems,
+    ...sharedTerms.branches,
+    ...sharedTerms.phases,
+    ...sharedTerms.hexagrams,
+    ...chartEntries,
+  ];
+  const label = (item) => tr(item.zh, item.name_en || item.literal_en || item.image?.en || item.en || item.pinyin);
+  if (path.startsWith('/glossary/')) {
+    const item = items.find((term) => encodeURIComponent(term.id) === id || term.id === id);
+    if (item)
+      return head(
+        html(label(item)),
+        `<section class="paper">
+      <p>${html(item.pinyin)}</p><p>${html(item.plain?.[english ? 'en' : 'zh-Hans'])}</p>
+      ${item.source_url ? `<blockquote lang="zh-Hans">${html(item.guaci)}</blockquote><a href="${html(item.source_url)}">${tr('《周易》', 'Book of Changes')}</a>` : ''}
+      ${link('/glossary', tr('返回术语', 'Back to glossary'))}</section>`,
+      );
+  }
+  return head(
+    tr('术语', 'Glossary'),
+    `<label>${tr('搜索术语', 'Search terms')}<input id="glossary-search" type="search"></label>
+    <div class="glossary-grid">${items.map((item) => `<a href="#/glossary/${encodeURIComponent(item.id)}" data-search="${html(JSON.stringify([item.zh, item.pinyin, label(item)]).toLowerCase())}">${html(label(item))}</a>`).join('')}</div>`,
+  );
+}
+
+function render() {
+  clearTimeout(transitionTimer);
+  setLanguage(language);
+  const path = route();
+  const content =
+    path === '/'
+      ? opening()
+      : path === '/transition'
+        ? transition()
+        : path === '/welcome'
+          ? welcome()
+          : path === '/world'
+            ? world()
+            : path === '/space'
+              ? space()
+              : path.startsWith('/ask')
+                ? ask(path)
+                : path === '/masters'
+                  ? directory()
+                  : other(path);
+  root.dataset.route = path;
+  root.innerHTML = `${chrome(path)}${content}<dialog id="panel"><article><button class="dismiss" data-action="close" aria-label="${tr('关闭', 'Close')}">×</button><div id="dialog-content"></div></article></dialog>`;
+  if (path === '/transition') {
+    const replay = params.get('playTransition') === '1';
+    const full = replay || !localStorage.getItem('daora-enter-seen-v3');
+    localStorage.setItem('daora-enter-seen-v3', 'yes');
+    transitionTimer = setTimeout(
+      () => {
+        if (route() === '/transition') location.hash = '/welcome';
+      },
+      matchMedia('(prefers-reduced-motion: reduce)').matches || !full ? 400 : 3600,
+    );
+  }
+  if (path === '/welcome') updateBirth();
+  document.querySelector('#panel').setAttribute('aria-label', tr('资料卡', 'Information panel'));
+  document.title = path === '/' ? 'DAORA' : `${root.querySelector('h1').textContent} · DAORA`;
+}
+function dialog(content) {
+  const panel = document.querySelector('#panel');
+  document.querySelector('#dialog-content').innerHTML = content;
+  panel.showModal();
+}
+function showTour() {
+  const steps = [
+    ['题跋带你进入各个空间。', 'The feature signs take you into each space.'],
+    ['用菜单在栏目之间移动。', 'Use the menu to move between features.'],
+    ['从境界图或返回链接回到我的空间。', 'Use the realm map or back link to return to My Space.'],
+  ];
+  const [zh, en] = steps[state.tour];
+  const content = `<h2>${tr('空间导览', 'Space tour')}</h2><p>${tr(zh, en)}</p>
+    <button data-action="close">${tr('跳过导览', 'Skip the tour')}</button>
+    ${
+      state.tour < 2
+        ? `<button data-action="tour-next">${tr('继续', 'Continue')}</button>`
+        : `<button data-action="close">${tr('开始吧', 'Begin')}</button>`
+    }`;
+  if (document.querySelector('#panel').open) document.querySelector('#dialog-content').innerHTML = content;
+  else dialog(content);
+}
+
+function nowParts() {
+  const now = new Date();
+  return {
+    year: now.getFullYear(),
+    month: now.getMonth() + 1,
+    day: now.getDate(),
+    hour: now.getHours(),
+    minute: now.getMinutes(),
+  };
+}
+function dailyDraw() {
+  const cards = [
+    ['今日气顺，宜开新篇。', 'An easy rhythm for beginning something small.'],
+    ['今日平顺，留意手边的小事。', 'A steady day. Notice the small things close at hand.'],
+    ['今日宜静，可以把脚步放慢。', 'A quieter day. Give yourself room to slow down.'],
+  ];
+  const [zh, en] = cards[dailyIndex() % cards.length];
+  draw = tr(zh, en);
+}
+
+root.addEventListener('click', (event) => {
+  const button = event.target.closest('button, [data-action]');
+  if (!button) return;
+  const { action, preset, tab, reading, term, cycle, line } = button.dataset;
+  if (preset) {
+    draft = { ...presets[preset] };
+    render();
+  }
+  if (tab) {
+    state.tab = tab;
+    render();
+  }
+  if (reading) {
+    state.reading = Number(reading);
+    render();
+  }
+  if (term !== undefined) {
+    const entry = chartTerms[Number(term)];
+    dialog(
+      `<h2>${html(tr(entry.term, entry.en))}</h2><p>${html(entry.pinyin)}</p><p>${html(tr(entry.pop_zh || entry.zh_plain, entry.pop_en || entry.en_plain))}</p>${link('/glossary/' + encodeURIComponent('chart.' + entry.term), tr('查看术语', 'View glossary entry'), 'quiet')}`,
+    );
+  }
+  if (cycle !== undefined) {
+    root
+      .querySelectorAll('[data-cycle]')
+      .forEach((node) => node.setAttribute('aria-pressed', String(node.dataset.cycle === cycle)));
+  }
+  if (line) {
+    state.values.push(Number(line));
+    render();
+  }
+  if (button.dataset.timer) {
+    clearInterval(timer);
+    const until = Date.now() + Number(button.dataset.timer) * 1000;
+    const status = document.querySelector('#timer');
+    const tick = () => {
+      const seconds = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+      status.textContent = seconds
+        ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+        : tr('静息结束', 'Practice complete');
+      if (!seconds || !status.isConnected) clearInterval(timer);
+    };
+    tick();
+    timer = setInterval(tick, 250);
+  }
+  switch (action) {
+    case 'main':
+      event.preventDefault();
+      document.querySelector('#main').setAttribute('tabindex', '-1');
+      document.querySelector('#main').focus();
+      break;
+    case 'language':
+      if (route() === '/welcome') draft = capture(document.querySelector('#birth-form'));
+      language = english ? 'zh-Hans' : 'en';
+      state.nominal = language !== 'en';
+      localStorage.setItem('daora-lang', language);
+      if (draw) (setLanguage(language), dailyDraw());
+      render();
+      break;
+    case 'alternate':
+      state.alternate = !state.alternate;
+      render();
+      document.querySelector('[data-action="alternate"]').focus();
+      break;
+    case 'print':
+      print();
+      break;
+    case 'close':
+      document.querySelector('#panel').close();
+      break;
+    case 'coin':
+      state.values.push(castCoins().value);
+      render();
+      break;
+    case 'finish-cast': {
+      const wall = nowParts();
+      castMeta = {
+        wall,
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        ziRollover: 'midnight',
+        engine: 'platform-v1',
+      };
+      cast = liuyao(state.values, wall);
+      location.hash = '/ask/hexagram';
+      break;
+    }
+    case 'save-reading':
+      state.history.push({ question: state.question, no: cast.base.no, values: [...state.values], ...castMeta });
+      persist();
+      location.hash = '/me';
+      break;
+    case 'booking':
+      dialog(`<h2>${tr('预约功能筹备中', 'Booking is coming soon')}</h2>`);
+      break;
+    case 'delete':
+      dialog(`<h2>${tr('删除保存在此浏览器的资料？', 'Delete your data from this browser?')}</h2>
+      <button data-action="confirm-delete">${tr('确认删除', 'Confirm deletion')}</button>`);
+      break;
+    case 'confirm-delete':
+      [key, 'daora-platform-interest', 'daora-enter-seen-v3', 'daora-lang'].forEach((item) =>
+        localStorage.removeItem(item),
+      );
+      Object.assign(state, { result: null, input: null, history: [], question: '', values: [] });
+      draft = {};
+      cast = null;
+      castMeta = null;
+      location.hash = '/';
+      break;
+    case 'draw':
+      dailyDraw();
+      render();
+      break;
+    case 'rhythm':
+      dailyDraw();
+      dialog(`<h2>${tr('葫芦 · 今日提醒', 'Hulu · Today’s reminder')}</h2><p>${html(draw)}</p>
+        <div class="actions">${link('/ritual', tr('三分钟小练习', 'A three-minute practice'))}
+        ${link('/world', tr('看今日故事', 'See today’s story'))} ${help('周易')}
+        <button data-action="close">${tr('稍后再说', 'Not now')}</button></div>`);
+      break;
+    case 'element-room':
+      dialog(elementRoom(state.result?.chart) + link('/chart', t('nav.chart')));
+      break;
+    case 'tour':
+      state.tour = 0;
+      showTour();
+      break;
+    case 'tour-next':
+      state.tour += 1;
+      showTour();
+      break;
+    case 'meihua-time':
+      meihua = meihuaByTime(nowParts());
+      render();
+      break;
+  }
+});
+
+root.addEventListener('pointerover', (event) => {
+  const cycle = event.target.closest('[data-cycle]')?.dataset.cycle;
+  if (cycle !== undefined)
+    root
+      .querySelectorAll('[data-cycle]')
+      .forEach((node) => node.classList.toggle('paired', node.dataset.cycle === cycle));
+});
+root.addEventListener('pointerout', (event) => {
+  if (event.target.closest('[data-cycle]'))
+    root.querySelectorAll('.paired').forEach((node) => node.classList.remove('paired'));
+});
+root.addEventListener('input', async (event) => {
+  const field = event.target;
+  if (field.id === 'city-search') {
+    draft.place = '';
+    draft.placeZh = '';
+    cityOptions = [];
+    document.querySelector('#cities').innerHTML = '';
+    const entered = field.value.trim().toLowerCase();
+    if (!entered) return;
+    geo ||= await import('../geo.js');
+    if (!field.isConnected || field.value.trim().toLowerCase() !== entered) return;
+    cityOptions = geo.searchWorldCities(entered);
+    document.querySelector('#cities').innerHTML = cityOptions.length
+      ? `<label>${tr('选择城市', 'Choose a city')}<select name="city"><option value="">—</option>
+      ${cityOptions.map((city) => `<option value="${city.id}">${html(tr(city.zh || city.name, city.name))} · ${html(city.tz)}</option>`).join('')}</select></label>`
+      : '';
+    return;
+  }
+  if (field.form?.id === 'birth-form') updateBirth();
+  if (field.name === 'question') document.querySelector('#question-count').textContent = `${field.value.length}/60`;
+  if (field.id === 'glossary-search')
+    root.querySelectorAll('[data-search]').forEach((item) => {
+      item.hidden = !item.dataset.search.includes(field.value.toLowerCase());
+    });
+});
+root.addEventListener('change', (event) => {
+  const field = event.target;
+  if (field.name === 'city') {
+    const city = cityOptions.find((option) => String(option.id) === field.value);
+    if (city) {
+      draft = capture(field.form);
+      field.form.elements.timeZone.value = city.tz;
+      field.form.elements.longitude.value = city.lon;
+      updateBirth();
+    }
+  }
+  if (field.dataset.action === 'monochrome') {
+    state.monochrome = field.checked;
+    document.querySelector('.chart-page').classList.toggle('mono', field.checked);
+  }
+  if (field.dataset.action === 'nominal') state.nominal = field.checked;
+});
+root.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const form = event.target;
+  const fields = new FormData(form);
+  if (form.id === 'birth-form') {
+    const result = updateBirth();
+    if (!result) return;
+    const returning = Boolean(state.result);
+    state.input = draft = capture(form);
+    state.result = result;
+    state.alternate = false;
+    state.tab = 'chart';
+    persist();
+    location.hash = returning ? '/chart' : '/world';
+  } else if (form.id === 'question-form') {
+    state.question = fields.get('question');
+    state.values = [];
+    cast = null;
+    location.hash = '/ask/cast';
+  } else if (form.id === 'interest-form') {
+    localStorage.setItem('daora-platform-interest', fields.get('email'));
+    dialog(`<p>${tr('已保存在此浏览器。', 'Saved on this browser.')}</p>`);
+  } else if (form.id === 'masters-filters') {
+    state.masterFilters = {
+      language: fields.get('language'),
+      price: fields.get('price'),
+      sort: fields.get('sort'),
+      today: fields.has('today'),
+    };
+    render();
+    document.querySelector('#masters-filters button').focus();
+  } else if (form.id === 'number-form') {
+    meihua = meihuaByNumbers(Number(fields.get('first')), Number(fields.get('second')));
+    render();
+  }
+});
+window.addEventListener('hashchange', () => {
+  render();
+  window.scrollTo(0, 0);
+});
+render();

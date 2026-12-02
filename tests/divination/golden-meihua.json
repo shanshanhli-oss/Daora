@@ -1,0 +1,289 @@
+[
+  {
+    "id": "M01",
+    "note": "观梅占: 辰年十二月十七日申时 (2001-01-11 16:00)",
+    "kind": "time",
+    "at": {
+      "year": 2001,
+      "month": 1,
+      "day": 11,
+      "hour": 16,
+      "minute": 0
+    },
+    "expected": {
+      "inputs": {
+        "yearNumber": 5,
+        "month": 12,
+        "day": 17,
+        "hourNumber": 9,
+        "upperSum": 34,
+        "lowerSum": 43,
+        "yearBoundary": "lichun"
+      },
+      "base": "泽火革",
+      "upper": "兑",
+      "lower": "离",
+      "moving": 1,
+      "nuclear": "天风姤",
+      "changed": "泽山咸",
+      "ti": "兑金",
+      "yong": "离火",
+      "tiYong": "用克体",
+      "changedUse": "用生体",
+      "inverse": "山水蒙",
+      "reversed": "火风鼎"
+    },
+    "jishiyu": {
+      "base": "泽火革",
+      "moving": 1
+    }
+  },
+  {
+    "id": "M02",
+    "note": "time method, today 19 Nov 2026 19:36",
+    "kind": "time",
+    "at": {
+      "year": 2026,
+      "month": 11,
+      "day": 19,
+      "hour": 19,
+      "minute": 36
+    },
+    "expected": {
+      "inputs": {
+        "yearNumber": 7,
+        "month": 10,
+        "day": 11,
+        "hourNumber": 11,
+        "upperSum": 28,
+        "lowerSum": 39,
+        "yearBoundary": "lichun"
+      },
+      "base": "雷山小过",
+      "upper": "震",
+      "lower": "艮",
+      "moving": 3,
+      "nuclear": "泽风大过",
+      "changed": "雷地豫",
+      "ti": "震木",
+      "yong": "艮土",
+      "tiYong": "体克用",
+      "changedUse": "体克用",
+      "inverse": "风泽中孚",
+      "reversed": "雷山小过"
+    },
+    "jishiyu": {
+      "base": "雷山小过",
+      "moving": 3
+    }
+  },
+  {
+    "id": "M03",
+    "note": "time method, 子时 at 23:30 (day stays the civil day by default)",
+    "kind": "time",
+    "at": {
+      "year": 2026,
+      "month": 1,
+      "day": 10,
+      "hour": 23,
+      "minute": 30
+    },
+    "expected": {
+      "inputs": {
+        "yearNumber": 6,
+        "month": 11,
+        "day": 22,
+        "hourNumber": 1,
+        "upperSum": 39,
+        "lowerSum": 40,
+        "yearBoundary": "lichun"
+      },
+      "base": "山地剥",
+      "upper": "艮",
+      "lower": "坤",
+      "moving": 4,
+      "nuclear": "坤为地",
+      "changed": "火地晋",
+      "ti": "坤土",
+      "yong": "艮土",
+      "tiYong": "体用比和",
+      "changedUse": "用生体",
+      "inverse": "泽天夬",
+      "reversed": "地雷复"
+    },
+    "jishiyu": {
+      "base": "山地剥",
+      "moving": 4
+    }
+  },
+  {
+    "id": "M08",
+    "note": "time method between 立春 and 春节 (10 Feb 2026): year branch 午 by 立春, not 巳",
+    "kind": "time",
+    "at": {
+      "year": 2026,
+      "month": 2,
+      "day": 10,
+      "hour": 10,
+      "minute": 0
+    },
+    "expected": {
+      "inputs": {
+        "yearNumber": 7,
+        "month": 12,
+        "day": 23,
+        "hourNumber": 6,
+        "upperSum": 42,
+        "lowerSum": 48,
+        "yearBoundary": "lichun"
+      },
+      "base": "泽地萃",
+      "upper": "兑",
+      "lower": "坤",
+      "moving": 6,
+      "nuclear": "风山渐",
+      "changed": "天地否",
+      "ti": "坤土",
+      "yong": "兑金",
+      "tiYong": "体生用",
+      "changedUse": "体生用",
+      "inverse": "山天大畜",
+      "reversed": "地风升"
+    },
+    "jishiyu": {
+      "base": "泽地萃",
+      "moving": 6
+    }
+  },
+  {
+    "id": "M04",
+    "note": "two numbers 8 and 16: both remainders 0 → 坤坤, moving 24 mod 6 = 0 → 6",
+    "kind": "numbers",
+    "a": 8,
+    "b": 16,
+    "expected": {
+      "inputs": {
+        "a": 8,
+        "b": 16,
+        "hourNumber": null,
+        "movingFrom": "sums"
+      },
+      "base": "坤为地",
+      "upper": "坤",
+      "lower": "坤",
+      "moving": 6,
+      "nuclear": "坤为地",
+      "changed": "山地剥",
+      "ti": "坤土",
+      "yong": "坤土",
+      "tiYong": "体用比和",
+      "changedUse": "体用比和",
+      "inverse": "乾为天",
+      "reversed": "坤为地"
+    },
+    "jishiyu": {
+      "upper": "坤",
+      "lower": "坤",
+      "moving": 4,
+      "note": "jishiyu has no two-number input; fed as two digits strings, so only single-digit pairs are comparable"
+    }
+  },
+  {
+    "id": "M05",
+    "note": "two numbers 1 and 1: 乾为天, moving 2; 乾 互 is 乾",
+    "kind": "numbers",
+    "a": 1,
+    "b": 1,
+    "expected": {
+      "inputs": {
+        "a": 1,
+        "b": 1,
+        "hourNumber": null,
+        "movingFrom": "sums"
+      },
+      "base": "乾为天",
+      "upper": "乾",
+      "lower": "乾",
+      "moving": 2,
+      "nuclear": "乾为天",
+      "changed": "天火同人",
+      "ti": "乾金",
+      "yong": "乾金",
+      "tiYong": "体用比和",
+      "changedUse": "用克体",
+      "inverse": "坤为地",
+      "reversed": "乾为天"
+    },
+    "jishiyu": {
+      "upper": "乾",
+      "lower": "乾",
+      "moving": 2,
+      "note": "jishiyu has no two-number input; fed as two digits strings, so only single-digit pairs are comparable"
+    }
+  },
+  {
+    "id": "M06",
+    "note": "two numbers 5 and 3 → 风火家人, moving 2",
+    "kind": "numbers",
+    "a": 5,
+    "b": 3,
+    "expected": {
+      "inputs": {
+        "a": 5,
+        "b": 3,
+        "hourNumber": null,
+        "movingFrom": "sums"
+      },
+      "base": "风火家人",
+      "upper": "巽",
+      "lower": "离",
+      "moving": 2,
+      "nuclear": "火水未济",
+      "changed": "风天小畜",
+      "ti": "巽木",
+      "yong": "离火",
+      "tiYong": "体生用",
+      "changedUse": "用克体",
+      "inverse": "雷水解",
+      "reversed": "火泽睽"
+    },
+    "jishiyu": {
+      "upper": "巽",
+      "lower": "离",
+      "moving": 2,
+      "note": "jishiyu has no two-number input; fed as two digits strings, so only single-digit pairs are comparable"
+    }
+  },
+  {
+    "id": "M07",
+    "note": "digits 4 digits 3 8 9 1 → 11 | 10, sums method",
+    "kind": "digits",
+    "digits": "3891",
+    "expected": {
+      "inputs": {
+        "a": 11,
+        "b": 10,
+        "hourNumber": null,
+        "movingFrom": "sums"
+      },
+      "base": "火泽睽",
+      "upper": "离",
+      "lower": "兑",
+      "moving": 3,
+      "nuclear": "水火既济",
+      "changed": "火天大有",
+      "ti": "离火",
+      "yong": "兑金",
+      "tiYong": "体克用",
+      "changedUse": "体克用",
+      "inverse": "水山蹇",
+      "reversed": "风火家人"
+    },
+    "jishiyu": {
+      "upper": "离",
+      "lower": "兑",
+      "moving": 5,
+      "note": "jishiyu moving line from remainders"
+    }
+  }
+]
