@@ -21,8 +21,8 @@ export function featureIntro(path) {
     <a class="button primary" href="#/${id}">${tr('进入' + place, 'Enter ' + placeEn)} →</a>`;
 }
 
-export function space({ query, suggested, day, panel, draw, tour }) {
-  const wuxing = query.get('wuxing');
+export function space({ query, phases, suggested, day, panel, draw, tour }) {
+  const wuxing = phases ?? query.get('wuxing');
   const intro = query.get('intro') ?? (panel || tour ? '' : suggested);
   return `<main id="main" class="space-stage" data-day="${day}" data-wuxing="${html(wuxing)}" data-tour="${tour || ''}" style="--mountains:url('${peaks}')">
     <h1 class="space-title">${t('nav.mySpace')}</h1>
@@ -34,19 +34,30 @@ export function space({ query, suggested, day, panel, draw, tour }) {
     <aside id="feature-intro" class="space-intro" ${featureIntro(intro) ? '' : 'hidden'}>${featureIntro(intro)}</aside>
     <div class="space-chips">
       <button data-action="draw">${tr('今日一抽', 'Daily card')} <small>${tr('签 / 钱 / 梅，一日一次', 'Lots / coins / plum blossom')}</small></button>
-      <button data-action="rhythm">${day === 'low' ? '！ ' : ''}${tr('今日运势', 'Today’s rhythm')} · ${day === 'low' ? tr('宜静', 'Quiet') : tr('平顺', 'Steady')}</button>
+      ${day === 'low' && !panel ? `<button class="day-reminder" data-action="rhythm" aria-label="${tr('今日提醒', 'Today’s reminder')}">！</button>` : ''}
+      <button data-action="rhythm">${tr('今日运势', 'Today’s rhythm')} · ${day === 'low' ? tr('宜静', 'Quiet') : tr('平顺', 'Steady')}</button>
       <button data-action="element-room"><span class="wood-seal" aria-hidden="true">木</span> ${tr('你的五行', 'Your five phases')} · ${tr('木', 'Wood')} <small>${tr('示例数据', 'Example data')}</small></button>
+      <button data-action="realm">${t('nav.realmMap')}</button>
       <button data-action="tour">${tr('空间导览', 'Space tour')}</button>
     </div>
     ${wuxing === 'b' ? `<div class="phase-ring" aria-hidden="true">${['木', '火', '土', '金', '水'].map((phase, index) => `<span style="--phase:${index}">${phase}</span>`).join('')}</div>` : ''}
-    ${wuxing === 'b' || wuxing === 'a' ? `<aside class="space-note"><h2>${tr(wuxing === 'a' ? '山色染木' : '五行印', wuxing === 'a' ? 'Wood in the landscape' : 'Five-phase seals')}</h2><p>${tr('木 · 示例数据', 'Wood · Example data')}</p><a href="#/chart">${t('nav.chart')} →</a></aside>` : ''}
+    ${wuxing === 'b' || wuxing === 'a' ? `<aside class="space-note phase-note"><h2>${tr(wuxing === 'a' ? '山色染木' : '你的五行 · 木', wuxing === 'a' ? 'Wood in the landscape' : 'Your five phases · Wood')}</h2>
+      <p>${tr('示例数据', 'Example data')}</p>
+      <p>${tr('木主生发、条达。你的空间会带一点竹青与晨光。', 'Wood is associated with growth. Your space takes on a hint of bamboo green and morning light.')}</p>
+      <div class="actions"><a href="#/chart">${tr('看我的命盘', 'View my chart')} →</a>
+      ${wuxing === 'b' ? `<button data-action="wuxing-tint">${tr('山色染木', 'Tint the mountains')}</button>` : ''}
+      <button data-action="wuxing-close">${tr('收起', 'Close')}</button></div></aside>` : ''}
     ${panel ? `<aside class="space-note day-note" data-day="${day}">
-      <h2>${day === 'low' ? tr('今天，慢一点也好', 'A slower day is fine') : tr('今天，顺着这点好势', 'Follow what feels steady today')}</h2>
-      <p>${day === 'low' ? tr('留一点空白给自己。', 'Leave a little room for yourself.') : tr('挑一件小事，安静地做完。', 'Choose one small thing and give it your attention.')}</p>
-      <div class="actions"><a href="#/ritual">${tr('三分钟小练习', 'A three-minute practice')}</a>
-      <a href="#/world">${tr('看今日故事', 'See today’s story')}</a>
-      <a href="#/masters?shushu=%E5%91%A8%E6%98%93&from=space&ref=rhythm">${tr('找师傅聊聊', 'Talk with a practitioner')}</a></div>
-      <button data-action="close-rhythm">${tr('稍后再说', 'Not now')}</button></aside>` : ''}
+      <p class="eyebrow">${day === 'low' ? tr('葫芦 · 今日提醒', 'Hulu · Today’s reminder') : tr('葫芦 · 今日建议', 'Hulu · Today’s suggestion')}</p>
+      <h2>${day === 'low' ? tr('今天的节奏偏静', 'A quieter pace today') : tr('今日气顺，宜开新篇。', 'Today is a good day to begin something small.')}</h2>
+      <p>${day === 'low' ? tr('留一点空白给自己。我们一起看看怎么调整。', 'Leave a little room for yourself. Here are a few ways to slow down.') : tr('心里搁着的那件小事，今天可以先迈出一小步。', 'Take a small step on something you’ve been setting aside.')}</p>
+      <div class="actions">${day === 'low'
+        ? `<a class="button primary" href="#/ritual">${tr('三分钟静心呼吸', 'Three minutes of breathing')} →</a>
+           <a href="#/world">${tr('看详细解读', 'Read more')}</a>
+           <a href="#/masters?shushu=%E5%91%A8%E6%98%93&topic=&from=space&ref=rhythm">${tr('找师傅聊聊', 'Talk with a practitioner')}</a>`
+        : `<a class="button primary" href="#/ask">${tr('去问一件事', 'Ask one question')} →</a>
+           <a href="#/world">${tr('看今日详细解读', 'See today’s story')}</a>`}</div>
+      <button data-action="close-rhythm">${day === 'low' ? tr('稍后再说', 'Not now') : tr('知道了', 'Done')}</button></aside>` : ''}
     ${draw ? `<article class="space-note"><h2>${tr('今日一抽', 'Daily card')}</h2><p>${html(draw)}</p>
       <a href="#/masters?shushu=%E5%91%A8%E6%98%93&from=space&ref=draw">${tr('找师傅聊聊', 'Talk with a practitioner')}</a></article>` : ''}
   </main>`;

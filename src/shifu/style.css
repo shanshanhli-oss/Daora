@@ -3530,3 +3530,4 @@ button:is(.gold, [aria-pressed="true"]) .en-label { opacity: .85; }
 }
 
 .journey-wayfinding { display: flex; flex-wrap: wrap; gap: 1rem; padding: 0 20px 20px; }
+#shifu .journey-wayfinding { position: relative; z-index: 4; }

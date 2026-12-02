@@ -25,6 +25,8 @@ const sectors = XIANTIAN_RING.map((name, index) => {
   return `<g data-trigram="${name}" transform="translate(100 100) rotate(${index * 45})"><text y="-70" text-anchor="middle" fill="#e8c889" font-size="10">${name}</text><g stroke="#d4af6e" stroke-width="1.7">${lines}</g></g>`;
 }).join('');
 
+export const baguaArtwork = ring.replace('<g id="ticks"></g>', ticks).replace('></g>', `>${sectors}</g>`);
+
 export function opening(selected) {
   return `<main id="main" class="journey-opening"><div id="opening">
     <div class="landscape-far landscape-bg" style="background-image:url('${dawn}')" aria-hidden="true"></div>
@@ -37,7 +39,7 @@ export function opening(selected) {
     <p class="lead">${tr('环绕八卦，五门并陈。点一处，或先进入我的空间。', 'Choose a path around the bagua, or enter My Space.')}</p></header>
     <div class="ring-stage"><div class="ring-orbit" aria-hidden="true"></div>
       <div class="bagua-wrap" tabindex="0" role="img" aria-label="${tr('先天八卦：乾巽坎艮坤震离兑', 'Earlier Heaven bagua')}">
-        <div class="bagua-rot">${ring.replace('<g id="ticks"></g>', ticks).replace('></g>', `>${sectors}</g>`)}</div>
+        <div class="bagua-rot">${baguaArtwork}</div>
       </div>
       ${tools.map(([id, zh, en, desc, descEn, chip, chipEn], index) =>
         `<div class="node n${index + 1} ${selected === id ? 'selected' : ''}"><button type="button" class="hit" data-tool="${id}" aria-pressed="${selected === id}">
@@ -54,7 +56,7 @@ export function animateOpening(scene, reduced) {
   const canvas = scene.querySelector('canvas');
   const context = canvas.getContext('2d');
   const ring = scene.querySelector('.bagua-rot');
-  const target = ring.parentElement;
+  const target = ring?.parentElement;
   const particles = Array.from({ length: 108 }, (_, index) => ({
     x: Math.random(), y: Math.random(), size: 0.4 + Math.random() * 1.5, petal: index > 89,
   }));
@@ -72,9 +74,9 @@ export function animateOpening(scene, reduced) {
     const elapsed = reduced ? 0 : time;
     const delta = Math.min(40, time - (last ?? time));
     last = time;
-    speed += ((target.matches(':hover, :focus') ? 0.038 : 0.003) - speed) * delta * 0.004;
+    speed += ((target?.matches(':hover, :focus') ? 0.038 : 0.003) - speed) * delta * 0.004;
     angle += speed * delta;
-    if (!reduced) ring.style.transform = `rotate(${angle}deg)`;
+    if (!reduced && ring) ring.style.transform = `rotate(${angle}deg)`;
     context.clearRect(0, 0, width, height);
     particles.forEach(({ x, y, size, petal }, index) => {
       context.fillStyle = petal ? '#e3a2a4' : '#f2dbab';

@@ -26,11 +26,6 @@
   position: relative; z-index: 52; background: #0a0a0c66;
 }
 [data-route='/'] > .top > nav, [data-route='/transition'] > .top > nav, [data-route='/welcome'] > .top > nav { display: none; }
-.journey-transition { position: relative; min-height: calc(100svh - 62px); display: grid; place-items: center; isolation: isolate; }
-.journey-transition img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; animation: journey-dissolve 1s both; animation-delay: calc(var(--step) * .72s); }
-.journey-transition img:first-child { opacity: 1; animation: none; }
-.transition-copy { position: relative; text-align: center; padding: 1.5rem; background: #0a0a0c82; border-radius: 1rem; }
-@keyframes journey-dissolve { from { opacity: 0; filter: blur(12px); } to { opacity: 1; filter: blur(0); } }
 .welcome { background: linear-gradient(#0a0a0c50, #0a0a0c62), var(--scene) center / cover; }
 .welcome .welcome-card { max-width: 520px; padding: 26px 34px; border: 1px solid #d4af6e66; border-radius: 16px; background: #0f0e0cde; box-shadow: 0 18px 60px #0a0a0cb3; animation: welcome-fade .65s both; }
 .welcome-card h1 { font-size: clamp(1.4rem, 3vw, 2rem); letter-spacing: .08em; }
@@ -44,7 +39,6 @@
 .welcome .statement { font-size: clamp(1.15rem, 3vw, 1.85rem); line-height: 1.95; text-wrap: pretty; }
 @keyframes welcome-fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 html[data-journey-motion='reduce'] #platform *, html[data-journey-motion='reduce'] #platform *::before { animation: none !important; transition: none !important; }
-html[data-journey-motion='reduce'] .journey-transition img:last-of-type { opacity: 1; }
 @media (max-width: 640px) {
   .welcome .welcome-card { padding: 20px 16px; }
 }
@@ -70,5 +64,37 @@ html[data-journey-motion='reduce'] .journey-transition img:last-of-type { opacit
 .chart-page { background: radial-gradient(ellipse at top, #30271c7a, transparent 520px); }
 .chart-page .paper { border-color: #d4af6e61; }
 .chart-page .chart-hero h1 { letter-spacing: .14em; }
-.transition-still .transition-copy { background: none; position: absolute; right: 1rem; bottom: 1rem; }
-.transition-still .transition-copy h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#platform .welcome { padding-block: 10px; background: linear-gradient(#0a0a0c70,#0a0a0ca0), var(--scene) center / cover; }
+#platform .welcome-card { width: min(460px, 100%); max-height: calc(100svh - 88px); padding: 26px 34px 22px; overflow: auto; scrollbar-width: thin; }
+.welcome-card .eyebrow { margin: 0 0 8px; font-size: 11px; letter-spacing: .32em; }
+#platform .welcome-card h1 { margin: 0; font-size: 24px; }
+.welcome-card .welcome-helper { margin: 8px 0 12px; font-size: 13px; }
+.welcome-hairline { width: 48px; height: 1px; background: #d4af6e; margin-top: 12px; }
+.welcome-card .sample-controls { margin: 0 0 .55rem; }
+.welcome-card .sample-controls button { min-height: 34px; padding-block: 4px; border-radius: 20px; }
+.welcome-card .form-grid { gap: 7px; }
+.welcome-card label { font-size: .8rem; }
+.welcome-card .form-grid input:not([type='checkbox']), .welcome-card .form-grid select { min-height: 40px; border-radius: 8px; }
+.welcome-card .welcome-settings, .welcome-card .privacy { font-size: .75rem; }
+.welcome-card .form-grid > .primary { border-radius: 999px; min-height: 48px; }
+.welcome-card .privacy { text-align: center; }
+[data-route='/'] > .top, [data-route='/welcome'] > .top, [data-route='/transition'] > .top { background: #0a0a0c34; border: 0; }
+.directory-layout { display: grid; grid-template-columns: minmax(170px, 245px) minmax(0, 1fr); gap: 1rem; align-items: start; margin-block: 1rem; }
+.directory-layout.recommended { grid-template-columns: minmax(0, 1fr); }
+#masters-filters { grid-template-columns: minmax(0, 1fr); }
+.master-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.master-seal { object-fit: cover; }
+.master-cards h2 { font-size: 1.25rem; }
+@media (max-width: 850px) {
+  .directory-layout, .master-cards { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  #platform .welcome-card { width: 100%; padding: 16px 16px 12px; }
+  #platform .welcome-card h1 { font-size: 19px; }
+}
+#platform[data-route='/masters'] > main { width: min(100%, 1380px); }
+#platform[data-route='/masters'] > main > h1 { font-size: clamp(29px, 4vw, 40px); letter-spacing: .14em; }
+.master-cards .paper { position: relative; }
+.master-cards .paper .master-seal { float: inline-start; margin-inline-end: 12px; }
+.master-cards .paper > p { clear: both; }
+.master-cards button, #masters-filters button { border-radius: 24px; }

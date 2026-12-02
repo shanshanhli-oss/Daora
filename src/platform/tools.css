@@ -27,3 +27,29 @@
   .tool-entry .entry-colophon span:first-child { font-size: 18px; }
   .tool-entry .entry-copy { align-self: end; margin-block-end: 12vh; }
 }
+@media (min-width: 701px) {
+  .tool-entry .entry-colophon { display: none; }
+  .tool-entry .entry-copy { min-height: 68%; position: absolute; left: 11%; bottom: 8%; display: grid; justify-items: center; align-content: space-between; gap: 14px; }
+  .tool-entry .entry-copy h1 { writing-mode: vertical-rl; font-size: 48px; margin: 0; letter-spacing: .48em; }
+  .tool-entry .entry-copy p:not(.eyebrow) { font-size: 13px; }
+}
+#platform .flow-step {
+  position: relative; min-height: calc(100svh - 115px); width: 100%; max-width: none;
+  background: linear-gradient(#0a0a0c 0, #0a0a0c92 50%, #0a0a0c40), var(--flow-landscape) center 77% / cover;
+  padding-inline: clamp(16px, 7vw, 100px);
+}
+.flow-step .flow-steps { border: 0; margin: 0 auto 1.25rem; }
+.flow-step .flow-steps li { padding: 4px 10px; border: 1px solid #d4af6e60; border-radius: 18px; }
+.flow-step .flow-steps [aria-current] { background: #d4af6e; color: #0a0a0c; }
+.flow-content { width: min(690px, 88%); margin: 0 auto; padding-block: 28px 50px; }
+.flow-content > h1 { letter-spacing: .12em; font-size: clamp(25px, 4vw, 38px); }
+.flow-content .paper { padding: clamp(14px, 2.4vw, 35px); }
+.flow-colophon { position: absolute; left: 5%; top: 135px; display: grid; justify-items: center; gap: 14px; }
+.flow-colophon span { writing-mode: vertical-rl; font-size: 26px; letter-spacing: .4em; }
+.flow-colophon i { background: #9e2a22; font-style: normal; border-radius: 3px; padding: 2px 6px; }
+@media (max-width: 700px) {
+  .flow-colophon { display: none; }
+  .flow-content { width: 100%; padding-block: 12px; }
+  .flow-step .flow-steps { font-size: .8rem; gap: .25rem; padding-inline: 0; }
+}
+.flow-content:has(.recommended) { width: min(1160px, 95%); }

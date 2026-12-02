@@ -10,3 +10,6 @@
 .journey-guide[data-pose='burst'] img { animation: hulu-burst .8s ease-out both; }
 @keyframes hulu-burst { 40% { transform: scale(1.16); filter: drop-shadow(0 0 26px #d4af6ecc); } }
 @media (prefers-reduced-motion: reduce) { .journey-guide img { animation: none; } }
+.journey-guide summary { grid-template: 100% / 100%; }
+.journey-guide img { height: 100%; object-fit: contain; pointer-events: none; }
+.journey-guide[open] .guide-message { margin-top: 6px; }

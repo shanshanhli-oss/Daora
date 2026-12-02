@@ -374,3 +374,11 @@
 }
 
 
+#opening .landscape-mid {
+  background: radial-gradient(ellipse 58% 19% at 47% 64%, #f2e8d526, transparent 72%);
+  animation: dawn-mist 21s ease-in-out infinite alternate;
+}
+@keyframes dawn-mist {
+  from { transform: translate(-4%, 2%) scale(1.04); }
+  to { transform: translate(4%, -2%) scale(1.08); }
+}

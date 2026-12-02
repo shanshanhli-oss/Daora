@@ -57,3 +57,16 @@
   .space-intro, .space-note, .day-note[data-day='good'] { left: 12px; right: 12px; bottom: 52px; top: auto; width: auto; border-radius: 16px 16px 4px 4px; }
   #platform[data-route='/space'] > .journey-guide { margin-top: -50px; }
 }
+.space-intro { width: min(335px, 42%); top: 43%; }
+.space-intro .primary { border-radius: 24px; }
+#platform[data-route='/space'] > .journey-guide { margin-top: -150px; margin-bottom: 82px; margin-left: 3vw; }
+@media (min-width: 701px) {
+  .space-chips { bottom: 30px; }
+  .space-chips button:first-child { align-self: flex-end; }
+}
+@media (max-width: 700px) {
+  .space-intro { width: auto; top: auto; }
+  #platform[data-route='/space'] > .journey-guide { margin-top: -68px; margin-bottom: 0; }
+}
+html[data-journey-motion='reduce'] .day-note[data-day='good']::before { background: radial-gradient(#d4af6e80, transparent 68%); mask-image: none; }
+.space-chips .day-reminder { color: #d4af6e; border-color: #d4af6e; font-weight: 500; }

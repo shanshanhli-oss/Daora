@@ -3,7 +3,9 @@ import { chartLinks, lifeStage, minorCycles, solarMonths, symbolicNotes } from '
 import { dayunCurve, phaseWeights } from '../divination/dayun.js';
 import { comparisonLine, startCopy, ukClockNote } from '../divination/clock-copy.js';
 import { HIDDEN_STEMS } from '../bazi.js';
-import { STEM_ELEMENT } from '../divination/core.js';
+import { BRANCH_ELEMENT, STEM_ELEMENT } from '../divination/core.js';
+import './chart-journey.css';
+import stars from './assets/bg-ink-stars.jpg';
 import { english, ganzhi, html, sound, term, termLabel, tr } from './format.js';
 
 const positions = [
@@ -24,8 +26,21 @@ const phase = (key) => {
   return `<span class="phase" style="--phase:${colour}">${mark} ${tr(zh, en)}</span>`;
 };
 
-const masters = (topic, en, from = 'mingpan') =>
-  `<a class="quiet" href="#/masters?shushu=${encodeURIComponent('八字命盘')}&topic=${encodeURIComponent(topic)}&from=${from}">${tr('找师傅聊聊', 'Talk with a practitioner')} · ${tr(topic, en)}</a>`;
+const masters = (topic, en, from = 'mingpan') => {
+  const query = new URLSearchParams({ shushu: '八字命盘', topic, from, ref: '' });
+  return `<a class="quiet" href="#/masters?${query}">${tr('找师傅聊聊', 'Talk with a practitioner')} · ${tr(topic, en)}</a>`;
+};
+const phaseColour = (key) => phases.find(([id]) => id === key)?.[3] ?? '#c9bfa8';
+const coloured = (value, element) =>
+  `<span style="--pillar-colour:${phaseColour(element)}" class="pillar-character">${ganzhi(value)}</span>`;
+function heroPillars(chart) {
+  return `<div class="hero-pillars" aria-label="${tr('四柱', 'Four pillars')}">${positions.map(([key, zh, en]) => {
+    const pillar = chart.pillars[key];
+    return `<div class="hero-pillar" data-pillar="${key}"><small>${tr(zh + '柱', en)}</small>
+      ${coloured(pillar?.[0], STEM_ELEMENT[pillar?.[0]])}
+      ${coloured(pillar?.[1], BRANCH_ELEMENT[pillar?.[1]])}</div>`;
+  }).join('')}</div>`;
+}
 const panel = (title, content) => `<section class="paper"><h2>${title}</h2>${content}</section>`;
 const estimate = () => `<small class="muted">${tr('按三柱估算', 'Estimated from three pillars')}</small>`;
 const temperaments = {
@@ -54,16 +69,6 @@ function temperament(chart) {
   return tr('传统上常形容日主像' + zh, 'Tradition likens the day master to ' + en);
 }
 
-export function elementRoom(chart) {
-  const strongest = chart?.strength.strongest;
-  return `<h2>${tr('你的五行', 'Your five phases')}</h2>${
-    strongest
-      ? `<ol class="phase-cycle">${phases.map(([key]) => `<li class="${key === strongest ? 'phase-seal' : ''}">${phase(key)}</li>`).join('')}</ol>
-      <p>${tr('当下的命盘中，较显的一气是', 'In this birth chart, the more prominent phase is')} ${phase(strongest)}。</p>`
-      : `<p>${tr('补上生辰后，可以在这里看看你的五行。', 'Add your birth details to explore your five phases here.')}</p>`
-  }`;
-}
-
 const fillTime = () =>
   tr(
     '补上出生时辰后，可以再看看时柱带来的变化。',
@@ -79,8 +84,8 @@ export function pillarsTable(chart, { compact = false } = {}) {
   return `<div class="table-scroll"><table>
     <thead><tr><th scope="col">${compact ? tr('四柱', 'Pillars') : tr('生辰', 'Birth')}</th>${positions.map(([, zh, en]) => `<th scope="col">${tr(zh, en)}</th>`).join('')}</tr></thead>
     <tbody>${row(tr('干神', 'Stem relationship'), (key) => (chart.tenGods[key] ? chartTerm(chart.tenGods[key]) : '—'))}
-    ${row(chartTerm('天干'), (key) => `<strong>${pillarLabel(chart.pillars[key]?.[0])}</strong>`)}
-    ${row(chartTerm('地支'), (key) => `<strong>${pillarLabel(chart.pillars[key]?.[1])}</strong>`)}
+    ${row(chartTerm('天干'), (key) => `${compact ? `<strong>${pillarLabel(chart.pillars[key]?.[0])}</strong>` : coloured(chart.pillars[key]?.[0], STEM_ELEMENT[chart.pillars[key]?.[0]])}`)}
+    ${row(chartTerm('地支'), (key) => `${compact ? `<strong>${pillarLabel(chart.pillars[key]?.[1])}</strong>` : coloured(chart.pillars[key]?.[1], BRANCH_ELEMENT[chart.pillars[key]?.[1]])}`)}
     ${row(chartTerm('藏干'), (key) => chart.hidden[key]?.map(({ stem }) => pillarLabel(stem)).join(' · ') ?? '—')}
     ${
       compact
@@ -340,8 +345,8 @@ export function chartPage(state) {
     <p>${comparisonLine(result, english, ganzhi)}</p>
     <button data-action="alternate">${alternate ? tr('回到主盘', 'Return to the main chart') : tr('看另一种排法', 'See the other chart')}</button></aside>`
     : '';
-  return `<main id="main" class="chart-page ${monochrome ? 'mono' : ''}">
-    <header class="chart-hero"><div><p class="eyebrow">${tr('四柱 · 八字', 'Four Pillars · Ba Zi')}</p>
+  return `<main id="main" class="chart-page ${monochrome ? 'mono' : ''}" style="--chart-sky:url('${stars}')">
+    <header class="chart-hero"><div class="chart-introduction"><p class="eyebrow">${tr('四柱 · 八字', 'Four Pillars · Ba Zi')}</p>
     <h1>${tr('命盘', 'Birth chart')}</h1>
     <p>${html(input.preset === 'lin' ? tr('示例 · 林小姐', 'Example · Ms Lin') : input.preset === 'chen' ? tr('示例 · 陈先生', 'Example · Mr Chen') : input.name)}</p>
     <p class="muted">${html(input.date)} · ${approximate ? tr('时辰不详', 'Birth time unknown') : html(input.time)} · ${html(tr(input.placeZh || input.place, input.place))}</p>
@@ -354,8 +359,8 @@ export function chartPage(state) {
       ${input.useTrueSolar && result.solar ? ` · ${tr('真太阳时', 'Solar time')} ${result.solar.slice(11)}` : ''}</p>`
     }
     ${ukClockNote(result, english) ? `<small class="muted">${ukClockNote(result, english)}</small>` : ''}
-    </div><div><a class="button" href="#/welcome">${tr('设置 · 生辰', 'Settings · Birth details')}</a>
-    <button data-action="print">${tr('下载命盘', 'Download chart')}</button></div></header>
+    <div class="actions"><a class="button primary" href="#/welcome">${tr('设置 · 生辰', 'Settings · Birth details')}</a>
+    <button data-action="print">${tr('下载命盘', 'Download chart')}</button></div></div>${heroPillars(chart)}</header>
     <nav class="tabs" aria-label="${tr('命盘栏目', 'Chart sections')}">${[
       ['chart', '命盘', 'Chart'],
       ['cycles', '流盘', 'Cycles'],
