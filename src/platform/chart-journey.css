@@ -2,7 +2,7 @@
 #platform .chart-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: clamp(18px, 5vw, 70px); align-items: center; min-height: 350px; padding-block: 20px; }
 .chart-hero .actions { padding-top: 14px; }
 .chart-hero .actions :is(a,button), .chart-page .tabs button { border-radius: 24px; }
-#platform .chart-page .chart-hero h1 { font-size: clamp(28px, 4vw, 56px); margin-block: 12px; }
+#platform .chart-page .chart-hero .chart-name { font-size: clamp(28px, 4vw, 56px); margin-block: 12px; }
 #platform .chart-page .hero-pillars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .hero-pillar { display: grid; align-content: center; justify-items: center; gap: 8px; min-width: 0; padding: 12px 4px; border: 1px solid transparent; text-align: center; }
 .hero-pillar[data-pillar='day'] { border-color: #d4af6e65; border-radius: 14px; background: #d4af6e0f; }
@@ -26,4 +26,42 @@ html[lang='en'] .hero-pillar .pillar-character { font-size: clamp(14px, 3.1vw, 4
 .chart-page .reading-tabs button { flex: 0 1 auto; }
 @media (max-width: 700px) {
   .chart-reading-cards { grid-template-columns: 1fr; }
+}
+
+#platform .chart-page { max-width: none; padding-inline: clamp(16px, 8vw, 116px); }
+#platform .chart-hero { grid-template-columns: minmax(64px, .24fr) minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 24px; min-height: 380px; padding-block: 52px 12px; }
+#platform .chart-hero .chart-name { letter-spacing: .14em; }
+.chart-colophon {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  writing-mode: vertical-rl;
+  letter-spacing: .24em;
+  color: #f2e8d5;
+}
+.chart-hero .chart-colophon h1 { font: inherit; margin: 0; }
+.chart-hero .chart-colophon { font-size: clamp(22px, 3.4vw, 48px); padding-top: 16px; }
+.chart-colophon i { writing-mode: horizontal-tb; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 3px; color: #f6e7c4; background: #9e2a22; font: normal 15px 'Journey Serif', serif; }
+.chart-day-master { color: #d4af6e; margin: 14px 0 0; }
+.chart-hero .chart-utilities { padding-top: 2px; font-size: 12px; }
+.chart-utilities button { padding: 0 3px; min-height: 24px; }
+.hero-pillars { align-self: start; }
+.hero-pillar .pillar-god { color: #d4af6e; font-size: 12px; }
+.hero-pillar .pillar-hidden { color: #c9bfa8; font-size: 11px; min-height: 2.4em; }
+#platform .chart-segment { display: inline-flex; width: min(100%, 390px); padding: 4px; margin: 0 0 18px; gap: 3px; border: 1px solid #d4af6e45; border-radius: 999px; }
+#platform .chart-segment button { flex: 1; min-width: 0; border: 0; }
+#platform .chart-overview { position: relative; padding-inline-start: 62px; }
+.chart-overview .chart-colophon { position: absolute; inset: 18px auto auto 16px; color: #d4af6e; }
+@media (max-width: 800px) {
+  #platform .chart-page { padding-inline: 16px; }
+  #platform .chart-hero { display: flex; flex-direction: column; gap: 9px; min-height: 0; padding-block: 14px; }
+  .chart-hero .chart-colophon { order: -1; font-size: 13px; writing-mode: horizontal-tb; padding: 0; }
+  .chart-hero .chart-colophon i { width: 19px; height: 19px; font-size: 12px; }
+  #platform .chart-hero .hero-pillars { width: 100%; }
+  #platform .chart-hero .chart-name { font-size: 27px; margin: 4px 0; }
+  .chart-introduction .muted { margin-block: 4px; font-size: 13px; }
+  .chart-hero .actions { padding-top: 4px; }
+  .chart-hero .actions .button { padding: 5px 12px; min-height: 36px; }
+  .chart-introduction { display: contents; }
+  .chart-introduction > :is(.chart-day-master, .actions) { order: 1; }
 }

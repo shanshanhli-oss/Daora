@@ -134,3 +134,21 @@ html[data-journey-motion='reduce'] .day-note[data-day='good']::before { backgrou
   #platform .space-chips .space-draw, #platform .space-chips .space-rhythm { min-height: 38px; }
 }
 #platform .space-stage .space-features { margin: 0; }
+
+.day-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 20px; margin-top: 16px; }
+.day-footer button { margin: 0; }
+.day-footer .primary { border-radius: 24px; }
+.day-note[data-day='low'] > :is(p, h2) { margin: 0; }
+#platform .day-note[data-day='low'] h2 { margin: 8px 0 6px; color: #f2e8d5; }
+@media (min-width: 701px) {
+  .space-note[data-day='low'] { padding: 22px 24px; top: auto; bottom: 42px; }
+  #platform .day-note[data-day='low'] h2 { font-size: clamp(16px, 1.67vw, 24px); letter-spacing: .1em; }
+  .low-chips { display: flex; flex-wrap: nowrap; gap: 12px; bottom: 24px; z-index: 3; }
+  .low-chips .space-draw { flex-direction: row; align-items: center; padding: 8px 16px 8px 10px; }
+  .low-chips button { white-space: nowrap; }
+  #platform:has(.low-chips) > .journey-guide[data-pose='burst'] { inset: auto auto 88px 36px; }
+}
+@media (min-width: 701px) and (max-width: 1050px) {
+  .space-note[data-day='low'] { right: 24px; bottom: 92px; }
+  .low-chips button small, .low-chips .space-rhythm svg { display: none; }
+}

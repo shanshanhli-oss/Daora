@@ -109,3 +109,42 @@
   #world .today { top: 125px; }
   #world .myspace { bottom: auto; }
 }
+
+#world { min-height: max(650px, 90svh); }
+#world .today { top: 78px; }
+#world .myspace .hint { order: -1; }
+#world .myspace { bottom: 16px; }
+#world .journey-guide { position: absolute; inset: auto 44px 98px auto; margin: 0; z-index: 8; }
+#world .journey-guide summary { width: 93px; height: 127px; }
+#world .journey-guide .guide-message {
+  display: block;
+  position: absolute;
+  inset: auto 100% 78px auto;
+  width: max-content;
+  max-width: min(230px, 52vw);
+  font-size: 12px;
+}
+#world .journey-guide::details-content { content-visibility: visible; }
+#world .journey-guide .guide-message::after {
+  content: '';
+  position: absolute;
+  inset: auto -11px 3px auto;
+  width: 13px;
+  aspect-ratio: 1;
+  border: solid #d4af6e90;
+  border-width: 0 0 1px 1px;
+  border-radius: 0 0 0 100%;
+  transform: rotate(-20deg);
+}
+@media (max-width: 700px) {
+  #world { min-height: 100svh; padding-bottom: 14px; row-gap: 26px; }
+  #world .today { top: 57px; }
+  #world .myspace { bottom: auto; }
+  #world .journey-guide { position: relative; inset: auto; grid-row: 1; justify-self: end; margin: 0 4px -16px 0; }
+  #world .story { grid-row: 2; }
+  #world .journey-guide summary { width: 51px; height: 72px; }
+  #world .journey-guide .guide-message { bottom: 38px; }
+}
+@media (min-width: 701px) {
+  #world .journey-guide .guide-message { max-width: clamp(90px, calc(100vw - 620px), 230px); }
+}

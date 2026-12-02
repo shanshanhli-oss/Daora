@@ -36,10 +36,11 @@ export function space({ query, phases, suggested, day, panel, draw, tour }) {
       <span class="tiba-label"><span class="v">${t(key)}</span><span class="sub">${tr(zh, en)}</span></span><span class="yin" aria-hidden="true">${seal}</span></button>`,
     ).join('')}</div>
     <aside id="feature-intro" class="space-intro" ${featureIntro(intro) ? '' : 'hidden'}>${featureIntro(intro)}</aside>
-    <div class="space-chips">
+    <div class="space-chips${panel && day === 'low' ? ' low-chips' : ''}">
       <button class="space-draw" data-action="draw">${drawIcon}<span>${tr('今日一抽', 'Daily card')}</span><small>${tr('签 / 钱 / 梅，一日一次', 'Lots / coins / plum blossom')}</small></button>
-      <button class="space-rhythm" data-action="rhythm">${day === 'low' ? '<span class="day-reminder" aria-hidden="true">！</span>' : ''}
-        <span>${tr('今日运势', 'Today’s rhythm')} <b>${day === 'low' ? tr('宜静', 'Quiet') : tr('平顺', 'Steady')}</b></span>${rhythmIcon}<small>${tr('点开', 'Open')}</small></button>
+      <button class="space-rhythm" data-action="rhythm">
+        <span>${tr('今日运势', 'Today’s rhythm')} <b>${day === 'low' ? tr('宜静', 'Quiet') : tr('平顺', 'Steady')}</b></span>
+        ${day === 'low' ? '<span class="day-reminder" aria-hidden="true">！</span>' : ''}${rhythmIcon}<small>${tr('点开', 'Open')}</small></button>
       <button class="space-element" data-action="element-room"><span class="wood-seal" aria-hidden="true">木</span>
         <span>${tr('你的五行', 'Your five phases')} <b>${tr('木', 'Wood')}</b></span><small>${tr('示例数据', 'Example data')}</small></button>
     </div>
@@ -54,15 +55,14 @@ export function space({ query, phases, suggested, day, panel, draw, tour }) {
       <p class="eyebrow">${day === 'low' ? tr('葫芦 · 今日提醒', 'Hulu · Today’s reminder') : tr('葫芦 · 今日建议', 'Hulu · Today’s suggestion')}</p>
       <h2>${day === 'low' ? tr('今日宜静不宜远行，出入多留心。', 'A quieter pace today. Leave room to slow down.') : tr('今日气顺，宜开新篇。', 'Today is a good day to begin something small.')}</h2>
       <p>${day === 'low' ? tr('留一点空白给自己。我们一起看看怎么调整。', 'Leave a little room for yourself. Here are a few ways to slow down.') : tr('心里搁着的那件小事，今天可以先迈出一小步。', 'Take a small step on something you’ve been setting aside.')}</p>
-      <div class="actions">${day === 'low'
+      ${day === 'low'
         ? `<div class="rhythm-options">
            <a href="#/ritual"><span>${tr('今日化解小练习', 'Today’s small practice')} <small>${tr('建议先从这里开始', 'Suggested first step')}</small><br><em>${tr('三分钟静心呼吸，配一句今日心诀 · 免费', 'Three minutes of quiet breathing · Free')}</em></span><span aria-hidden="true">→</span></a>
            <a href="#/world"><span>${tr('看详细解读', 'Read more')}<br><em>${tr('今天为什么偏静，哪些事可以做、哪些可以缓一缓 · 免费', 'What you can do today and what can wait · Free')}</em></span><span aria-hidden="true">→</span></a>
            <a href="#/masters?shushu=%E5%91%A8%E6%98%93&topic=&from=space&ref=rhythm"><span>${tr('找师傅聊聊', 'Talk with a practitioner')}<br><em>${tr('与一位师傅一对一聊聊今天的安排 · 30 分钟 · £25–60（示例）', 'Talk through today’s plans · 30 minutes · £25–60 (example)')}</em></span><span aria-hidden="true">→</span></a>
-           </div><a class="button primary" href="#/ritual">${tr('下一步：开始三分钟小练习', 'Next: start the three-minute practice')} →</a>`
-        : `<a class="button primary" href="#/ask">${tr('去问一件事', 'Ask one question')} →</a>
-           <a href="#/world">${tr('看今日详细解读', 'See today’s story')}</a>`}</div>
-      <button data-action="close-rhythm">${day === 'low' ? tr('稍后再说', 'Not now') : tr('知道了', 'Done')}</button></aside>` : ''}
+           </div><footer class="day-footer"><a class="button primary" href="#/ritual">${tr('下一步：开始三分钟小练习', 'Next: start the three-minute practice')} →</a><button class="quiet" data-action="close-rhythm">${tr('稍后再说', 'Not now')}</button></footer>`
+        : `<div class="actions"><a class="button primary" href="#/ask">${tr('去问一件事', 'Ask one question')} →</a>
+           <a href="#/world">${tr('看今日详细解读', 'See today’s story')}</a></div><button data-action="close-rhythm">${tr('知道了', 'Done')}</button>`}</aside>` : ''}
     ${draw ? `<article class="space-note"><h2>${tr('今日一抽', 'Daily card')}</h2><p>${html(draw)}</p>
       <a href="#/masters?shushu=%E5%91%A8%E6%98%93&from=space&ref=draw">${tr('找师傅聊聊', 'Talk with a practitioner')}</a></article>` : ''}
   </main>`;

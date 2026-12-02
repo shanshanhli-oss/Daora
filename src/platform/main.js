@@ -104,7 +104,7 @@ const head = (title, content) => {
     ${flowSteps(index)}<div class="flow-colophon" aria-hidden="true"><div><span>${t('nav.oneQuestion')}</span><small>${tr('静湖', 'Quiet lake')}</small></div><i>问</i></div>
     <div class="flow-content">${index === 0 ? `<p class="eyebrow">${tr('一事一问 · 静湖', 'One Question · Quiet lake')}</p>` : ''}
     <h1>${title}</h1>${content}</div></main>`;
-  return `<main id="main"><h1>${title}</h1>${content}</main>`;
+  return `<main id="main"${path === '/masters' ? ` style="--directory-lake:url('${lake}')"` : ''}><h1>${title}</h1>${content}</main>`;
 };
 const flowSteps = (current) => `<ol class="flow-steps" aria-label="${tr('一事一问步骤', 'One Question steps')}">
   ${[['写下问题', 'Ask'], ['摇卦', 'Cast'], ['卦象与卦意', 'Hexagram'], ['AI 解卦', 'AI reading'], ['找真人解卦', 'Practitioners']]
@@ -167,7 +167,7 @@ function chrome(path) {
     <header class="top"><a class="brand" href="#/"><i aria-hidden="true">道</i> DAORA</a>
     <nav aria-label="${tr('主导航', 'Main navigation')}">${links}</nav>
     ${current ? `<span class="mobile-current">${localize(...current.slice(1, 4))}</span>` : ''}
-    <details class="mobile-menu"><summary aria-label="${tr('菜单', 'Menu')}">☰</summary><nav aria-label="${tr('移动导航', 'Mobile navigation')}">${links}</nav></details>
+    ${arrival ? '' : `<details class="mobile-menu"><summary aria-label="${tr('菜单', 'Menu')}">☰</summary><nav aria-label="${tr('移动导航', 'Mobile navigation')}">${links}</nav></details>`}
     <button class="journey-language" data-action="language">${arrival ? tr('中 / EN', 'EN / 中') : tr('EN', '中文')}</button></header>
     ${arrival || path === '/world' ? '' : `<nav class="bottom-nav" aria-label="${tr('快捷导航', 'Quick navigation')}">${bottom}
       <details class="mobile-more"><summary><span aria-hidden="true">⋯</span>${tr('更多', 'More')}</summary><div>${extra}</div></details></nav>`}`;
@@ -222,8 +222,8 @@ function welcome() {
     <form id="birth-form" class="form-grid">
       <label class="wide">${t('welcome.nickname')}<input name="name" maxlength="60" value="${html(formData.name)}"></label>
       <fieldset class="birth-date-time wide"><legend>${tr('出生日期 · 时辰', 'Birth date · Time')}</legend>
-      <input name="date" type="date" aria-label="${tr('出生日期', 'Birth date')}" min="1800-01-01" max="2099-12-31" required value="${html(date)}">
-      <input name="time" type="time" aria-label="${tr('出生时间', 'Birth time')}" value="${html(time)}" ${unknownTime ? 'disabled' : 'required'}></fieldset>
+      <span class="birth-display"><input name="date" type="date" aria-label="${tr('出生日期', 'Birth date')}" min="1800-01-01" max="2099-12-31" required value="${html(date)}"><span aria-hidden="true"></span></span>
+      <span class="birth-display"><input name="time" type="time" aria-label="${tr('出生时间', 'Birth time')}" value="${html(time)}" ${unknownTime ? 'disabled' : 'required'}><span aria-hidden="true"></span></span></fieldset>
       <div id="xinjiang" class="wide"></div>
       <label class="wide check"><input name="unknownTime" type="checkbox" ${checked(unknownTime)}> ${t('welcome.unknownTime')}</label>
       <label class="wide">${t('welcome.place')}<input id="city-search" type="search" placeholder="${tr('搜索城市', 'Find a city')}" value="${html(tr(placeZh || place, place))}" autocomplete="off"></label>
@@ -253,6 +253,11 @@ function updateBirth() {
   const time = form.elements.time;
   time.disabled = form.elements.unknownTime.checked;
   time.required = !time.disabled;
+  const date = form.elements.date;
+  const [year, month, day] = date.value.split('-').map(Number);
+  const dateDisplay = date.value && tr(`${year}年${month}月${day}日`, date.value);
+  date.nextElementSibling.textContent = dateDisplay;
+  time.nextElementSibling.textContent = time.disabled ? '' : time.value;
   const data = capture(form);
   const xinjiang = document.querySelector('#xinjiang');
   if (data.timeZone === 'Asia/Urumqi') {
@@ -362,15 +367,18 @@ function world() {
   ];
   return `<main id="main" class="world-main"><div id="world" data-scene="${scenes[index]}">
     <img class="bg" src="${image}" alt=""><div class="vignette"></div>
-    <p class="today">${tr('今日之地', 'Today’s place')} · <strong>${tr(zh, en)}</strong></p>
+    <p class="today">${tr('今日之境', 'Today’s realm')} · <strong>${tr(zh, en)}</strong></p>
     ${places.map(([position, glyph, label, translation, href]) => `<a class="place p-${position}${position === ['jing', 'kan', 'yang'][index] ? ' active' : ''}" href="#${href}">
       <span class="glyph" aria-hidden="true">${glyph}</span><span class="label">${tr(label, translation)}</span></a>`).join('')}
     <article class="story"><p class="kicker">${tr('今日故事', 'Today’s story')}</p><h1>${tr(zh, en)}</h1>
     <p class="zh" lang="zh-Hans">${quote}</p><p class="quote">${tr(source, sourceEn)}</p><p class="en" lang="en">${line}</p>
     <div class="practice"><button class="tag" data-timer="60">${tr(practice[0], 'One minute')}</button>
     <div class="txt">${tr(practice[1], practice[2])}<span id="timer" role="status"></span></div></div>
-    ${link('/masters?from=world', tr('需要人时 · 找师傅', 'Talk with a practitioner'), 'story-shifu')}</article>
-    <div class="myspace"><span class="hint">${tr('三处是世间的地方', 'Three places to pause')}</span>${link('/space', tr('进入我的空间', 'Enter My Space'), 'door')}</div>
+    ${link('/masters?from=world', tr('需要人时 · 找师傅', 'Talk with a practitioner'), 'story-shifu')}
+    </article>
+    ${journeyGuide(tr('葫芦导引', 'Hulu guide'), tr('慢慢走，先看看今日之境。', 'Take your time and look around today’s realm.'))}
+    <div class="myspace">${link('/space', tr('进入我的空间', 'Enter My Space'), 'door')}<span class="hint">${tr('三处是世间的地方', 'Three places to pause')}</span></div>
+
   </div></main>`;
 }
 function mastersLink(method = '', topic = '', from = '', ref = '') {
@@ -495,11 +503,10 @@ function ask(path) {
   );
 }
 
+const termLabelForMaster = (method) => tr(method,
+  ({ 六爻: 'Six Lines', 梅花易数: 'Plum Blossom', 八字命盘: 'Four Pillars', 周易: 'Book of Changes' })[method] ?? 'Traditional practice');
 function directory(recommended = false) {
   const method = query().get('shushu') || (recommended ? '六爻' : '');
-  const methodLabel = (key) =>
-    ({ 六爻: 'Six Lines', 梅花易数: 'Plum Blossom', 八字命盘: 'Four Pillars', 周易: 'Book of Changes' })[key] ??
-    'Traditional practice';
   const today = (entry) => entry.availability === '今日可约';
   const video = (entry) => entry.online_video;
   const priceBands = { '25-35': [25, 35], '35-45': [35, 45], '45-60': [45, 60] };
@@ -532,60 +539,56 @@ function directory(recommended = false) {
       );
   if (!recommended && filters.sort === 'price') rows.sort((a, b) => a.session.price_gbp - b.session.price_gbp);
   if (!recommended && filters.sort === 'availability') rows.sort((a, b) => Number(today(b)) - Number(today(a)));
-  const option = (value, label, current) => `<option value="${value}" ${selected(value, current)}>${label}</option>`;
-  const facets = recommended
-    ? ''
-    : `<form id="masters-filters" class="form-grid paper">
-      <div class="master-methods"><h2>${tr('术数', 'Methods')}</h2>
-      ${['八字命盘', '六爻', '梅花易数', '周易'].map((value) => link(mastersLink(value, topic, query().get('from') || '', query().get('ref') || ''), tr(value, methodLabel(value)), value === method ? 'button primary' : 'button')).join('')}</div>
-      <label>${tr('问题类型', 'Topic')}<select name="topic"><option value="">${tr('不限', 'Any topic')}</option>
-      ${topics.map((value, index) => option(value, tr(value, topicEn[index]), topic)).join('')}</select></label>
-      <label>${tr('咨询语言', 'Consultation language')}<select name="language">
-        ${[
-          ['', tr('全部语言', 'All languages')],
-          ['zh', tr('普通话', 'Mandarin')],
-          ['yue', tr('粤语', 'Cantonese')],
-          ['en', 'English'],
-        ]
-          .map(([value, label]) => option(value, label, filters.language))
-          .join('')}</select></label>
-      <label>${tr('价格', 'Price')}<select name="price">
-        ${[
-          ['', tr('不限', 'Any price')],
-          ['25-35', '£25–35'],
-          ['35-45', '£35–45'],
-          ['45-60', '£45–60'],
-        ]
-          .map(([value, label]) => option(value, label, filters.price))
-          .join('')}</select></label>
-      <label>${tr('形式', 'Format')}<select name="format"><option value="">${tr('不限', 'Any format')}</option>
-      ${option('video', tr('视频', 'Video'), filters.format)}${option('voice', tr('语音', 'Voice'), filters.format)}</select></label>
-      <label class="check"><input name="today" type="checkbox" ${checked(filters.today)}> ${tr('今日可约', 'Available today')}</label>
-      <label class="check"><input name="video" type="checkbox" ${checked(filters.video)}> ${tr('有在线视频', 'Online video available')}</label>
-      <button type="submit" class="wide">${tr('应用筛选', 'Apply filters')}</button>
-      <button type="button" class="wide" data-action="clear-masters">${tr('清除筛选', 'Clear filters')}</button></form>`;
+  if (!recommended && filters.sort === 'rating') rows.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
+  const languageLabels = { zh: tr('普通话', 'Mandarin'), yue: tr('粤语', 'Cantonese'), en: 'English' };
+  const facet = (name, title, options, current) => `<fieldset class="master-facet"><legend>${title}</legend>
+    ${options.map(([value, label]) => `<button type="button" data-action="master-filter" data-filter="${name}" data-value="${value}" aria-pressed="${current === value}">${label}</button>`).join('')}
+    </fieldset>`;
+  const facets = recommended ? '' : `<form id="masters-filters" class="master-filter-rail">
+    <details ${matchMedia('(min-width: 801px)').matches || state.masterFilterOpen ? 'open' : ''}>
+      <summary>${tr('筛选', 'Filters')}</summary>
+      <fieldset class="master-facet"><legend>${tr('术数', 'Methods')}</legend>
+      ${['八字命盘', '六爻', '梅花易数', '周易'].map((value) => link(mastersLink(value === method ? '' : value, topic, query().get('from') || '', query().get('ref') || ''), termLabelForMaster(value), value === method ? 'button active' : 'button')).join('')}</fieldset>
+      ${facet('topic', tr('问题类型', 'Topic'), topics.map((value, index) => [value, tr(value, topicEn[index])]), topic)}
+      ${facet('language', tr('语言', 'Language'), Object.entries(languageLabels), filters.language)}
+      ${facet('price', tr('价格 · 30 分钟', 'Price · 30 minutes'), Object.entries(priceBands).map(([value, [min, max]]) => [value, `£${min}–${max}`]), filters.price)}
+      ${facet('format', tr('形式', 'Format'), [['video', tr('视频', 'Video')], ['voice', tr('语音', 'Voice')]], filters.format)}
+      <label class="master-switch"><input role="switch" name="today" type="checkbox" ${checked(filters.today)}> ${tr('今日可约', 'Available today')}</label>
+      <label class="master-switch"><input role="switch" name="video" type="checkbox" ${checked(filters.video)}> ${tr('有在线视频', 'Online video available')}</label>
+      <button type="button" class="master-clear" data-action="clear-masters">${tr('清除筛选', 'Clear filters')}</button>
+    </details>
+      <select class="master-language-field" name="language" tabindex="-1" aria-label="${tr('语言', 'Language')}" aria-hidden="true"><option value=""></option>
+        ${Object.entries(languageLabels).map(([value, label]) => `<option value="${value}" ${selected(value, filters.language)}>${label}</option>`).join('')}</select>
+      <button type="submit" class="master-apply">${tr('应用筛选', 'Apply filters')}</button>
+    </form>`;
   return head(
     recommended
       ? tr('想听听真人怎么说？', 'Would you like to hear from a practitioner?')
       : tr('找师傅', 'Practitioners'),
     `
-    ${recommended ? link('/masters', tr('查看全部师傅', 'View all practitioners')) : ''}
+    ${!recommended && query().get('from') === 'ask' ? flowSteps(4) : ''}
+    ${recommended ? `<p class="master-flow-context">${tr('为你推荐 3 位示例师傅 · 以六爻为先', 'Three example practitioners · Six Lines first')}</p>` : ''}
     <div class="directory-layout ${recommended ? 'recommended' : ''}">${facets}<div>
-    ${recommended ? '' : `<div class="directory-results"><h2>${tr(method || '全部师傅', method ? methodLabel(method) : 'All practitioners')} <small>${rows.length} ${tr('位', 'practitioners')}</small></h2>
-    <div class="actions">${[['recommended', '推荐', 'Recommended'], ['price', '价格', 'Price'], ['availability', '可约时间', 'Availability']].map(([value, zh, en]) => `<button type="button" data-action="sort-masters" data-value="${value}" aria-pressed="${filters.sort === value}">${tr(zh, en)}</button>`).join('')}</div></div>`}
+    ${recommended ? '' : `<div class="directory-results"><h2>${method ? termLabelForMaster(method) : tr('全部师傅', 'All practitioners')} <small>${rows.length}${tr(' 位', ' practitioners')}</small></h2>
+    <div class="directory-sort"><div class="actions">${[['recommended', '推荐', 'Recommended'], ['price', '价格低到高', 'Price low to high'], ['rating', '评分', 'Rating'], ['availability', '可约时间', 'Availability']].map(([value, zh, en]) => `<button type="button" data-action="sort-masters" data-value="${value}" aria-pressed="${filters.sort === value}">${tr(zh, en)}</button>`).join('')}</div>
+    <small>${tr('示例师傅 · 30 分钟咨询', 'Example practitioners · 30-minute sessions')}${topics.includes(topic) ? ` · ${tr(topic, topicEn[topics.indexOf(topic)])}` : ''}</small></div></div>`}
     ${rows.length ? '' : `<p>${tr('这组条件暂时没有示例。', 'There are no examples for these filters.')}</p>`}
     <div class="cards master-cards">${rows
       .map(
-        (m) => `<article class="paper"><img class="master-seal" src="${portrait(m)}" alt=""><small class="eyebrow">${tr('示例', 'Example')}</small>
+        (m) => `<article class="paper master-card">
+      <header class="master-identity"><img class="master-seal" src="${portrait(m)}" alt=""><div>
       <h2>${tr(m.name_zh, m.name_pinyin)} ${english ? '' : `<small lang="en">${m.name_pinyin}</small>`}</h2>
-      ${m.verified ? `<span class="master-verified">${tr('认证', 'Verified')}</span>` : ''}
-      <p>“${html(m.one_line[english ? 'en' : 'zh-Hans'])}”</p>
-      <p class="master-tags">${m.methods.map((method) => `<span>${tr(method, methodLabel(method))}</span>`).join('')}</p>
-      <p class="master-price">${tr('30 分钟', '30 minutes')} · £${m.session.price_gbp}${tr('（示例）', ' (example)')}</p>
-      <small>${tr(m.availability, today(m) ? 'Available today' : m.availability === '本周' ? 'This week' : 'By appointment')} · ${tr('自述从业', 'Self-reported practice')} ${m.years_self_stated} ${tr('年', 'years')}</small><br><button data-action="master-detail" data-master="${m.id}">${tr('看看介绍', 'View profile')}</button> <button class="primary" data-action="booking" data-master="${m.id}">${tr('预约这位师傅', 'Book a session')}</button>
-      ${link(recommended ? '/ask/reading' : '/space', tr('先不用', 'Not now'), 'quiet')}</article>`,
+      <span class="master-example">${tr('示例', 'Example')}</span>
+      <span class="master-verified">${m.verified ? tr('认证', 'Verified') : tr('待认证', 'Verification pending')}</span></div></header>
+      <p class="master-quote">“${html(m.one_line[english ? 'en' : 'zh-Hans'])}”</p>
+      <p class="master-tags">${m.methods.map((method) => `<span>${termLabelForMaster(method)}</span>`).join('')}</p>
+      <p class="master-meta">${tr('自述从业', 'Self-reported practice')} ${m.years_self_stated} ${tr('年', 'years')} · ${m.languages.map((id) => languageLabels[id]).join(' / ')}</p>
+      <div class="master-meta"><span class="master-price">${tr('30 分钟', '30 minutes')} · £${m.session.price_gbp}${tr('（示例）', ' (example)')}</span>
+      <span>${tr(m.availability, today(m) ? 'Available today' : m.availability === '本周' ? 'This week' : 'By appointment')}</span></div>
+      <div class="master-card-actions"><button class="primary" data-action="booking" data-master="${m.id}">${tr('预约这位师傅', 'Book a session')}</button>
+      <button data-action="master-detail" data-master="${m.id}">${tr('看看介绍', 'View profile')}</button></div></article>`,
       )
-      .join('')}</div>${connectLink()}</div></div>`,
+      .join('')}</div><div class="actions directory-footer">${recommended ? link('/masters', tr('查看全部师傅（6 位 · 示例）', 'View all practitioners (6 examples)') + ' →') + link('/ask/reading', tr('先不用，回到我的解卦', 'Return to my reading'), 'quiet') : ''}${connectLink()}</div></div></div>`,
   );
 }
 
@@ -732,7 +735,7 @@ function render() {
       : tr('慢慢来。随时可以回到我的空间。', 'Take your time. You can return to My Space anytime.');
   const guidePose = path === '/space' && spaceDay() === 'low' && rhythmOpen()
     ? 'burst' : path === '/space' && (query().get('intro') || state.tool) && !rhythmOpen() ? 'point' : 'idle';
-  root.innerHTML = `${chrome(path)}${content.replace(/<main[^>]*>/, (openingTag) => openingTag + wayfinding(path))}${journeyGuide(tr('葫芦导引', 'Hulu guide'), guideText, guidePose)}<dialog id="panel"><article><button class="dismiss" data-action="close" aria-label="${tr('关闭', 'Close')}">×</button><div id="dialog-content"></div></article></dialog>`;
+  root.innerHTML = `${chrome(path)}${content.replace(/<main[^>]*>/, (openingTag) => openingTag + wayfinding(path))}${path === '/world' ? '' : journeyGuide(tr('葫芦导引', 'Hulu guide'), guideText, guidePose)}<dialog id="panel"><article><button class="dismiss" data-action="close" aria-label="${tr('关闭', 'Close')}">×</button><div id="dialog-content"></div></article></dialog>`;
   if (path === '/transition') {
     playTransition(root.querySelector('.tx-root'), query().get('frame'), reduced(), () => {
       location.hash = '/welcome';
@@ -763,7 +766,7 @@ function dialog(content) {
   const panel = document.querySelector('#panel');
   document.querySelector('#dialog-content').innerHTML = content;
   panel.showModal();
-  panel.addEventListener('close', () => { delete panel.dataset.tour; }, { once: true });
+  panel.addEventListener('close', () => { delete panel.dataset.tour; delete panel.dataset.panel; panel.querySelectorAll('.tour-spotlight').forEach((node) => node.remove()); }, { once: true });
 }
 function showTour() {
   const steps = [
@@ -772,15 +775,29 @@ function showTour() {
     ['用左上角「回到我的空间」一步回家，或打开「境界图」看看现在在哪一境。', 'Return home with Back to My Space, or open the realm map to see where you are.'],
   ];
   const [zh, en] = steps[state.tour];
-  const content = `<p class="eyebrow">${tr('空间导览', 'Space tour')} · ${state.tour + 1} / 3</p>
+  const spotlight = (width, height, rectangles, variant) => {
+    const cutouts = rectangles.map(([x, y, w, h, r]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`).join('');
+    return `<svg class="tour-spotlight ${variant}" aria-hidden="true" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
+      <mask id="tour-${variant}"><rect width="${width}" height="${height}" fill="white"/><g fill="black">${cutouts}</g></mask>
+      <rect width="${width}" height="${height}" fill="#0a0a0ccc" mask="url(#tour-${variant})"/>
+      <g fill="none" stroke="#d4af6e" stroke-opacity=".18" stroke-width="10">${cutouts}</g>
+      <g fill="none" stroke="#d4af6e" stroke-opacity=".8" stroke-width="1.2">${cutouts}</g></svg>`;
+  };
+  const desktop = [[[170, 100, 1240, 420, 26]], [[720, 8, 640, 48, 24]], [[30, 76, 190, 46, 23], [1238, 76, 172, 140, 14]]];
+  const mobile = [[[10, 90, 370, 300, 20]], [[12, 768, 366, 62, 20]], [[10, 59, 155, 44, 20], [292, 59, 88, 44, 12]]];
+  const frame = spotlight(1440, 900, desktop[state.tour], 'desktop') + spotlight(390, 844, mobile[state.tour], 'mobile');
+  const content = `<p class="eyebrow tour-heading">${tr('空间导览', 'Space tour')} · ${state.tour + 1} / 3<span class="tour-dots" aria-hidden="true">
+      ${[0, 1, 2].map((index) => `<i class="${index === state.tour ? 'active' : ''}"></i>`).join('')}</span></p>
     <h2>${tr(['浮着的，是五个去处', '上面这一行，随时换地方', '迷路时，看这两处'][state.tour], ['Read the signs', 'Find the menu', 'Return to My Space'][state.tour])}</h2><p>${tr(zh, en)}</p>
     <div class="actions">${state.tour < 2
-      ? `<button data-action="tour-next" class="primary">${tr('下一步', 'Next')}</button><button data-action="close">${tr('跳过导览', 'Skip the tour')}</button>`
+      ? `<button data-action="tour-next" class="primary">${tr('下一步', 'Next')} →</button><button class="quiet" data-action="close">${tr('跳过导览', 'Skip the tour')}</button>`
       : `<button data-action="close" class="primary">${tr('开始吧', 'Begin')}</button><button data-action="tour">${tr('再看一遍', 'Replay')}</button>`}</div>`;
   const panel = document.querySelector('#panel');
   panel.dataset.tour = String(state.tour + 1);
   if (panel.open) document.querySelector('#dialog-content').innerHTML = content;
   else dialog(content);
+  panel.querySelectorAll('.tour-spotlight').forEach((node) => node.remove());
+  panel.insertAdjacentHTML('afterbegin', frame);
   panel.querySelector('.primary')?.focus();
 }
 function sampleDraw() {
@@ -809,6 +826,8 @@ function dailyDraw() {
 }
 
 root.addEventListener('click', (event) => {
+  const filterSummary = event.target.closest('.master-filter-rail summary');
+  if (filterSummary) state.masterFilterOpen = !filterSummary.parentElement.open;
   const button = event.target.closest('button, [data-action]');
   if (!button) return;
   const { action, preset, tab, reading, term, cycle, line } = button.dataset;
@@ -962,12 +981,19 @@ root.addEventListener('click', (event) => {
     case 'booking': {
       const entry = masters.find((master) => master.id === button.dataset.master);
       const name = tr(entry.name_zh, entry.name_pinyin);
-      dialog(`<img class="master-seal" src="${portrait(entry)}" alt=""><h2>${tr('示例', 'Example')} · ${name}</h2>
-        <p>${html(entry.one_line[english ? 'en' : 'zh-Hans'])}</p>
-        <p>${tr('30 分钟', '30 minutes')} · £${entry.session.price_gbp} · ${tr('示例价格', 'Example price')}</p>
+      const profile = button.dataset.action === 'master-detail';
+      const panel = root.querySelector('#panel');
+      panel.dataset.panel = 'master';
+      dialog(`<div class="master-profile"><header class="master-identity"><img class="master-seal" src="${portrait(entry)}" alt=""><div>
+        <h2>${name} ${english ? '' : `<small lang="en">${html(entry.name_pinyin)}</small>`}</h2>
+        <span class="master-example">${tr('示例', 'Example')}</span></div></header>
+        <p>“${html(entry.one_line[english ? 'en' : 'zh-Hans'])}”</p>
+        ${profile ? `<p class="master-tags">${entry.methods.map((method) => `<span>${termLabelForMaster(method)}</span>`).join('')}</p>
+        <p>${tr('自述从业', 'Self-reported practice')} ${entry.years_self_stated} ${tr('年', 'years')}</p>` : ''}
+        <p class="master-price">${tr('30 分钟', '30 minutes')} · £${entry.session.price_gbp}${tr('（示例）', ' (example)')}</p>
         <p>${tr('本次为预约演示，无需付款。', 'This sample booking is free.')}</p>
-        <a class="button primary" href="shifu.html?role=client&amp;lang=${language === 'en' ? 'en' : 'zh-Hans'}&amp;room=demo#hub">${tr('确认示例预约', 'Confirm sample booking')}</a>
-        <button data-action="close">${tr('返回', 'Back')}</button>`);
+        <div class="actions"><a class="button primary" href="shifu.html?role=client&amp;lang=${language === 'en' ? 'en' : 'zh-Hans'}&amp;room=demo#hub">${tr('确认示例预约', 'Confirm sample booking')}</a>
+        <button data-action="close">${tr('返回', 'Back')}</button></div></div>`);
       break;
     }
     case 'realm':
@@ -1018,12 +1044,23 @@ root.addEventListener('click', (event) => {
       render();
       root.querySelector('[data-action="element-room"]')?.focus();
       break;
+    case 'master-filter': {
+      const { filter, value } = button.dataset;
+      state.masterFilterOpen = true;
+      state.masterFilters[filter] = button.getAttribute('aria-pressed') === 'true' ? '' : value;
+      render();
+      [...root.querySelectorAll('[data-action="master-filter"]')].find(
+        (chip) => chip.dataset.filter === filter && chip.dataset.value === value,
+      )?.focus();
+      break;
+    }
     case 'sort-masters':
       state.masterFilters.sort = button.dataset.value;
       render();
       root.querySelector(`[data-action="sort-masters"][data-value="${state.masterFilters.sort}"]`).focus();
       break;
     case 'clear-masters':
+      state.masterFilterOpen = true;
       state.masterFilters = { language: '', price: '', sort: 'recommended', today: false };
       if (location.hash.includes('?')) location.hash = '/masters';
       else render();
@@ -1084,6 +1121,12 @@ root.addEventListener('input', async (event) => {
 });
 root.addEventListener('change', (event) => {
   const field = event.target;
+  if (field.form?.id === 'masters-filters' && field.type === 'checkbox') {
+    state.masterFilterOpen = true;
+    state.masterFilters[field.name] = field.checked;
+    render();
+    root.querySelector(`#masters-filters [name="${field.name}"]`).focus();
+  }
   if (field.name === 'city') {
     const city = cityOptions.find((option) => String(option.id) === field.value);
     if (city) {
@@ -1126,17 +1169,10 @@ root.addEventListener('submit', (event) => {
     localStorage.setItem('daora-platform-interest', fields.get('email'));
     dialog(`<p>${tr('已保存在此浏览器。', 'Saved on this browser.')}</p>`);
   } else if (form.id === 'masters-filters') {
-    state.masterFilters = {
-      language: fields.get('language'),
-      price: fields.get('price'),
-      sort: state.masterFilters.sort,
-      topic: fields.get('topic'),
-      format: fields.get('format'),
-      video: fields.has('video'),
-      today: fields.has('today'),
-    };
+    state.masterFilterOpen = true;
+    state.masterFilters.language = fields.get('language');
     render();
-    document.querySelector('#masters-filters button').focus();
+    root.querySelector('[data-action="clear-masters"]').focus();
   } else if (form.id === 'number-form') {
     meihua = meihuaByNumbers(Number(fields.get('first')), Number(fields.get('second')));
     render();
