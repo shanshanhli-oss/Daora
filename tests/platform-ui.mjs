@@ -60,7 +60,7 @@ try {
         page.on('response', (response) => {
           if (response.status() >= 400) errors.push(response.status() + ' ' + response.url());
         });
-        await page.goto(base + '?lang=' + language + '#/welcome');
+        await page.goto(base + '?lang=' + language + '&instant=1#/welcome');
         await page.locator('[data-preset="lin"]').click();
         await page.locator('#birth-form button[type=submit]').click();
         await page.waitForURL('**#/world');
@@ -186,6 +186,8 @@ try {
   const beijing = await page.locator('#birth-preview').innerText();
   await page.locator('[name="xinjiangClock"]').selectOption('local');
   assert.notEqual(await page.locator('#birth-preview').innerText(), beijing);
+  await page.locator(".welcome-settings summary").click();
+
   await page.locator('[name="useTrueSolar"]').check();
   assert.equal(await page.locator('#xinjiang small').innerText(), '');
   checks += 1;
@@ -236,11 +238,11 @@ try {
   await arrival.waitForURL('**#/welcome', { timeout: 6000 });
   checks += 2;
   const rtl = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await rtl.goto(base + '?lang=ar-XA#/welcome');
+  await rtl.goto(base + '?lang=ar-XA&instant=1#/welcome');
   await rtl.locator('#birth-form').waitFor();
   assert.equal(await rtl.evaluate(() => document.documentElement.dir), 'rtl');
   assert.equal(await rtl.evaluate(() => document.documentElement.scrollWidth), 390);
-  assert.match(await rtl.locator('h1').innerText(), /⟦Welcome/);
+  assert.match(await rtl.locator('h1').innerText(), /⟦Reflection/);
   await rtl.close();
   checks += 1;
 

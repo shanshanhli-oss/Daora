@@ -1,0 +1,1344 @@
+[
+  {
+    "step": "01",
+    "label": "s1-desktop-zh",
+    "approved": "opening-page/v3-landscape/s1-desktop-zh.jpg",
+    "capture": "01__s1-desktop-zh.png",
+    "url": "/platform.html?lang=zh-Hans#/",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "01",
+    "label": "s1-mobile-zh",
+    "approved": "opening-page/v3-landscape/s1-mobile-zh.png",
+    "capture": "01__s1-mobile-zh.png",
+    "url": "/platform.html?lang=zh-Hans#/",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "01",
+    "label": "v2d-desktop-en",
+    "approved": "opening-page/v2d-bagua/v2d-desktop-en.jpg",
+    "capture": "01__v2d-desktop-en.png",
+    "url": "/platform.html?lang=en#/",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "01",
+    "label": "v2d-desktop-zh",
+    "approved": "opening-page/v2d-bagua/v2d-desktop-zh.jpg",
+    "capture": "01__v2d-desktop-zh.png",
+    "url": "/platform.html?lang=zh-Hans#/",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "01",
+    "label": "v2d-mobile-en",
+    "approved": "opening-page/v2d-bagua/v2d-mobile-en.png",
+    "capture": "01__v2d-mobile-en.png",
+    "url": "/platform.html?lang=en#/",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "01",
+    "label": "v2d-mobile-zh",
+    "approved": "opening-page/v2d-bagua/v2d-mobile-zh.png",
+    "capture": "01__v2d-mobile-zh.png",
+    "url": "/platform.html?lang=zh-Hans#/",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "02",
+    "label": "still-dissolve",
+    "approved": "opening-page/v3-landscape/transition-v3/still-dissolve.jpg",
+    "capture": "02__still-dissolve.png",
+    "url": "/platform.html?lang=zh-Hans#/transition?frame=dissolve",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "02",
+    "label": "still-idle",
+    "approved": "opening-page/v3-landscape/transition-v3/still-idle.jpg",
+    "capture": "02__still-idle.png",
+    "url": "/platform.html?lang=zh-Hans#/",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "02",
+    "label": "still-light",
+    "approved": "opening-page/v3-landscape/transition-v3/still-light.jpg",
+    "capture": "02__still-light.png",
+    "url": "/platform.html?lang=zh-Hans#/transition?frame=light",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "02",
+    "label": "still-line",
+    "approved": "opening-page/v3-landscape/transition-v3/still-line.jpg",
+    "capture": "02__still-line.png",
+    "url": "/platform.html?lang=zh-Hans#/transition?frame=line",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "02",
+    "label": "still-open",
+    "approved": "opening-page/v3-landscape/transition-v3/still-open.jpg",
+    "capture": "02__still-open.png",
+    "url": "/platform.html?lang=zh-Hans#/transition?frame=open",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "02",
+    "label": "still-settle",
+    "approved": "opening-page/v3-landscape/transition-v3/still-settle.jpg",
+    "capture": "02__still-settle.png",
+    "url": "/platform.html?lang=zh-Hans#/transition?frame=settle",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "02",
+    "label": "still-welcome",
+    "approved": "opening-page/v3-landscape/transition-v3/still-welcome.png",
+    "capture": "02__still-welcome.png",
+    "url": "/platform.html?lang=zh-Hans#/welcome?state=empty",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "03",
+    "label": "desktop-en-error",
+    "approved": "welcome/refined-a/stills/desktop-en-error.jpg",
+    "capture": "03__desktop-en-error.png",
+    "url": "/platform.html?lang=en#/welcome?state=error",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "03",
+    "label": "desktop-en-filled",
+    "approved": "welcome/refined-a/stills/desktop-en-filled.jpg",
+    "capture": "03__desktop-en-filled.png",
+    "url": "/platform.html?lang=en#/welcome?state=filled",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "03",
+    "label": "desktop-en-statement",
+    "approved": "welcome/refined-a/stills/desktop-en-statement.jpg",
+    "capture": "03__desktop-en-statement.png",
+    "url": "/platform.html?lang=en#/welcome?state=statement",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "03",
+    "label": "desktop-zh-empty",
+    "approved": "welcome/refined-a/stills/desktop-zh-empty.jpg",
+    "capture": "03__desktop-zh-empty.png",
+    "url": "/platform.html?lang=zh-Hans#/welcome?state=empty",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "03",
+    "label": "desktop-zh-error",
+    "approved": "welcome/refined-a/stills/desktop-zh-error.jpg",
+    "capture": "03__desktop-zh-error.png",
+    "url": "/platform.html?lang=zh-Hans#/welcome?state=error",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "03",
+    "label": "desktop-zh-filled",
+    "approved": "welcome/refined-a/stills/desktop-zh-filled.jpg",
+    "capture": "03__desktop-zh-filled.png",
+    "url": "/platform.html?lang=zh-Hans#/welcome?state=filled",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "03",
+    "label": "desktop-zh-statement",
+    "approved": "welcome/refined-a/stills/desktop-zh-statement.jpg",
+    "capture": "03__desktop-zh-statement.png",
+    "url": "/platform.html?lang=zh-Hans#/welcome?state=statement",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "03",
+    "label": "desktop-zh-unknown-time",
+    "approved": "welcome/refined-a/stills/desktop-zh-unknown-time.jpg",
+    "capture": "03__desktop-zh-unknown-time.png",
+    "url": "/platform.html?lang=zh-Hans#/welcome?state=unknown",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "03",
+    "label": "mobile-en-filled",
+    "approved": "welcome/refined-a/stills/mobile-en-filled.png",
+    "capture": "03__mobile-en-filled.png",
+    "url": "/platform.html?lang=en#/welcome?state=filled",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "03",
+    "label": "mobile-zh-empty",
+    "approved": "welcome/refined-a/stills/mobile-zh-empty.png",
+    "capture": "03__mobile-zh-empty.png",
+    "url": "/platform.html?lang=zh-Hans#/welcome?state=empty",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "03",
+    "label": "mobile-zh-error",
+    "approved": "welcome/refined-a/stills/mobile-zh-error.png",
+    "capture": "03__mobile-zh-error.png",
+    "url": "/platform.html?lang=zh-Hans#/welcome?state=error",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "03",
+    "label": "mobile-zh-filled",
+    "approved": "welcome/refined-a/stills/mobile-zh-filled.png",
+    "capture": "03__mobile-zh-filled.png",
+    "url": "/platform.html?lang=zh-Hans#/welcome?state=filled",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "03",
+    "label": "mobile-zh-statement",
+    "approved": "welcome/refined-a/stills/mobile-zh-statement.jpg",
+    "capture": "03__mobile-zh-statement.png",
+    "url": "/platform.html?lang=zh-Hans#/welcome?state=statement",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "04",
+    "label": "scene-butterfly-arrival",
+    "approved": "new-world/stills/scene-butterfly-arrival.jpg",
+    "capture": "04__scene-butterfly-arrival.png",
+    "url": "/platform.html?lang=zh-Hans#/world?scene=butterfly",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "04",
+    "label": "scene-hangu-arrival",
+    "approved": "new-world/stills/scene-hangu-arrival.jpg",
+    "capture": "04__scene-hangu-arrival.png",
+    "url": "/platform.html?lang=zh-Hans#/world?scene=hangu",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "04",
+    "label": "scene-luofu-arrival-mobile",
+    "approved": "new-world/stills/scene-luofu-arrival-mobile.png",
+    "capture": "04__scene-luofu-arrival-mobile.png",
+    "url": "/platform.html?lang=zh-Hans#/world?scene=luofu",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "04",
+    "label": "scene-luofu-arrival",
+    "approved": "new-world/stills/scene-luofu-arrival.jpg",
+    "capture": "04__scene-luofu-arrival.png",
+    "url": "/platform.html?lang=zh-Hans#/world?scene=luofu",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "05",
+    "label": "good-day-1440",
+    "approved": "my-space-room-v3/dir-c/good-day-1440.png",
+    "capture": "05__good-day-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/space?day=good",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "05",
+    "label": "good-day-reduced-1440",
+    "approved": "my-space-room-v3/dir-c/good-day-reduced-1440.png",
+    "capture": "05__good-day-reduced-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/space?day=good&motion=reduce",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "05",
+    "label": "home-1440",
+    "approved": "my-space-room-v3/dir-c/home-1440.png",
+    "capture": "05__home-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/space?intro=divination",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "05",
+    "label": "home-mobile-390-intro",
+    "approved": "my-space-room-v3/dir-c/home-mobile-390-intro.png",
+    "capture": "05__home-mobile-390-intro.png",
+    "url": "/platform.html?lang=zh-Hans#/space?intro=divination",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "05",
+    "label": "home-mobile-390",
+    "approved": "my-space-room-v3/dir-c/home-mobile-390.png",
+    "capture": "05__home-mobile-390.png",
+    "url": "/platform.html?lang=zh-Hans#/space",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "05",
+    "label": "low-day-1440",
+    "approved": "my-space-room-v3/dir-c/low-day-1440.png",
+    "capture": "05__low-day-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/space?day=low",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "05",
+    "label": "low-day-mobile-390",
+    "approved": "my-space-room-v3/dir-c/low-day-mobile-390.png",
+    "capture": "05__low-day-mobile-390.png",
+    "url": "/platform.html?lang=zh-Hans#/space?day=low",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "05",
+    "label": "overview",
+    "approved": "my-space-room-v3/dir-c/overview.png",
+    "capture": "05__overview.png",
+    "url": "/platform.html?lang=zh-Hans#/space?intro=divination",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "05",
+    "label": "tour-1-features-1440",
+    "approved": "my-space-room-v3/dir-c/tour-1-features-1440.png",
+    "capture": "05__tour-1-features-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/space?tour=1",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "05",
+    "label": "tour-2-nav-1440",
+    "approved": "my-space-room-v3/dir-c/tour-2-nav-1440.png",
+    "capture": "05__tour-2-nav-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/space?tour=2",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "05",
+    "label": "tour-3-minimap-1440",
+    "approved": "my-space-room-v3/dir-c/tour-3-minimap-1440.png",
+    "capture": "05__tour-3-minimap-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/space?tour=3",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "05",
+    "label": "tour-mobile-390",
+    "approved": "my-space-room-v3/dir-c/tour-mobile-390.png",
+    "capture": "05__tour-mobile-390.png",
+    "url": "/platform.html?lang=zh-Hans#/space?tour=1",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "05",
+    "label": "wuxing-a-tint-1440",
+    "approved": "my-space-room-v3/dir-c/wuxing-a-tint-1440.png",
+    "capture": "05__wuxing-a-tint-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/space?wuxing=a",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "05",
+    "label": "wuxing-b-seals-1440",
+    "approved": "my-space-room-v3/dir-c/wuxing-b-seals-1440.png",
+    "capture": "05__wuxing-b-seals-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/space?wuxing=b",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "05",
+    "label": "wuxing-chip-states",
+    "approved": "my-space-room-v3/dir-c/wuxing-chip-states.png",
+    "capture": "05__wuxing-chip-states.png",
+    "url": "/platform.html?lang=zh-Hans#/space?wuxing=b",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06",
+    "label": "entry-1-yishi-yiwen-lake-1440",
+    "approved": "my-space-room-v3/entry-screens/entry-1-yishi-yiwen-lake-1440.png",
+    "capture": "06__entry-1-yishi-yiwen-lake-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/ask",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06",
+    "label": "entry-2-mingpan-stars-1440",
+    "approved": "my-space-room-v3/entry-screens/entry-2-mingpan-stars-1440.png",
+    "capture": "06__entry-2-mingpan-stars-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/chart",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06",
+    "label": "entry-3-zhanbu-bamboo-1440",
+    "approved": "my-space-room-v3/entry-screens/entry-3-zhanbu-bamboo-1440.png",
+    "capture": "06__entry-3-zhanbu-bamboo-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/divination",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06",
+    "label": "entry-4-tongling-peak-1440",
+    "approved": "my-space-room-v3/entry-screens/entry-4-tongling-peak-1440.png",
+    "capture": "06__entry-4-tongling-peak-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/tongling",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06",
+    "label": "entry-5-jinri-yishi-incense-1440",
+    "approved": "my-space-room-v3/entry-screens/entry-5-jinri-yishi-incense-1440.png",
+    "capture": "06__entry-5-jinri-yishi-incense-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/ritual",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06a",
+    "label": "cast-keyframe-1",
+    "approved": "my-space-room-v3/yishi-yiwen-flow/cast-keyframe-1.jpg",
+    "capture": "06a__cast-keyframe-1.png",
+    "url": "/platform.html?lang=zh-Hans#/ask/cast",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06a",
+    "label": "cast-keyframe-2",
+    "approved": "my-space-room-v3/yishi-yiwen-flow/cast-keyframe-2.jpg",
+    "capture": "06a__cast-keyframe-2.png",
+    "url": "/platform.html?lang=zh-Hans#/ask/cast",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06a",
+    "label": "cast-keyframe-3",
+    "approved": "my-space-room-v3/yishi-yiwen-flow/cast-keyframe-3.jpg",
+    "capture": "06a__cast-keyframe-3.png",
+    "url": "/platform.html?lang=zh-Hans#/ask/cast",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06a",
+    "label": "cast-keyframe-4",
+    "approved": "my-space-room-v3/yishi-yiwen-flow/cast-keyframe-4.jpg",
+    "capture": "06a__cast-keyframe-4.png",
+    "url": "/platform.html?lang=zh-Hans#/ask/cast",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06a",
+    "label": "cast-reduced",
+    "approved": "my-space-room-v3/yishi-yiwen-flow/cast-reduced.png",
+    "capture": "06a__cast-reduced.png",
+    "url": "/platform.html?lang=zh-Hans#/ask/cast",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "07",
+    "label": "master-card-closeup",
+    "approved": "my-space-room-v3/yishi-yiwen-flow/master-card-closeup.png",
+    "capture": "07__master-card-closeup.png",
+    "url": "/platform.html?lang=zh-Hans#/masters",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "07",
+    "label": "masters-directory-1440",
+    "approved": "my-space-room-v3/yishi-yiwen-flow/masters-directory-1440.png",
+    "capture": "07__masters-directory-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/masters",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "07",
+    "label": "masters-directory-mobile-390",
+    "approved": "my-space-room-v3/yishi-yiwen-flow/masters-directory-mobile-390.png",
+    "capture": "07__masters-directory-mobile-390.png",
+    "url": "/platform.html?lang=zh-Hans#/masters",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "06a",
+    "label": "step-1-question-1440",
+    "approved": "my-space-room-v3/yishi-yiwen-flow/step-1-question-1440.png",
+    "capture": "06a__step-1-question-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/ask?view=tool",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06a",
+    "label": "step-2-cast-1440",
+    "approved": "my-space-room-v3/yishi-yiwen-flow/step-2-cast-1440.png",
+    "capture": "06a__step-2-cast-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/ask/cast",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06a",
+    "label": "step-3-hexagram-1440",
+    "approved": "my-space-room-v3/yishi-yiwen-flow/step-3-hexagram-1440.png",
+    "capture": "06a__step-3-hexagram-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/ask/hexagram",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06a",
+    "label": "step-4-ai-reading-1440",
+    "approved": "my-space-room-v3/yishi-yiwen-flow/step-4-ai-reading-1440.png",
+    "capture": "06a__step-4-ai-reading-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/ask/reading",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "07",
+    "label": "step-5-masters-1440",
+    "approved": "my-space-room-v3/yishi-yiwen-flow/step-5-masters-1440.png",
+    "capture": "07__step-5-masters-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/ask/masters",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "07",
+    "label": "step-5-masters-mobile-390",
+    "approved": "my-space-room-v3/yishi-yiwen-flow/step-5-masters-mobile-390.png",
+    "capture": "07__step-5-masters-mobile-390.png",
+    "url": "/platform.html?lang=zh-Hans#/ask/masters",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "06a",
+    "label": "a-step3-moving-line-1440",
+    "approved": "my-space-room-v3/yishi-yiwen-flow/bianyao/a-step3-moving-line-1440.png",
+    "capture": "06a__a-step3-moving-line-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/ask/hexagram",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06a",
+    "label": "b-keyframe-1-ben-1440",
+    "approved": "my-space-room-v3/yishi-yiwen-flow/bianyao/b-keyframe-1-ben-1440.png",
+    "capture": "06a__b-keyframe-1-ben-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/ask/hexagram",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06a",
+    "label": "b-keyframe-2-change-1440",
+    "approved": "my-space-room-v3/yishi-yiwen-flow/bianyao/b-keyframe-2-change-1440.png",
+    "capture": "06a__b-keyframe-2-change-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/ask/hexagram",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06a",
+    "label": "b-keyframe-3-zhi-1440",
+    "approved": "my-space-room-v3/yishi-yiwen-flow/bianyao/b-keyframe-3-zhi-1440.png",
+    "capture": "06a__b-keyframe-3-zhi-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/ask/hexagram",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06a",
+    "label": "b-reduced-motion-1440",
+    "approved": "my-space-room-v3/yishi-yiwen-flow/bianyao/b-reduced-motion-1440.png",
+    "capture": "06a__b-reduced-motion-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/ask/hexagram",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06a",
+    "label": "c-side-by-side-1440",
+    "approved": "my-space-room-v3/yishi-yiwen-flow/bianyao/c-side-by-side-1440.png",
+    "capture": "06a__c-side-by-side-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/ask/hexagram",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06a",
+    "label": "d-mobile-390",
+    "approved": "my-space-room-v3/yishi-yiwen-flow/bianyao/d-mobile-390.png",
+    "capture": "06a__d-mobile-390.png",
+    "url": "/platform.html?lang=zh-Hans#/ask/hexagram",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "06a",
+    "label": "e-states-rules-1440",
+    "approved": "my-space-room-v3/yishi-yiwen-flow/bianyao/e-states-rules-1440.png",
+    "capture": "06a__e-states-rules-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/ask/hexagram",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-chart-1440-fold",
+    "approved": "mingpan-v2/mingpan-v2-chart-1440-fold.jpg",
+    "capture": "06b__mingpan-v2-chart-1440-fold.png",
+    "url": "/platform.html?lang=zh-Hans#/chart",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-chart-1440",
+    "approved": "mingpan-v2/mingpan-v2-chart-1440.jpg",
+    "capture": "06b__mingpan-v2-chart-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/chart",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-chart-390-fold",
+    "approved": "mingpan-v2/mingpan-v2-chart-390-fold.jpg",
+    "capture": "06b__mingpan-v2-chart-390-fold.png",
+    "url": "/platform.html?lang=zh-Hans#/chart",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-chart-390",
+    "approved": "mingpan-v2/mingpan-v2-chart-390.jpg",
+    "capture": "06b__mingpan-v2-chart-390.png",
+    "url": "/platform.html?lang=zh-Hans#/chart",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-chart-en-1440",
+    "approved": "mingpan-v2/mingpan-v2-chart-en-1440.jpg",
+    "capture": "06b__mingpan-v2-chart-en-1440.png",
+    "url": "/platform.html?lang=en#/chart",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-chart-params-open-1440",
+    "approved": "mingpan-v2/mingpan-v2-chart-params-open-1440.jpg",
+    "capture": "06b__mingpan-v2-chart-params-open-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/chart",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-clockchange-1440",
+    "approved": "mingpan-v2/mingpan-v2-clockchange-1440.png",
+    "capture": "06b__mingpan-v2-clockchange-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/welcome?instant=1",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-clockchange-390-missing",
+    "approved": "mingpan-v2/mingpan-v2-clockchange-390-missing.png",
+    "capture": "06b__mingpan-v2-clockchange-390-missing.png",
+    "url": "/platform.html?lang=zh-Hans#/welcome?instant=1",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-clockchange-390-twice",
+    "approved": "mingpan-v2/mingpan-v2-clockchange-390-twice.png",
+    "capture": "06b__mingpan-v2-clockchange-390-twice.png",
+    "url": "/platform.html?lang=zh-Hans#/welcome?instant=1",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-flow-1440",
+    "approved": "mingpan-v2/mingpan-v2-flow-1440.jpg",
+    "capture": "06b__mingpan-v2-flow-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/chart",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-flow-390-fold",
+    "approved": "mingpan-v2/mingpan-v2-flow-390-fold.jpg",
+    "capture": "06b__mingpan-v2-flow-390-fold.png",
+    "url": "/platform.html?lang=zh-Hans#/chart",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-flow-390",
+    "approved": "mingpan-v2/mingpan-v2-flow-390.jpg",
+    "capture": "06b__mingpan-v2-flow-390.png",
+    "url": "/platform.html?lang=zh-Hans#/chart",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-nearjie-1440-expanded",
+    "approved": "mingpan-v2/mingpan-v2-nearjie-1440-expanded.jpg",
+    "capture": "06b__mingpan-v2-nearjie-1440-expanded.png",
+    "url": "/platform.html?lang=zh-Hans#/chart",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-nearjie-1440",
+    "approved": "mingpan-v2/mingpan-v2-nearjie-1440.jpg",
+    "capture": "06b__mingpan-v2-nearjie-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/chart",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-nearjie-390-expanded",
+    "approved": "mingpan-v2/mingpan-v2-nearjie-390-expanded.jpg",
+    "capture": "06b__mingpan-v2-nearjie-390-expanded.png",
+    "url": "/platform.html?lang=zh-Hans#/chart",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-nearjie-390",
+    "approved": "mingpan-v2/mingpan-v2-nearjie-390.jpg",
+    "capture": "06b__mingpan-v2-nearjie-390.png",
+    "url": "/platform.html?lang=zh-Hans#/chart",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-nearjie-en-1440-expanded",
+    "approved": "mingpan-v2/mingpan-v2-nearjie-en-1440-expanded.jpg",
+    "capture": "06b__mingpan-v2-nearjie-en-1440-expanded.png",
+    "url": "/platform.html?lang=en#/chart",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-nearjie-en-1440",
+    "approved": "mingpan-v2/mingpan-v2-nearjie-en-1440.jpg",
+    "capture": "06b__mingpan-v2-nearjie-en-1440.png",
+    "url": "/platform.html?lang=en#/chart",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-nearjie-en-390-expanded",
+    "approved": "mingpan-v2/mingpan-v2-nearjie-en-390-expanded.jpg",
+    "capture": "06b__mingpan-v2-nearjie-en-390-expanded.png",
+    "url": "/platform.html?lang=en#/chart",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-nearjie-en-390",
+    "approved": "mingpan-v2/mingpan-v2-nearjie-en-390.jpg",
+    "capture": "06b__mingpan-v2-nearjie-en-390.png",
+    "url": "/platform.html?lang=en#/chart",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-nohour-1440",
+    "approved": "mingpan-v2/mingpan-v2-nohour-1440.jpg",
+    "capture": "06b__mingpan-v2-nohour-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/chart",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-nohour-390",
+    "approved": "mingpan-v2/mingpan-v2-nohour-390.jpg",
+    "capture": "06b__mingpan-v2-nohour-390.png",
+    "url": "/platform.html?lang=zh-Hans#/chart",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-readings-390-fold",
+    "approved": "mingpan-v2/mingpan-v2-readings-390-fold.jpg",
+    "capture": "06b__mingpan-v2-readings-390-fold.png",
+    "url": "/platform.html?lang=zh-Hans#/chart",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-readings-390",
+    "approved": "mingpan-v2/mingpan-v2-readings-390.jpg",
+    "capture": "06b__mingpan-v2-readings-390.png",
+    "url": "/platform.html?lang=zh-Hans#/chart",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-readings-L2-1440",
+    "approved": "mingpan-v2/mingpan-v2-readings-L2-1440.jpg",
+    "capture": "06b__mingpan-v2-readings-L2-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/chart",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-readings-L3-1440",
+    "approved": "mingpan-v2/mingpan-v2-readings-L3-1440.jpg",
+    "capture": "06b__mingpan-v2-readings-L3-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/chart",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-readings-en-1440",
+    "approved": "mingpan-v2/mingpan-v2-readings-en-1440.jpg",
+    "capture": "06b__mingpan-v2-readings-en-1440.png",
+    "url": "/platform.html?lang=en#/chart",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-ukclock-1440",
+    "approved": "mingpan-v2/mingpan-v2-ukclock-1440.png",
+    "capture": "06b__mingpan-v2-ukclock-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/chart",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06b",
+    "label": "mingpan-v2-ukclock-390",
+    "approved": "mingpan-v2/mingpan-v2-ukclock-390.png",
+    "capture": "06b__mingpan-v2-ukclock-390.png",
+    "url": "/platform.html?lang=zh-Hans#/chart",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "06c",
+    "label": "2-zhanbu-result-1440",
+    "approved": "masters-everywhere/2-zhanbu-result-1440.png",
+    "capture": "06c__2-zhanbu-result-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/divination?result=1",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06c",
+    "label": "2-zhanbu-result-mobile-390",
+    "approved": "masters-everywhere/2-zhanbu-result-mobile-390.png",
+    "capture": "06c__2-zhanbu-result-mobile-390.png",
+    "url": "/platform.html?lang=zh-Hans#/divination?result=1",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "06c",
+    "label": "3-tongling-after-1440",
+    "approved": "masters-everywhere/3-tongling-after-1440.png",
+    "capture": "06c__3-tongling-after-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/tongling?after=1",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06c",
+    "label": "4-jinri-yishi-done-1440",
+    "approved": "masters-everywhere/4-jinri-yishi-done-1440.png",
+    "capture": "06c__4-jinri-yishi-done-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/ritual?done=1",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06c",
+    "label": "5a-home-draw-result-1440",
+    "approved": "masters-everywhere/5a-home-draw-result-1440.png",
+    "capture": "06c__5a-home-draw-result-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/space?draw=1",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06c",
+    "label": "5b-home-fortune-panel-1440",
+    "approved": "masters-everywhere/5b-home-fortune-panel-1440.png",
+    "capture": "06c__5b-home-fortune-panel-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/space?day=good",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06c",
+    "label": "6-story-butterfly-1440",
+    "approved": "masters-everywhere/6-story-butterfly-1440.png",
+    "capture": "06c__6-story-butterfly-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/world?scene=butterfly",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06c",
+    "label": "7-wode-history-1440",
+    "approved": "masters-everywhere/7-wode-history-1440.png",
+    "capture": "06c__7-wode-history-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/me",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06c",
+    "label": "7-wode-history-mobile-390",
+    "approved": "masters-everywhere/7-wode-history-mobile-390.png",
+    "capture": "06c__7-wode-history-mobile-390.png",
+    "url": "/platform.html?lang=zh-Hans#/me",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "06c",
+    "label": "8a-nav-home-1440",
+    "approved": "masters-everywhere/8a-nav-home-1440.png",
+    "capture": "06c__8a-nav-home-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/space",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06c",
+    "label": "8b-nav-inner-1440",
+    "approved": "masters-everywhere/8b-nav-inner-1440.png",
+    "capture": "06c__8b-nav-inner-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/chart",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06c",
+    "label": "8c-nav-mobile-390",
+    "approved": "masters-everywhere/8c-nav-mobile-390.png",
+    "capture": "06c__8c-nav-mobile-390.png",
+    "url": "/platform.html?lang=zh-Hans#/space",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "06c",
+    "label": "directory-prefiltered-1440",
+    "approved": "masters-everywhere/directory-prefiltered-1440.png",
+    "capture": "06c__directory-prefiltered-1440.png",
+    "url": "/platform.html?lang=zh-Hans#/masters?shushu=%E5%85%AD%E7%88%BB&topic=%E6%8A%89%E6%8B%A9&from=ask&ref=11",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06c",
+    "label": "entry-map",
+    "approved": "masters-everywhere/entry-map.png",
+    "capture": "06c__entry-map.png",
+    "url": "/platform.html?lang=zh-Hans#/masters",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "06c",
+    "label": "overview",
+    "approved": "masters-everywhere/overview.png",
+    "capture": "06c__overview.png",
+    "url": "/platform.html?lang=zh-Hans#/masters",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "08",
+    "label": "hub-client-1440",
+    "approved": "../../shifu-room-v1/hub-client-1440.png",
+    "capture": "08__hub-client-1440.png",
+    "url": "/shifu.html?lang=zh-Hans#hub",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "08",
+    "label": "room-desktop-client-1440",
+    "approved": "../../shifu-room-v1/room-desktop-client-1440.png",
+    "capture": "08__room-desktop-client-1440.png",
+    "url": "/shifu.html?lang=zh-Hans&role=client&demo=billing&marks=1#room",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "08",
+    "label": "room-desktop-shifu-1440",
+    "approved": "../../shifu-room-v1/room-desktop-shifu-1440.png",
+    "capture": "08__room-desktop-shifu-1440.png",
+    "url": "/shifu.html?lang=zh-Hans&role=shifu&demo=billing&marks=1#room",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  {
+    "step": "08",
+    "label": "hub-client-390",
+    "approved": "../../shifu-room-v1/hub-client-390.png",
+    "capture": "08__hub-client-390.png",
+    "url": "/shifu.html?lang=zh-Hans#hub",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "08",
+    "label": "room-mobile-client-390",
+    "approved": "../../shifu-room-v1/room-mobile-client-390.png",
+    "capture": "08__room-mobile-client-390.png",
+    "url": "/shifu.html?lang=zh-Hans&role=client&demo=billing&marks=1#room",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "step": "08",
+    "label": "room-mobile-shifu-390",
+    "approved": "../../shifu-room-v1/room-mobile-shifu-390.png",
+    "capture": "08__room-mobile-shifu-390.png",
+    "url": "/shifu.html?lang=zh-Hans&role=shifu&demo=billing&marks=1#room",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  }
+]

@@ -262,7 +262,9 @@ try {
   const platform = base.replace('shifu.html', 'platform.html');
   await client.goto(platform + '?lang=en#/space');
   assert.equal(await client.locator('nav a[href*="shifu"]').count(), 0);
-  await client.getByRole('link', { name: 'Master Connect' }).click();
+  await client.locator('nav a[href="#/masters"]').filter({ visible: true }).first().click();
+  await client.locator('[data-action="booking"]').first().click();
+  await client.getByRole('link', { name: 'Confirm sample booking' }).click();
   await client.waitForURL('**/shifu.html*#hub');
   functional++;
   await client.goto(platform + '?lang=zh-Hans#/me');
