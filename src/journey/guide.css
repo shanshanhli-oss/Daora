@@ -1,0 +1,12 @@
+.journey-guide { position: relative; margin: 12px 20px; z-index: 3; width: max-content; color: #f2e8d5; }
+.journey-guide summary { display: grid; place-items: center; width: 68px; height: 68px; cursor: pointer; list-style: none; }
+.journey-guide summary::-webkit-details-marker { display: none; }
+.journey-guide img { grid-area: 1 / 1; width: 100%; filter: drop-shadow(0 0 14px #d4af6e60); }
+.journey-guide .guide-speak { display: none; }
+.journey-guide[open] .guide-speak, .journey-guide:hover .guide-speak { display: block; }
+.journey-guide[open] .guide-idle, .journey-guide:hover .guide-idle { visibility: hidden; }
+.journey-guide .guide-message { width: min(250px, calc(100vw - 110px)); margin: 0; padding: 10px 14px; border: 1px solid #d4af6e80; border-radius: 14px; background: #0c0c0ef7; }
+.journey-guide:not([open]):hover .guide-message { display: block; content-visibility: visible; position: absolute; left: 75px; bottom: 0; }
+.journey-guide[data-pose='burst'] img { animation: hulu-burst .8s ease-out both; }
+@keyframes hulu-burst { 40% { transform: scale(1.16); filter: drop-shadow(0 0 26px #d4af6ecc); } }
+@media (prefers-reduced-motion: reduce) { .journey-guide img { animation: none; } }

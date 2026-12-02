@@ -1,0 +1,59 @@
+#platform .space-stage {
+  position: relative; isolation: isolate; width: 100%; max-width: none;
+  min-height: max(650px, calc(100svh - 62px)); margin: 0; padding: 0;
+  background: linear-gradient(#0a0a0c4d, transparent 30%, transparent 70%, #0a0a0c99), var(--mountains) center 80% / cover;
+}
+.space-stage[data-wuxing='a']::before { content: ''; position: absolute; inset: 0; background: #46957740; mix-blend-mode: screen; pointer-events: none; }
+.space-stage .space-title { position: absolute; bottom: 18px; right: 3vw; margin: 0; font-size: 14px; color: #f2e8d5; letter-spacing: .22em; }
+.space-stage .tiba {
+  --left: 15.3%; --top: 11%; position: absolute; left: var(--left); top: var(--top);
+  display: flex; flex-direction: column; align-items: center; padding: 0 5px;
+  border: 0; background: transparent; animation: feature-float 6s ease-in-out infinite;
+  animation-delay: calc(var(--feature) * -1.3s);
+}
+.space-stage .tiba:nth-child(2) { --left: 28.5%; --top: 19%; }
+.space-stage .tiba:nth-child(3) { --left: 47.9%; --top: 12%; }
+.space-stage .tiba:nth-child(4) { --left: 83.3%; --top: 7%; }
+.space-stage .tiba:nth-child(5) { --left: 91.7%; --top: 23%; }
+.tiba .line { width: 1px; height: 46px; background: linear-gradient(transparent,#d4af6eb3); }
+.tiba .v, .tiba .sub { writing-mode: vertical-rl; text-shadow: 0 1px 5px #000, 0 0 12px #000; }
+.tiba .v { font-size: 24px; letter-spacing: .42em; padding: 12px 0 6px; }
+.tiba .sub { font-size: 13px; letter-spacing: .3em; margin-top: 4px; }
+.tiba .yin, .wood-seal { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 3px; background: #9e2a22; color: #f6e7c4; font-size: 14px; }
+.tiba .yin { margin-top: 8px; }
+.wood-seal { background: #365e46; }
+.tiba:hover .v, .tiba:focus-visible .v, .tiba.on .v { color: #d4af6e; text-shadow: 0 0 18px #d4af6e99; }
+.tiba:hover .line, .tiba.on .line { box-shadow: 0 0 10px #d4af6e; }
+@keyframes feature-float { 50% { transform: translateY(-6px); } }
+.space-chips { position: absolute; bottom: 45px; left: 3vw; display: flex; flex-wrap: wrap; gap: 12px; }
+.space-chips button { border-radius: 22px; background: #0a0a0cba; backdrop-filter: blur(6px); }
+.space-chips small { display: block; }
+.space-intro, .space-note { position: absolute; z-index: 2; width: min(420px, 95%); border: 1px solid #d4af6e91; background: #0c0c0ef5; border-radius: 8px; box-shadow: 0 20px 60px #0009; padding: 18px 22px; }
+.space-intro { left: 53%; top: 44%; }
+.space-intro h2, .space-note h2 { color: #d4af6e; letter-spacing: .12em; }
+.space-intro p { margin: .5em 0; }
+.space-place { color: #d4af6e; }
+.space-note { right: 10%; bottom: 16%; }
+.day-note[data-day='good'] { right: 37%; box-shadow: 0 0 70px #d4af6e48; }
+.day-note[data-day='good']::before { content: ''; position: absolute; width: 130px; aspect-ratio: 1; top: -140px; left: 55%; border-radius: 50%; background: repeating-conic-gradient(#d4af6e8c 0deg 1deg, transparent 2deg 21deg); mask-image: radial-gradient(transparent 28%, #000 41%, transparent 74%); animation: feature-float 2s ease-in-out infinite; }
+.day-note button { margin-top: 12px; }
+.phase-ring { position: absolute; left: 29%; top: 57%; width: 150px; aspect-ratio: 1; border: 1px solid #d4af6e8c; border-radius: 50%; display: grid; place-items: center; }
+.phase-ring span { position: absolute; padding: 4px 9px; border: 1px solid #d4af6e8c; color: #f2e8d5; background: #121a15; border-radius: 4px; transform: rotate(calc(var(--phase) * 72deg)) translateY(-75px) rotate(calc(var(--phase) * -72deg)); }
+#platform[data-route='/space'] > .top { position: relative; z-index: 5; }
+#platform[data-route='/space'] > .journey-guide { margin-top: -42px; }
+@media (max-width: 700px) {
+  #platform .space-stage { min-height: max(620px, calc(100svh - 135px)); }
+  .space-stage .tiba { --left: 4%; --top: 10%; }
+  .space-stage .tiba:nth-child(2) { --left: 23%; --top: 15%; }
+  .space-stage .tiba:nth-child(3) { --left: 44%; --top: 11%; }
+  .space-stage .tiba:nth-child(4) { --left: 64%; --top: 8%; }
+  .space-stage .tiba:nth-child(5) { --left: 83%; --top: 17%; }
+  .tiba .line { height: 34px; }
+  .tiba .v { font-size: 19px; letter-spacing: .34em; padding: 8px 0 4px; }
+  .tiba .sub { font-size: 12px; letter-spacing: .22em; }
+  .space-chips { left: 16px; right: 16px; bottom: 65px; display: grid; gap: 8px; }
+  .space-chips button { text-align: start; }
+  .space-chips small { display: inline; }
+  .space-intro, .space-note, .day-note[data-day='good'] { left: 12px; right: 12px; bottom: 52px; top: auto; width: auto; border-radius: 16px 16px 4px 4px; }
+  #platform[data-route='/space'] > .journey-guide { margin-top: -50px; }
+}
