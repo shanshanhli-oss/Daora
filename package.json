@@ -31,7 +31,8 @@
     "lint": "eslint src/platform src/divination src/ai tests/platform-ui.mjs scripts/platform-lighthouse.mjs src/shifu tests/shifu-ui.mjs tests/shifu.test.mjs",
     "format:platform": "prettier --single-quote --print-width 120 --write \"src/platform/*.{js,css}\" \"src/divination/*.js\" \"src/ai/*.js\" tests/mingpan.test.mjs tests/platform-ui.mjs tests/platform-content.test.mjs tests/trigram-ring.test.mjs",
     "test:platform-lighthouse": "node scripts/platform-lighthouse.mjs",
-    "test:shifu-ui": "node tests/shifu-ui.mjs"
+    "test:shifu-ui": "node tests/shifu-ui.mjs",
+    "test:place-picker": "node tests/place-picker.mjs"
   },
   "dependencies": {
     "iztro": "^2.5.7",

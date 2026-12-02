@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 import { prepareFrame } from './shifu-frames.mjs';
 
 const design = 'docs/design/journey-v1/design';
-const output = 'docs/preview-screenshots/journey-v1';
+const output = process.env.JOURNEY_FRAME_OUTPUT || 'docs/preview-screenshots/journey-v1';
 const base = new URL(process.env.PLATFORM_URL || 'http://127.0.0.1:5181/platform.html');
 const space = 'my-space-room-v3';
 const flow = space + '/yishi-yiwen-flow';
@@ -159,9 +159,10 @@ async function setupFrame(page, frame) {
     if (['clockchange', 'ukclock'].includes(tab)) {
       await page.locator('[name="date"]').fill(tab === 'ukclock' ? '2000-06-20' : file.includes('missing') ? '2026-03-29' : '2026-10-25');
       await page.locator('[name="time"]').fill(tab === 'ukclock' ? '00:30' : '01:30');
+      await page.locator('#country-search').fill('UK');
+      await page.locator('#country-search-list [role="option"]').first().click();
       await page.locator('#city-search').fill('London');
-      const london = page.locator('[name="city"] option').filter({ hasText: 'Europe/London' }).first();
-      await page.locator('[name="city"]').selectOption(await london.getAttribute('value'));
+      await page.getByRole('option', { name: /Europe\/London$/ }).first().click();
       if (tab === 'clockchange') {
         await page.locator('#clock-settings p').waitFor();
         return;

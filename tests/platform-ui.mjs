@@ -176,12 +176,10 @@ try {
   await open(page, '/welcome');
   await page.locator('[data-preset="lin"]').click();
   await page.locator('[name="time"]').fill('09:30');
+  await page.locator('#region-search').fill('Xinjiang');
+  await page.locator('#region-search-list').getByRole('option', { name: /Xinjiang/ }).first().click();
   await page.locator('#city-search').fill('Urumqi');
-  const urumqi = page
-    .locator('[name="city"] option')
-    .filter({ hasText: /Asia\/Urumqi$/ })
-    .first();
-  await page.locator('[name="city"]').selectOption(await urumqi.getAttribute('value'));
+  await page.getByRole('option', { name: /Asia\/Urumqi$/ }).first().click();
   assert.equal(await page.locator('[name="xinjiangClock"]').inputValue(), 'beijing');
   const beijing = await page.locator('#birth-preview').innerText();
   await page.locator('[name="xinjiangClock"]').selectOption('local');
