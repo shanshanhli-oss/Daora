@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>DAORA · Opening · V2d Bagua</title>
+<style>
+@font-face {
+  font-family: 'Noto Serif SC Local';
+  src: local('Noto Serif CJK SC'), local('Noto Serif CJK SC Regular');
+  font-weight: 400 700;
+}
+@font-face {
+  font-family: 'Noto Sans SC Local';
+  src: local('Noto Sans CJK SC'), local('Noto Sans CJK SC Regular');
+  font-weight: 400;
+}
+@font-face {
+  font-family: 'Noto Sans SC Local';
+  src: local('Noto Sans CJK SC Medium'), local('Noto Sans CJK SC');
+  font-weight: 500;
+}
+@font-face {
+  font-family: 'Noto Sans SC Local';
+  src: local('Noto Sans CJK SC Bold'), local('Noto Sans CJK SC');
+  font-weight: 600 700;
+}
+:root {
+  --bg: #0A0A0C;
+  --gold: #D4AF6E;
+  --gold-deep: #B8954E;
+  --cream: #F2E8D5;
+  --cream-dim: rgba(242,232,213,0.62);
+  --jade: #469577;
+  --cinnabar: #D46657;
+  --panel: rgba(22,22,26,0.78);
+  --panel-border: rgba(212,175,110,0.28);
+  --serif: 'Noto Serif SC Local', 'Noto Serif CJK SC', 'Songti SC', serif;
+  --sans: 'Noto Sans SC Local', 'Noto Sans CJK SC', 'PingFang SC', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--cream);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+body { overflow-x: hidden; }
+#stars {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0;
+}
+.glow {
+  position: fixed; inset: 0; pointer-events: none; z-index: 1;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 48%, rgba(212,175,110,0.09), transparent 58%),
+    radial-gradient(ellipse 40% 30% at 18% 82%, rgba(70,149,119,0.04), transparent 50%),
+    radial-gradient(circle at 50% 50%, #121216 0%, transparent 65%);
+}
+.page {
+  position: relative; z-index: 2;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  max-width: 1440px; margin: 0 auto;
+  padding: 0 48px 40px;
+}
+.nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 28px 0 0;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 1px solid rgba(212,175,110,0.75);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--serif); font-size: 14px; color: var(--gold);
+  background: rgba(10,10,12,0.5);
+}
+.brand-name {
+  font-family: var(--serif); font-size: 15px; letter-spacing: 0.18em;
+  color: var(--gold); font-weight: 500;
+}
+.lang {
+  font-size: 12px; color: var(--cream-dim); letter-spacing: 0.08em;
+  cursor: pointer; user-select: none;
+}
+.lang b { color: var(--gold); font-weight: 500; }
+.lang.en b.zh { color: var(--cream-dim); font-weight: 400; }
+.lang.en b.en { color: var(--gold); font-weight: 500; }
+.main {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center;
+  padding-top: 18px;
+}
+.hero { text-align: center; margin-bottom: 8px; }
+.eyebrow {
+  font-size: 11px; letter-spacing: 0.22em; color: var(--gold);
+  font-weight: 500; margin-bottom: 12px;
+}
+h1 {
+  font-family: var(--serif); font-weight: 600; color: var(--cream);
+  letter-spacing: 0.04em; line-height: 1.25;
+  font-size: clamp(28px, 3.2vw, 40px); margin-bottom: 10px;
+}
+.lead {
+  color: var(--cream-dim); line-height: 1.65;
+  font-size: 15px; max-width: 520px; margin: 0 auto;
+}
+
+/* Ring stage */
+.ring-stage {
+  position: relative;
+  width: min(780px, 92vw);
+  height: min(560px, 58vh);
+  margin: 8px auto 0;
+  flex: 1;
+  min-height: 420px;
+}
+.ring-orbit {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(520px, 68%); height: min(520px, 92%);
+  aspect-ratio: 1;
+  max-height: 92%;
+  border-radius: 50%;
+  border: 1px solid rgba(212,175,110,0.22);
+  box-shadow: 0 0 0 40px rgba(212,175,110,0.03), inset 0 0 60px rgba(212,175,110,0.04);
+  pointer-events: none;
+}
+.ring-orbit::before {
+  content: ''; position: absolute; inset: 28px; border-radius: 50%;
+  border: 1px dashed rgba(212,175,110,0.18);
+}
+
+/* Bagua center */
+.bagua-wrap {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(160px, 28vw, 260px);
+  height: clamp(160px, 28vw, 260px);
+  z-index: 3;
+  cursor: pointer;
+  touch-action: manipulation;
+  filter: drop-shadow(0 0 28px rgba(212,175,110,0.32));
+  border-radius: 50%;
+  outline: none;
+}
+.bagua-wrap:focus-visible {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px rgba(212,175,110,0.55);
+}
+.bagua-rot {
+  width: 100%; height: 100%;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.bagua-rot svg { width: 100%; height: 100%; display: block; }
+
+/* Nodes */
+.node {
+  position: absolute; z-index: 4;
+  width: 200px;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  transition: transform 0.25s ease;
+}
+.node .dot {
+  width: 10px; height: 10px; border-radius: 50%; margin: 0 auto 10px;
+  background: var(--gold);
+  box-shadow: 0 0 12px rgba(212,175,110,0.55);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.node .panel {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-radius: 14px; padding: 14px 14px 12px;
+  text-align: left;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+  cursor: pointer;
+}
+.node:hover .panel, .node:focus-within .panel {
+  border-color: rgba(212,175,110,0.65);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.35), 0 0 0 1px rgba(212,175,110,0.2);
+  transform: translateY(-2px);
+}
+.node:hover .dot, .node:focus-within .dot {
+  transform: scale(1.25);
+  box-shadow: 0 0 16px rgba(212,175,110,0.85);
+}
+.node.selected .panel {
+  border-color: rgba(212,175,110,0.9);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.4), 0 0 0 2px rgba(212,175,110,0.45);
+  transform: translateY(-2px);
+}
+.node.selected .dot {
+  transform: scale(1.35);
+  box-shadow: 0 0 18px rgba(212,175,110,0.95);
+  background: #E8C878;
+}
+.node .title {
+  font-family: var(--serif); font-size: 17px; font-weight: 600; margin-bottom: 4px;
+  color: var(--cream);
+}
+.node .desc {
+  font-size: 12px; color: var(--cream-dim); margin-bottom: 8px; line-height: 1.45;
+}
+.node .hit {
+  display: block; text-decoration: none; color: inherit;
+  border-radius: 14px; border: none; background: none; padding: 0;
+  width: 100%; font: inherit; text-align: inherit; cursor: pointer;
+}
+.node .hit:focus-visible .panel {
+  border-color: rgba(212,175,110,0.85);
+  box-shadow: 0 0 0 2px rgba(212,175,110,0.35);
+}
+
+/* Positions — pentagon around center (desktop) */
+.node.n1 { left: 50%; top: 5.5%; }
+.node.n2 { left: 88%; top: 36%; }
+.node.n3 { left: 74%; top: 86%; }
+.node.n4 { left: 26%; top: 86%; }
+.node.n5 { left: 12%; top: 36%; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 500; letter-spacing: 0.04em;
+  padding: 3px 8px; border-radius: 999px;
+}
+.chip.free {
+  color: var(--jade);
+  background: rgba(70,149,119,0.14);
+  border: 1px solid rgba(70,149,119,0.35);
+}
+.chip.neutral {
+  color: rgba(232,200,120,0.92);
+  background: rgba(212,175,110,0.1);
+  border: 1px solid rgba(212,175,110,0.32);
+}
+
+.footer {
+  padding: 12px 0 8px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  width: 100%;
+}
+.cta {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, #E0C485 0%, #D4AF6E 45%, #B8954E 100%);
+  color: #0A0A0C;
+  font-family: var(--sans); font-weight: 600;
+  border: none; border-radius: 999px;
+  letter-spacing: 0.06em;
+  box-shadow: 0 8px 28px rgba(212,175,110,0.22), inset 0 1px 0 rgba(255,255,255,0.25);
+  height: 52px; padding: 0 40px; font-size: 16px; min-width: 240px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.cta:hover { transform: translateY(-1px); box-shadow: 0 12px 32px rgba(212,175,110,0.32), inset 0 1px 0 rgba(255,255,255,0.25); }
+.cta:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.hint { font-size: 13px; color: var(--cream-dim); }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .node, .node .panel, .node .dot, .cta { transition: none; }
+}
+
+/* Mobile */
+@media (max-width: 720px) {
+  .page { padding: 0 16px 24px; }
+  .nav { padding: 20px 0 0; }
+  .brand-mark { width: 24px; height: 24px; font-size: 12px; }
+  .brand-name { font-size: 13px; letter-spacing: 0.14em; }
+  .hero { margin-bottom: 4px; }
+  .eyebrow { margin-bottom: 8px; font-size: 10px; }
+  h1 { font-size: 26px; margin-bottom: 6px; }
+  .lead { font-size: 13px; line-height: 1.5; max-width: 300px; }
+  .ring-stage {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding-top: 8px;
+    margin-top: 4px;
+  }
+  .ring-orbit { display: none; }
+  .bagua-wrap {
+    grid-column: 1 / -1;
+    position: relative; left: auto; top: auto;
+    transform: none;
+    margin: 4px auto 8px;
+    width: 148px; height: 148px;
+  }
+  .node {
+    position: relative; left: auto !important; top: auto !important;
+    width: 100%;
+    transform: none;
+  }
+  .node .dot { display: none; }
+  .node .panel { padding: 10px 10px 9px; border-radius: 12px; }
+  .node .title { font-size: 14px; }
+  .node .desc { font-size: 11px; margin-bottom: 6px; }
+  .chip { font-size: 10px; padding: 2px 6px; }
+  .node.n1 { grid-column: 1 / -1; }
+  .footer { padding: 10px 0 4px; align-items: stretch; }
+  .cta { width: 100%; min-width: 0; height: 46px; font-size: 15px; }
+  .hint { font-size: 11px; text-align: center; }
+}
+
+@media (min-width: 721px) and (max-width: 1100px) {
+  .ring-stage { width: min(640px, 94vw); height: 480px; min-height: 400px; }
+  .node { width: 168px; }
+  .node .title { font-size: 15px; }
+  .node .desc { font-size: 11px; }
+  .bagua-wrap { width: 200px; height: 200px; }
+}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="glow" aria-hidden="true"></div>
+
+<div class="page">
+  <nav class="nav" aria-label="Top bar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">道</div>
+      <div class="brand-name">DAORA</div>
+    </div>
+    <div class="lang" id="langToggle" role="button" tabindex="0" aria-label="Switch language">
+      <b class="zh">中</b> / <b class="en" style="font-weight:400;color:inherit">EN</b>
+    </div>
+  </nav>
+
+  <div class="main">
+    <header class="hero">
+      <div class="eyebrow" data-i18n="eyebrow">东方玄学 · ORIENTAL METAPHYSICS</div>
+      <h1 data-i18n="headline">今天想看见什么？</h1>
+      <p class="lead" data-i18n="lead">环绕八卦，五门并陈。点一处，或先进入我的空间。</p>
+    </header>
+
+    <div class="ring-stage" id="ringStage">
+      <div class="ring-orbit" aria-hidden="true"></div>
+
+      <div class="bagua-wrap" id="baguaWrap" role="img" tabindex="0"
+           aria-label="先天八卦。悬停或轻触可转动；星辰随之缓动。" data-i18n-aria="baguaAria">
+        <div class="bagua-rot" id="baguaRot">
+          <!-- 先天八卦方位：乾南(顶) → 巽 → 坎 → 艮 → 坤 → 震 → 离(东,左) → 兑 · 顺时针，下爻向内 -->
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="diskGrad" cx="42%" cy="38%" r="62%">
+                <stop offset="0%" stop-color="#3A3428"/>
+                <stop offset="45%" stop-color="#1A1814"/>
+                <stop offset="100%" stop-color="#0C0B0A"/>
+              </radialGradient>
+              <linearGradient id="goldStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#F0D9A0"/>
+                <stop offset="45%" stop-color="#D4AF6E"/>
+                <stop offset="100%" stop-color="#A8843E"/>
+              </linearGradient>
+              <linearGradient id="goldFill" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#E8C878"/>
+                <stop offset="100%" stop-color="#C49A4A"/>
+              </linearGradient>
+              <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="1.2" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+
+            <!-- Outer rings -->
+            <circle cx="100" cy="100" r="96" fill="none" stroke="url(#goldStroke)" stroke-width="1.2" opacity="0.55"/>
+            <circle cx="100" cy="100" r="90" fill="url(#diskGrad)" stroke="url(#goldStroke)" stroke-width="1.8"/>
+            <circle cx="100" cy="100" r="88.5" fill="none" stroke="#D4AF6E" stroke-width="0.4" opacity="0.35"/>
+
+            <!-- Tick marks -->
+            <g stroke="#D4AF6E" stroke-width="0.7" opacity="0.45">
+              <g id="ticks"></g>
+            </g>
+
+            <!-- Eight trigram sectors: names + lines -->
+            <g id="trigrams" font-family="'Noto Serif CJK SC','Noto Serif SC Local',serif" filter="url(#softGlow)"></g>
+
+            <!-- Inner gold ring -->
+            <circle cx="100" cy="100" r="32" fill="none" stroke="url(#goldStroke)" stroke-width="1.4" opacity="0.7"/>
+
+            <!-- Small taiji (yin-yang) — restored from v2b; supersedes v2c 道 seal -->
+            <g transform="translate(100,100)" filter="url(#softGlow)">
+              <circle r="22" fill="#0A0A0C" stroke="#D4AF6E" stroke-width="1"/>
+              <path d="M0,-22 A22,22 0 0,1 0,22 A11,11 0 0,1 0,0 A11,11 0 0,0 0,-22 Z" fill="#D4AF6E"/>
+              <circle cy="-11" r="3.2" fill="#0A0A0C"/>
+              <circle cy="11" r="3.2" fill="#D4AF6E"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Five service nodes — Phase 1: no paid chips -->
+      <div class="node n1" data-tool="ask">
+        <button type="button" class="hit" data-tool="ask">
+          <div class="dot"></div>
+          <div class="panel">
+            <div class="title" data-i18n="opt1Title">一事一问</div>
+            <div class="desc" data-i18n="opt1Desc">一个问题，一层看见</div>
+            <span class="chip neutral" data-i18n="opt1Chip">先了解</span>
+          </div>
+        </button>
+      </div>
+      <div class="node n2" data-tool="chart">
+        <button type="button" class="hit" data-tool="chart">
+          <div class="dot"></div>
+          <div class="panel">
+            <div class="title" data-i18n="opt2Title">命盘</div>
+            <div class="desc" data-i18n="opt2Desc">八字 · 紫微 · 先看基础盘</div>
+            <span class="chip free" data-i18n="opt2Chip">基础免费</span>
+          </div>
+        </button>
+      </div>
+      <div class="node n3" data-tool="divination">
+        <button type="button" class="hit" data-tool="divination">
+          <div class="dot"></div>
+          <div class="panel">
+            <div class="title" data-i18n="opt3Title">占卜</div>
+            <div class="desc" data-i18n="opt3Desc">一事一卦</div>
+            <span class="chip free" data-i18n="opt3Chip">今日免费 1 次</span>
+          </div>
+        </button>
+      </div>
+      <div class="node n4" data-tool="psychic">
+        <button type="button" class="hit" data-tool="psychic">
+          <div class="dot"></div>
+          <div class="panel">
+            <div class="title" data-i18n="opt4Title">通灵</div>
+            <div class="desc" data-i18n="opt4Desc">真人连线 · 先了解再预约</div>
+            <span class="chip neutral" data-i18n="opt4Chip">先了解</span>
+          </div>
+        </button>
+      </div>
+      <div class="node n5" data-tool="ritual">
+        <button type="button" class="hit" data-tool="ritual">
+          <div class="dot"></div>
+          <div class="panel">
+            <div class="title" data-i18n="opt5Title">今日仪式</div>
+            <div class="desc" data-i18n="opt5Desc">冥想 3 分钟 · 一段书 · 今日能量</div>
+            <span class="chip free" data-i18n="opt5Chip">免费</span>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <div class="footer">
+      <a class="cta" href="#space" id="ctaSpace" data-i18n="cta">进入我的空间</a>
+      <div class="hint" data-i18n="hint">生日与称呼，进入后轻轻填写</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ——— i18n (UK English, plain, short, no hype) ——— */
+  var I18N = {
+    zh: {
+      eyebrow: '东方玄学 · ORIENTAL METAPHYSICS',
+      headline: '今天想看见什么？',
+      lead: '环绕八卦，五门并陈。点一处，或先进入我的空间。',
+      opt1Title: '一事一问',
+      opt1Desc: '一个问题，一层看见',
+      opt1Chip: '先了解',
+      opt2Title: '命盘',
+      opt2Desc: '八字 · 紫微 · 先看基础盘',
+      opt2Chip: '基础免费',
+      opt3Title: '占卜',
+      opt3Desc: '一事一卦',
+      opt3Chip: '今日免费 1 次',
+      opt4Title: '通灵',
+      opt4Desc: '真人连线 · 先了解再预约',
+      opt4Chip: '先了解',
+      opt5Title: '今日仪式',
+      opt5Desc: '冥想 3 分钟 · 一段书 · 今日能量',
+      opt5Chip: '免费',
+      cta: '进入我的空间',
+      hint: '生日与称呼，进入后轻轻填写',
+      baguaAria: '先天八卦。悬停或轻触可转动；星辰随之缓动。',
+      langAria: '切换语言'
+    },
+    en: {
+      eyebrow: 'ORIENTAL METAPHYSICS',
+      headline: 'What do you want to see today?',
+      lead: 'Five paths around the bagua. Choose one, or enter your space first.',
+      opt1Title: 'One question',
+      opt1Desc: 'One clear look at one matter',
+      opt1Chip: 'Learn more',
+      opt2Title: 'Birth chart',
+      opt2Desc: 'BaZi · Zi Wei · start with the basic chart',
+      opt2Chip: 'Basic free',
+      opt3Title: 'Divination',
+      opt3Desc: 'One cast, one hexagram · visible today',
+      opt3Chip: '1 free today',
+      opt4Title: 'Live reading',
+      opt4Desc: 'Learn first, then book a person',
+      opt4Chip: 'Learn more',
+      opt5Title: "Today's ritual",
+      opt5Desc: "3-min stillness · a short passage · today's energy",
+      opt5Chip: 'Free',
+      cta: 'Enter my space',
+      hint: 'Birthday and nickname come after you enter',
+      baguaAria: 'Earlier Heaven bagua. Hover or tap to rotate; stars drift with it.',
+      langAria: 'Switch language'
+    }
+  };
+
+  var currentLang = 'zh';
+
+  function applyLang(lang) {
+    if (!I18N[lang]) lang = 'zh';
+    currentLang = lang;
+    var pack = I18N[lang];
+    document.documentElement.lang = lang === 'en' ? 'en-GB' : 'zh-CN';
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n');
+      if (pack[key] != null) el.textContent = pack[key];
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n-aria');
+      if (pack[key] != null) el.setAttribute('aria-label', pack[key]);
+    });
+    var langEl = document.getElementById('langToggle');
+    if (lang === 'en') {
+      langEl.classList.add('en');
+      langEl.querySelector('.zh').style.fontWeight = '400';
+      langEl.querySelector('.zh').style.color = 'inherit';
+      langEl.querySelector('.en').style.fontWeight = '500';
+      langEl.querySelector('.en').style.color = '#D4AF6E';
+    } else {
+      langEl.classList.remove('en');
+      langEl.querySelector('.zh').style.fontWeight = '500';
+      langEl.querySelector('.zh').style.color = '#D4AF6E';
+      langEl.querySelector('.en').style.fontWeight = '400';
+      langEl.querySelector('.en').style.color = 'inherit';
+    }
+    langEl.setAttribute('aria-label', pack.langAria);
+    try { sessionStorage.setItem('daora-lang', lang); } catch (e) {}
+  }
+
+  function detectLang() {
+    var params = new URLSearchParams(window.location.search);
+    var q = (params.get('lang') || '').toLowerCase();
+    if (q === 'en' || q === 'zh') return q;
+    try {
+      var s = sessionStorage.getItem('daora-lang');
+      if (s === 'en' || s === 'zh') return s;
+    } catch (e) {}
+    return 'zh';
+  }
+
+  /* ——— 先天八卦 circular order (乾 at top / 南, clockwise) ——— */
+  var TRIGRAMS = [
+    { name: '乾', lines: [1,1,1] },
+    { name: '巽', lines: [0,1,1] },
+    { name: '坎', lines: [0,1,0] },
+    { name: '艮', lines: [0,0,1] },
+    { name: '坤', lines: [0,0,0] },
+    { name: '震', lines: [1,0,0] },
+    { name: '离', lines: [1,0,1] },
+    { name: '兑', lines: [1,1,0] }
+  ];
+
+  function buildTrigrams() {
+    var g = document.getElementById('trigrams');
+    if (!g) return;
+    var cx = 100, cy = 100;
+    var html = '';
+    var i, ang, tx, ty, t, lx, ly, row, yOut, yang;
+    for (i = 0; i < 8; i++) {
+      ang = (i * 45 - 90) * Math.PI / 180;
+      tx = cx + Math.cos(ang) * 70;
+      ty = cy + Math.sin(ang) * 70;
+      t = TRIGRAMS[i];
+      html += '<text x="' + tx.toFixed(2) + '" y="' + (ty + 3.5).toFixed(2) +
+        '" text-anchor="middle" font-size="11.5" fill="#E0C485" font-weight="600">' +
+        t.name + '</text>';
+      lx = cx + Math.cos(ang) * 50;
+      ly = cy + Math.sin(ang) * 50;
+      html += '<g transform="translate(' + lx.toFixed(2) + ',' + ly.toFixed(2) + ') rotate(' + (i * 45) + ')">';
+      for (row = 0; row < 3; row++) {
+        yOut = -6 + row * 3.4;
+        yang = t.lines[2 - row];
+        if (yang) {
+          html += '<rect x="-7.5" y="' + yOut.toFixed(2) + '" width="15" height="1.7" rx="0.35" fill="url(#goldFill)"/>';
+        } else {
+          html += '<rect x="-7.5" y="' + yOut.toFixed(2) + '" width="6" height="1.7" rx="0.35" fill="url(#goldFill)"/>';
+          html += '<rect x="1.5" y="' + yOut.toFixed(2) + '" width="6" height="1.7" rx="0.35" fill="url(#goldFill)"/>';
+        }
+      }
+      html += '</g>';
+    }
+    g.innerHTML = html;
+
+    var ticks = document.querySelector('#ticks');
+    if (ticks) {
+      var th = '';
+      for (var k = 0; k < 72; k++) {
+        var a = (k * 5 - 90) * Math.PI / 180;
+        var r0 = k % 9 === 0 ? 84 : 86.5;
+        var r1 = 89.2;
+        th += '<line x1="' + (cx + Math.cos(a)*r0).toFixed(2) + '" y1="' + (cy + Math.sin(a)*r0).toFixed(2) +
+          '" x2="' + (cx + Math.cos(a)*r1).toFixed(2) + '" y2="' + (cy + Math.sin(a)*r1).toFixed(2) + '"/>';
+      }
+      ticks.innerHTML = th;
+    }
+  }
+
+  /* ——— Stars ——— */
+  var canvas = document.getElementById('stars');
+  var ctx = canvas.getContext('2d');
+  var stars = [];
+  var starBoost = 1;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var pageVisible = document.visibilityState !== 'hidden';
+  var W = 0, H = 0;
+
+  function resize() {
+    W = canvas.width = window.innerWidth * (window.devicePixelRatio || 1);
+    H = canvas.height = window.innerHeight * (window.devicePixelRatio || 1);
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    if (!stars.length) initStars();
+  }
+
+  function initStars() {
+    stars = [];
+    var n = Math.min(160, Math.floor((window.innerWidth * window.innerHeight) / 9000));
+    for (var i = 0; i < n; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: (Math.random() * 1.4 + 0.4) * (window.devicePixelRatio || 1),
+        a: Math.random() * 0.7 + 0.2,
+        tw: Math.random() * Math.PI * 2,
+        tws: 0.008 + Math.random() * 0.02,
+        vx: (Math.random() - 0.5) * 0.05 * (window.devicePixelRatio || 1),
+        vy: (Math.random() - 0.5) * 0.04 * (window.devicePixelRatio || 1),
+        gold: Math.random() > 0.78
+      });
+    }
+  }
+
+  function drawStars() {
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      if (!reduced && pageVisible) {
+        s.x += s.vx * starBoost;
+        s.y += s.vy * starBoost;
+        if (s.x < 0) s.x = W;
+        if (s.x > W) s.x = 0;
+        if (s.y < 0) s.y = H;
+        if (s.y > H) s.y = 0;
+        s.tw += s.tws * starBoost;
+      }
+      var alpha = s.a * (0.55 + 0.45 * Math.sin(s.tw));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = s.gold
+        ? 'rgba(212,175,110,' + alpha.toFixed(3) + ')'
+        : 'rgba(242,232,213,' + alpha.toFixed(3) + ')';
+      ctx.fill();
+    }
+  }
+
+  /* ——— Bagua rotation ——— */
+  var baguaRot = document.getElementById('baguaRot');
+  var baguaWrap = document.getElementById('baguaWrap');
+  var angle = 0;
+  var velocity = reduced ? 0 : 360 / 75;
+  var targetVel = velocity;
+  var hovering = false;
+  var lastTs = null;
+  var IDLE_VEL = reduced ? 0 : 360 / 75;
+  var HOVER_VEL = reduced ? 0 : 48;
+  var EASE = 2.8;
+  var rafId = null;
+
+  function setHover(on) {
+    hovering = on;
+    if (reduced) {
+      if (on) {
+        targetVel = 18;
+        setTimeout(function () { if (!hovering) return; targetVel = 0; }, 600);
+      } else {
+        targetVel = 0;
+      }
+      starBoost = 1;
+      return;
+    }
+    targetVel = on ? HOVER_VEL : IDLE_VEL;
+    starBoost = on ? 2.4 : 1;
+  }
+
+  baguaWrap.addEventListener('mouseenter', function () { setHover(true); });
+  baguaWrap.addEventListener('mouseleave', function () { setHover(false); });
+  baguaWrap.addEventListener('touchstart', function () { setHover(true); }, { passive: true });
+  baguaWrap.addEventListener('touchend', function () { setHover(false); });
+  baguaWrap.addEventListener('touchcancel', function () { setHover(false); });
+  baguaWrap.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setHover(true);
+      setTimeout(function () { setHover(false); }, reduced ? 700 : 1800);
+    }
+  });
+
+  function tick(ts) {
+    if (!pageVisible) {
+      lastTs = null;
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+    if (lastTs == null) lastTs = ts;
+    var dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    velocity += (targetVel - velocity) * Math.min(1, EASE * dt);
+    if (reduced && !hovering && Math.abs(velocity) < 0.05) velocity = 0;
+    angle = (angle + velocity * dt) % 360;
+    baguaRot.style.transform = 'rotate(' + angle.toFixed(3) + 'deg)';
+    drawStars();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    pageVisible = document.visibilityState !== 'hidden';
+    if (pageVisible) {
+      lastTs = null;
+    } else {
+      // freeze: keep last frame; velocity easing resumes on return
+    }
+  });
+
+  /* ——— Lang toggle ——— */
+  var langEl = document.getElementById('langToggle');
+  langEl.addEventListener('click', function () {
+    applyLang(currentLang === 'zh' ? 'en' : 'zh');
+  });
+  langEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); langEl.click(); }
+  });
+
+  /* ——— Option select (one at a time); CTA is the enter stub ——— */
+  var selectedTool = null;
+  document.querySelectorAll('.node .hit').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      var tool = btn.getAttribute('data-tool');
+      document.querySelectorAll('.node').forEach(function (n) {
+        n.classList.toggle('selected', n.getAttribute('data-tool') === tool);
+      });
+      selectedTool = tool;
+    });
+  });
+
+  document.getElementById('ctaSpace').addEventListener('click', function (e) {
+    e.preventDefault();
+    var cta = e.currentTarget;
+    cta.style.opacity = '0.7';
+    setTimeout(function () { cta.style.opacity = ''; }, 180);
+    // Prototype stub — opening page ≠ in-app home; real route later
+  });
+
+  /* ——— Boot ——— */
+  buildTrigrams();
+  applyLang(detectLang());
+  resize();
+  window.addEventListener('resize', function () {
+    var oldW = W, oldH = H;
+    resize();
+    if (Math.abs(oldW - W) > 80 || Math.abs(oldH - H) > 80) {
+      stars = [];
+      initStars();
+    }
+  });
+  window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', function (e) {
+    reduced = e.matches;
+    IDLE_VEL = reduced ? 0 : 360 / 75;
+    HOVER_VEL = reduced ? 0 : 48;
+    targetVel = hovering ? (reduced ? 0 : HOVER_VEL) : IDLE_VEL;
+    if (reduced) starBoost = 1;
+  });
+  rafId = requestAnimationFrame(tick);
+
+  window.__daoraV2d = {
+    setHover: setHover,
+    getAngle: function () { return angle; },
+    setAngle: function (a) { angle = a; },
+    reduced: function () { return reduced; },
+    setLang: applyLang,
+    getLang: function () { return currentLang; },
+    getSelected: function () { return selectedTool; }
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1331 @@
+{
+ "version": "mingpan-v2.5 · 25 Nov 2026",
+ "review": "v1 entries checked by 问道罗浮 21 Nov; v2 gentle words from 问道罗浮 25 Nov; 正见 wording per 问道罗浮 zhengjian-rulings 25 Nov (气弱, 暗耗, 突变, 刑 four types, 劫财, 冲, 伤官, 偏印, 用神, 身宫, branches); other v2 entries need review",
+ "entries": [
+  {
+   "term": "命盘",
+   "pinyin": "mìng pán",
+   "category": "core",
+   "en": "Birth chart",
+   "zh_plain": "根据出生的年、月、日、时排出的一张图，是看自己性情与节奏的一个传统视角。",
+   "en_plain": "A chart drawn from your year, month, day and hour of birth. A traditional lens for looking at your temperament and rhythms."
+  },
+  {
+   "term": "八字",
+   "pinyin": "bā zì",
+   "category": "core",
+   "en": "Eight Characters",
+   "zh_plain": "四柱共八个字（四个天干、四个地支），所以命盘也叫八字。",
+   "en_plain": "The four pillars hold eight characters (four stems, four branches), which is why the chart is also called the Eight Characters."
+  },
+  {
+   "term": "四柱",
+   "pinyin": "sì zhù",
+   "category": "core",
+   "en": "Four Pillars",
+   "zh_plain": "年柱、月柱、日柱、时柱。每一柱上面一个天干，下面一个地支。",
+   "en_plain": "The year, month, day and hour pillars. Each has a heavenly stem on top and an earthly branch below."
+  },
+  {
+   "term": "年柱",
+   "pinyin": "nián zhù",
+   "category": "pillar",
+   "en": "Year Pillar",
+   "zh_plain": "出生年份的干支，常用来看家族与早年的背景。",
+   "en_plain": "The stem and branch of your birth year, often read as family background and early years."
+  },
+  {
+   "term": "月柱",
+   "pinyin": "yuè zhù",
+   "category": "pillar",
+   "en": "Month Pillar",
+   "zh_plain": "出生月份的干支，按节气划分月份。月支也叫月令，影响最大。",
+   "en_plain": "The stem and branch of your birth month, counted by the solar terms. Its branch, the month command, carries the most weight."
+  },
+  {
+   "term": "日柱",
+   "pinyin": "rì zhù",
+   "category": "pillar",
+   "en": "Day Pillar",
+   "zh_plain": "出生那一天的干支。上面的天干就是日主，代表你自己。",
+   "en_plain": "The stem and branch of your birth day. Its stem is the Day Master, which stands for you."
+  },
+  {
+   "term": "时柱",
+   "pinyin": "shí zhù",
+   "category": "pillar",
+   "en": "Hour Pillar",
+   "zh_plain": "出生时辰的干支，一天分十二个时辰，每个约两小时。",
+   "en_plain": "The stem and branch of your birth hour. The day has twelve double-hours of about two hours each."
+  },
+  {
+   "term": "天干",
+   "pinyin": "tiān gān",
+   "category": "core",
+   "en": "Heavenly Stems",
+   "zh_plain": "甲乙丙丁戊己庚辛壬癸十个字，各有五行与阴阳。",
+   "en_plain": "The ten characters from jiǎ to guǐ. Each has an element and a yin or yang quality."
+  },
+  {
+   "term": "地支",
+   "pinyin": "dì zhī",
+   "category": "core",
+   "en": "Earthly Branches",
+   "zh_plain": "子丑寅卯辰巳午未申酉戌亥十二个字，也用来记月份与时辰。",
+   "en_plain": "The twelve characters from zǐ to hài. Each is paired with one of the twelve animal signs (shēngxiào)."
+  },
+  {
+   "term": "藏干",
+   "pinyin": "cáng gān",
+   "category": "core",
+   "en": "Hidden Stems",
+   "zh_plain": "藏在地支里的天干。一个地支里有一到三个，像土里埋着的种子。",
+   "en_plain": "Stems held inside each branch, one to three of them, like seeds under the soil."
+  },
+  {
+   "term": "十神",
+   "pinyin": "shí shén",
+   "category": "core",
+   "en": "Ten Gods",
+   "zh_plain": "以日主为中心，看其他字和你的关系，分十种，例如正印、伤官。是关系的名字，不是神明。",
+   "en_plain": "Ten names for how every other character relates to your Day Master, such as Direct Resource or Shāng Guān, the Free Voice (classically \"Hurting Officer\"). They name relationships, not deities."
+  },
+  {
+   "term": "纳音",
+   "pinyin": "nà yīn",
+   "category": "core",
+   "en": "Nayin (sound element)",
+   "zh_plain": "六十甲子每两组配一个意象和一个五行，如「路旁土」「长流水」，是古人给干支的一个诗意名字。",
+   "en_plain": "Each pair of the sixty stem-branch combinations has an image and an element, such as “roadside earth” or “long-flowing water”: an old, poetic name for the pillar."
+  },
+  {
+   "term": "日主",
+   "pinyin": "rì zhǔ",
+   "category": "core",
+   "en": "Day Master",
+   "zh_plain": "日柱的天干，代表你自己。整张命盘都是围绕它来看的。",
+   "en_plain": "The stem of your day pillar. It represents you, and the whole chart is read around it."
+  },
+  {
+   "term": "五行",
+   "pinyin": "wǔ xíng",
+   "category": "core",
+   "en": "Five Elements",
+   "zh_plain": "木、火、土、金、水五种气，彼此相生相克，用来描述变化与平衡。",
+   "en_plain": "Wood, fire, earth, metal and water: five phases that feed and check each other, used to describe change and balance."
+  },
+  {
+   "term": "阴阳",
+   "pinyin": "yīn yáng",
+   "category": "core",
+   "en": "Yin and Yang",
+   "zh_plain": "一体两面：阳偏外放、明亮；阴偏内敛、柔和。没有好坏之分。",
+   "en_plain": "Two sides of one whole: yang is outward and bright, yin is inward and soft. Neither is better."
+  },
+  {
+   "term": "相生",
+   "pinyin": "xiāng shēng",
+   "category": "core",
+   "en": "Generating cycle",
+   "zh_plain": "木生火、火生土、土生金、金生水、水生木，一个接一个地滋养。",
+   "en_plain": "Wood feeds fire, fire makes earth, earth bears metal, metal carries water, water nourishes wood."
+  },
+  {
+   "term": "月令",
+   "pinyin": "yuè lìng",
+   "category": "core",
+   "en": "Month Command",
+   "zh_plain": "月柱的地支，代表出生时的季节之气，看五行强弱时分量最重。",
+   "en_plain": "The branch of the month pillar: the seasonal qi at your birth. It weighs most when judging element strength."
+  },
+  {
+   "term": "身强",
+   "pinyin": "shēn qiáng",
+   "category": "strength",
+   "en": "Strong Day Master",
+   "zh_plain": "日主得到的支持较多，气足，适合把力气用出去。",
+   "en_plain": "The Day Master has strong support; its qi is full."
+  },
+  {
+   "term": "身弱",
+   "pinyin": "shēn ruò",
+   "category": "strength",
+   "en": "Gentle (weaker) Day Master",
+   "zh_plain": "日主得到的支持较少。不是缺点，只是更需要合适的环境与节奏来滋养。",
+   "en_plain": "Your Day Master has less support. Not a flaw: it simply does best with the right setting and pace."
+  },
+  {
+   "term": "大运",
+   "pinyin": "dà yùn",
+   "category": "time",
+   "en": "Luck Pillars (10-year periods)",
+   "zh_plain": "每十年换一步的大节奏，像人生的季节。",
+   "en_plain": "Ten-year phases that change step by step, like seasons of a life."
+  },
+  {
+   "term": "流年",
+   "pinyin": "liú nián",
+   "category": "time",
+   "en": "Annual Pillar",
+   "zh_plain": "每一年自己的干支，像大季节里的一天天气。2026 年是丙午。",
+   "en_plain": "Each year’s own stem and branch, like the weather of a day within a season. 2026 is bǐng wǔ."
+  },
+  {
+   "term": "起运",
+   "pinyin": "qǐ yùn",
+   "category": "time",
+   "en": "Start of luck pillars",
+   "zh_plain": "第一步大运开始的时间：顺行数到下一个「节」，逆行数到上一个「节」，按三天折一年推算。",
+   "en_plain": "When the first ten-year period begins. Count the days from birth to the next major solar term (or the previous one, if the periods run backward); every three days counts as one year."
+  },
+  {
+   "term": "周岁",
+   "pinyin": "zhōu suì",
+   "category": "time",
+   "en": "Age in full years",
+   "zh_plain": "按公历生日算的足岁，也就是日常说的年龄。英文页用周岁。",
+   "en_plain": "Your age in full years, counted from your birthday, as in everyday use. The English page shows this age."
+  },
+  {
+   "term": "真太阳时",
+   "pinyin": "zhēn tài yáng shí",
+   "category": "time",
+   "en": "True solar time",
+   "zh_plain": "按出生地经度校正后的时间。目前只按经度校正；均时差将作为可选项。",
+   "en_plain": "Clock time corrected for your birthplace’s longitude. Currently corrected for longitude only; the equation of time will be an option."
+  },
+  {
+   "term": "子时",
+   "pinyin": "zǐ shí",
+   "category": "time",
+   "en": "Zi hour (23:00–01:00)",
+   "zh_plain": "夜里 23 点到 1 点。默认晚子时不换日：日柱按当天，时柱用次一个子时的干（如辛亥日 23:30 为庚子时，不是戊子）。也可在设置里改为子时换日。",
+   "en_plain": "23:00–01:00. By default the late Zi hour stays on the same day: the day pillar is that day and the hour takes the next Zi stem (辛亥 day at 23:30 → 庚子 hour, not 戊子). You can switch to next-day roll-over in settings."
+  },
+  {
+   "term": "旺相休囚死",
+   "pinyin": "wàng xiàng xiū qiú sǐ",
+   "category": "core",
+   "en": "Seasonal strength states",
+   "zh_plain": "五行在出生月份里的五种状态：当令者旺，令生者相，生令者休，克令者囚，令克者死。温和词依次为当令、得助、休养、受制、气敛。",
+   "en_plain": "The five states of each element in your birth month: In season / Rising / At rest / Held back / Gathered in (wàng, xiàng, xiū, qiú, sǐ). Used here as a light seasonal weighting."
+  },
+  {
+   "term": "虚岁",
+   "pinyin": "xū suì",
+   "category": "time",
+   "en": "Nominal age",
+   "zh_plain": "传统算法：出生即一岁，过农历年加一岁。",
+   "en_plain": "Traditional count: you are one at birth and add a year at each lunar new year."
+  },
+  {
+   "term": "神煞",
+   "pinyin": "shén shà",
+   "category": "shensha",
+   "en": "Symbolic stars",
+   "zh_plain": "按固定口诀查出的辅助标记，只作参考，不决定好坏。",
+   "en_plain": "Markers found by fixed traditional rules. A side note only; they do not decide good or bad."
+  },
+  {
+   "term": "天乙贵人",
+   "pinyin": "tiān yǐ guì rén",
+   "category": "shensha",
+   "en": "Heavenly Noble",
+   "zh_plain": "传统上象征遇到愿意帮你的人。",
+   "en_plain": "Traditionally a sign of meeting people who are willing to help you."
+  },
+  {
+   "term": "太极贵人",
+   "pinyin": "tài jí guì rén",
+   "category": "shensha",
+   "en": "Taiji Noble",
+   "zh_plain": "传统上与好学、喜欢思考事物的道理相连。",
+   "en_plain": "Traditionally linked with curiosity and a liking for the reasons behind things."
+  },
+  {
+   "term": "天德贵人",
+   "pinyin": "tiān dé guì rén",
+   "category": "shensha",
+   "en": "Heavenly Virtue",
+   "zh_plain": "传统上象征心地宽厚，遇事多有缓冲。",
+   "en_plain": "Traditionally a sign of a generous heart and of room to soften things."
+  },
+  {
+   "term": "驿马",
+   "pinyin": "yì mǎ",
+   "category": "shensha",
+   "en": "Travelling Horse",
+   "zh_plain": "传统上与走动、出行、换环境相连。",
+   "en_plain": "Traditionally linked with movement, travel and changes of scene."
+  },
+  {
+   "term": "文昌",
+   "pinyin": "wén chāng",
+   "category": "shensha",
+   "en": "Scholar Star",
+   "zh_plain": "传统上与读书、文字、表达相连。本示例盘未查到。",
+   "en_plain": "Traditionally linked with study, writing and expression. Not found in this sample chart."
+  },
+  {
+   "term": "桃花",
+   "pinyin": "táo huā",
+   "category": "shensha",
+   "en": "Peach Blossom",
+   "zh_plain": "传统上与人缘、魅力相连，是好感的象征。本示例盘未查到。",
+   "en_plain": "Traditionally linked with charm and how easily people warm to you. Not found in this sample chart."
+  },
+  {
+   "term": "华盖",
+   "pinyin": "huá gài",
+   "category": "shensha",
+   "en": "Canopy Star",
+   "zh_plain": "传统上与独处、艺术、思考与修行相连。本示例盘未查到。",
+   "en_plain": "Traditionally linked with solitude, art, reflection and spiritual practice. Not found in this sample chart."
+  },
+  {
+   "term": "比肩",
+   "pinyin": "bǐ jiān",
+   "category": "shishen",
+   "en": "Friend",
+   "zh_plain": "和日主五行相同、阴阳相同。象征同伴、自我。",
+   "en_plain": "Same element and same polarity as you: peers and self."
+  },
+  {
+   "term": "劫财",
+   "pinyin": "jié cái",
+   "category": "shishen",
+   "en": "Jié Cái · the Rival Peer (classically \"Rob Wealth\")",
+   "zh_plain": "与日主五行相同、阴阳不同。代表同辈与竞争，资源容易被分走或相争。界限清楚、合作有度时，也是与你并肩的力量。",
+   "en_plain": "Jié Cái, the Rival Peer: same element as the Day Master, opposite polarity. Peers and competition; resources may be divided or contested. With clear boundaries, it is also a peer who stands with you."
+  },
+  {
+   "term": "食神",
+   "pinyin": "shí shén",
+   "category": "shishen",
+   "en": "Eating God",
+   "zh_plain": "日主所生、阴阳相同。象征表达、享受与才艺。",
+   "en_plain": "What you produce, same polarity: expression, enjoyment and talent."
+  },
+  {
+   "term": "伤官",
+   "pinyin": "shāng guān",
+   "category": "shishen",
+   "en": "Shāng Guān · the Free Voice (classically \"Hurting Officer\")",
+   "zh_plain": "日主所生，阴阳不同。象征才华、创意与直言。它克正官，容易挑战规矩与权威，用在作品和专业上最好。",
+   "en_plain": "Shāng Guān, the Free Voice: produced by the Day Master, opposite polarity. Talent, creativity and frank speech. It checks the Direct Officer, so it tends to push against rules and authority; it works best when channelled into your work.",
+   "pro_zh": "女命中，伤官克正官，传统上也关乎伴侣星。"
+  },
+  {
+   "term": "偏财",
+   "pinyin": "piān cái",
+   "category": "shishen",
+   "en": "Indirect Wealth",
+   "zh_plain": "日主所克、阴阳相同。象征机会与灵活的资源。",
+   "en_plain": "What you manage, same polarity: opportunities and flexible resources."
+  },
+  {
+   "term": "正财",
+   "pinyin": "zhèng cái",
+   "category": "shishen",
+   "en": "Direct Wealth",
+   "zh_plain": "日主所克、阴阳不同。象征踏实经营、稳定的收获。",
+   "en_plain": "What you manage, opposite polarity: steady work and steady returns."
+  },
+  {
+   "term": "七杀",
+   "pinyin": "qī shā",
+   "category": "shishen",
+   "en": "Qī Shā · the Challenger (classically \"Seven Killings\")",
+   "zh_plain": "克日主、阴阳相同。象征压力与魄力，也是推动成长的力量。名字古老，并非凶兆。",
+   "en_plain": "Qī Shā, the Challenger: what shapes you, same polarity. Pressure and drive, a force for growth. The classical name is \"Seven Killings\"; it is not a bad omen."
+  },
+  {
+   "term": "正官",
+   "pinyin": "zhèng guān",
+   "category": "shishen",
+   "en": "Direct Officer",
+   "zh_plain": "克日主、阴阳不同。象征规则、责任与自律。",
+   "en_plain": "What shapes you, opposite polarity: structure, responsibility and self-discipline."
+  },
+  {
+   "term": "偏印",
+   "pinyin": "piān yìn",
+   "category": "shishen",
+   "en": "Indirect Resource",
+   "zh_plain": "生日主，阴阳相同。象征独特的领悟、直觉与专门学问。偏印过多时，传统上说会压住食神（古称『枭神夺食』），表达和享受容易放不开。",
+   "en_plain": "Indirect Resource: produces the Day Master, same polarity. Unusual insight, intuition and specialist learning. When strong, tradition says it holds back the Eating God, so easy expression and enjoyment can feel restrained."
+  },
+  {
+   "term": "正印",
+   "pinyin": "zhèng yìn",
+   "category": "shishen",
+   "en": "Direct Resource",
+   "zh_plain": "生日主、阴阳不同。象征学习、照顾与安全感。",
+   "en_plain": "What feeds you, opposite polarity: learning, care and a sense of safety."
+  },
+  {
+   "term": "路旁土",
+   "pinyin": "lù páng tǔ",
+   "category": "nayin",
+   "en": "Roadside Earth",
+   "zh_plain": "庚午、辛未的纳音。路边的土，朴实，承载往来。",
+   "en_plain": "The nayin of gēng wǔ and xīn wèi: plain earth by the road that carries the traffic of life. Element: Earth."
+  },
+  {
+   "term": "杨柳木",
+   "pinyin": "yáng liǔ mù",
+   "category": "nayin",
+   "en": "Willow Wood",
+   "zh_plain": "壬午、癸未的纳音。柳枝柔韧，随风而不折。",
+   "en_plain": "The nayin of rén wǔ and guǐ wèi: willow that bends in the wind without breaking. Element: Wood."
+  },
+  {
+   "term": "钗钏金",
+   "pinyin": "chāi chuàn jīn",
+   "category": "nayin",
+   "en": "Hairpin and Bracelet Metal",
+   "zh_plain": "庚戌、辛亥的纳音。首饰之金，精致、温润。",
+   "en_plain": "The nayin of gēng xū and xīn hài: the fine metal of jewellery, refined and warm. Element: Metal."
+  },
+  {
+   "term": "长流水",
+   "pinyin": "cháng liú shuǐ",
+   "category": "nayin",
+   "en": "Long-flowing Water",
+   "zh_plain": "壬辰、癸巳的纳音。细水长流，绵绵不断。",
+   "en_plain": "The nayin of rén chén and guǐ sì: a stream that keeps flowing. Element: Water."
+  },
+  {
+   "term": "金",
+   "pinyin": "jīn",
+   "category": "element",
+   "en": "Metal",
+   "zh_plain": "五行之一，象征收敛、清晰、决断与义。",
+   "en_plain": "One of the five elements: gathering in, clarity, decision and a sense of right."
+  },
+  {
+   "term": "木",
+   "pinyin": "mù",
+   "category": "element",
+   "en": "Wood",
+   "zh_plain": "五行之一，象征生长、舒展与仁。",
+   "en_plain": "One of the five elements: growth, stretching out and kindness."
+  },
+  {
+   "term": "水",
+   "pinyin": "shuǐ",
+   "category": "element",
+   "en": "Water",
+   "zh_plain": "五行之一，象征流动、智慧与沉静。",
+   "en_plain": "One of the five elements: flow, wisdom and stillness."
+  },
+  {
+   "term": "火",
+   "pinyin": "huǒ",
+   "category": "element",
+   "en": "Fire",
+   "zh_plain": "五行之一，象征热情、光亮、表达与礼。",
+   "en_plain": "One of the five elements: warmth, light, expression and courtesy."
+  },
+  {
+   "term": "土",
+   "pinyin": "tǔ",
+   "category": "element",
+   "en": "Earth",
+   "zh_plain": "五行之一，象征承载、稳定与信。",
+   "en_plain": "One of the five elements: holding, steadiness and trust."
+  },
+  {
+   "term": "甲",
+   "pinyin": "jiǎ",
+   "category": "stem",
+   "en": "Yang wood",
+   "zh_plain": "天干之一，阳木。",
+   "en_plain": "A heavenly stem: yang wood."
+  },
+  {
+   "term": "乙",
+   "pinyin": "yǐ",
+   "category": "stem",
+   "en": "Yin wood",
+   "zh_plain": "天干之一，阴木。",
+   "en_plain": "A heavenly stem: yin wood."
+  },
+  {
+   "term": "丙",
+   "pinyin": "bǐng",
+   "category": "stem",
+   "en": "Yang fire",
+   "zh_plain": "天干之一，阳火。",
+   "en_plain": "A heavenly stem: yang fire."
+  },
+  {
+   "term": "丁",
+   "pinyin": "dīng",
+   "category": "stem",
+   "en": "Yin fire",
+   "zh_plain": "天干之一，阴火。",
+   "en_plain": "A heavenly stem: yin fire."
+  },
+  {
+   "term": "戊",
+   "pinyin": "wù",
+   "category": "stem",
+   "en": "Yang earth",
+   "zh_plain": "天干之一，阳土。",
+   "en_plain": "A heavenly stem: yang earth."
+  },
+  {
+   "term": "己",
+   "pinyin": "jǐ",
+   "category": "stem",
+   "en": "Yin earth",
+   "zh_plain": "天干之一，阴土。",
+   "en_plain": "A heavenly stem: yin earth."
+  },
+  {
+   "term": "庚",
+   "pinyin": "gēng",
+   "category": "stem",
+   "en": "Yang metal",
+   "zh_plain": "天干之一，阳金。",
+   "en_plain": "A heavenly stem: yang metal."
+  },
+  {
+   "term": "辛",
+   "pinyin": "xīn",
+   "category": "stem",
+   "en": "Yin metal",
+   "zh_plain": "天干之一，阴金。",
+   "en_plain": "A heavenly stem: yin metal."
+  },
+  {
+   "term": "壬",
+   "pinyin": "rén",
+   "category": "stem",
+   "en": "Yang water",
+   "zh_plain": "天干之一，阳水。",
+   "en_plain": "A heavenly stem: yang water."
+  },
+  {
+   "term": "癸",
+   "pinyin": "guǐ",
+   "category": "stem",
+   "en": "Yin water",
+   "zh_plain": "天干之一，阴水。",
+   "en_plain": "A heavenly stem: yin water."
+  },
+  {
+   "term": "子",
+   "pinyin": "zǐ",
+   "category": "branch",
+   "en": "zǐ · Water branch (animal sign: Rat)",
+   "zh_plain": "地支之一，属水，生肖鼠。",
+   "en_plain": "An earthly branch of Water; its animal sign (shēngxiào) is the Rat."
+  },
+  {
+   "term": "丑",
+   "pinyin": "chǒu",
+   "category": "branch",
+   "en": "chǒu · Earth branch (animal sign: Ox)",
+   "zh_plain": "地支之一，属土，生肖牛。",
+   "en_plain": "An earthly branch of Earth; its animal sign (shēngxiào) is the Ox."
+  },
+  {
+   "term": "寅",
+   "pinyin": "yín",
+   "category": "branch",
+   "en": "yín · Wood branch (animal sign: Tiger)",
+   "zh_plain": "地支之一，属木，生肖虎。",
+   "en_plain": "An earthly branch of Wood; its animal sign (shēngxiào) is the Tiger."
+  },
+  {
+   "term": "卯",
+   "pinyin": "mǎo",
+   "category": "branch",
+   "en": "mǎo · Wood branch (animal sign: Rabbit)",
+   "zh_plain": "地支之一，属木，生肖兔。",
+   "en_plain": "An earthly branch of Wood; its animal sign (shēngxiào) is the Rabbit."
+  },
+  {
+   "term": "辰",
+   "pinyin": "chén",
+   "category": "branch",
+   "en": "chén · Earth branch (animal sign: Dragon)",
+   "zh_plain": "地支之一，属土，生肖龙。",
+   "en_plain": "An earthly branch of Earth; its animal sign (shēngxiào) is the Dragon."
+  },
+  {
+   "term": "巳",
+   "pinyin": "sì",
+   "category": "branch",
+   "en": "sì · Fire branch (animal sign: Snake)",
+   "zh_plain": "地支之一，属火，生肖蛇。",
+   "en_plain": "An earthly branch of Fire; its animal sign (shēngxiào) is the Snake."
+  },
+  {
+   "term": "午",
+   "pinyin": "wǔ",
+   "category": "branch",
+   "en": "wǔ · Fire branch (animal sign: Horse)",
+   "zh_plain": "地支之一，属火，生肖马。",
+   "en_plain": "An earthly branch of Fire; its animal sign (shēngxiào) is the Horse."
+  },
+  {
+   "term": "未",
+   "pinyin": "wèi",
+   "category": "branch",
+   "en": "wèi · Earth branch (animal sign: Goat)",
+   "zh_plain": "地支之一，属土，生肖羊。",
+   "en_plain": "An earthly branch of Earth; its animal sign (shēngxiào) is the Goat."
+  },
+  {
+   "term": "申",
+   "pinyin": "shēn",
+   "category": "branch",
+   "en": "shēn · Metal branch (animal sign: Monkey)",
+   "zh_plain": "地支之一，属金，生肖猴。",
+   "en_plain": "An earthly branch of Metal; its animal sign (shēngxiào) is the Monkey."
+  },
+  {
+   "term": "酉",
+   "pinyin": "yǒu",
+   "category": "branch",
+   "en": "yǒu · Metal branch (animal sign: Rooster)",
+   "zh_plain": "地支之一，属金，生肖鸡。",
+   "en_plain": "An earthly branch of Metal; its animal sign (shēngxiào) is the Rooster."
+  },
+  {
+   "term": "戌",
+   "pinyin": "xū",
+   "category": "branch",
+   "en": "xū · Earth branch (animal sign: Dog)",
+   "zh_plain": "地支之一，属土，生肖狗。",
+   "en_plain": "An earthly branch of Earth; its animal sign (shēngxiào) is the Dog."
+  },
+  {
+   "term": "亥",
+   "pinyin": "hài",
+   "category": "branch",
+   "en": "hài · Water branch (animal sign: Pig)",
+   "zh_plain": "地支之一，属水，生肖猪。",
+   "en_plain": "An earthly branch of Water; its animal sign (shēngxiào) is the Pig."
+  },
+  {
+   "term": "当令",
+   "pinyin": "dāng lìng",
+   "category": "season",
+   "en": "In season",
+   "zh_plain": "正当季节之气，最旺。",
+   "en_plain": "The element in season, at full strength.",
+   "v2": true,
+   "old": "旺",
+   "pop_zh": "当令 · 古称「旺」：正当季节之气，最旺。",
+   "pop_en": "In season · classical term “wàng”: the element in season, at full strength."
+  },
+  {
+   "term": "得助",
+   "pinyin": "dé zhù",
+   "category": "season",
+   "en": "Rising",
+   "zh_plain": "由当令之气所生，正在上升。",
+   "en_plain": "Fed by the element in season, and rising.",
+   "v2": true,
+   "old": "相",
+   "pop_zh": "得助 · 古称「相」：由当令之气所生，正在上升。",
+   "pop_en": "Rising · classical term “xiàng”: fed by the element in season, and rising."
+  },
+  {
+   "term": "休养",
+   "pinyin": "xiū yǎng",
+   "category": "season",
+   "en": "At rest",
+   "zh_plain": "它生了当令之气，力已用出，暂时休息。",
+   "en_plain": "It has fed the element in season and is resting.",
+   "v2": true,
+   "old": "休",
+   "pop_zh": "休养 · 古称「休」：它生了当令之气，力已用出，暂时休息。",
+   "pop_en": "At rest · classical term “xiū”: it has fed the element in season and is resting."
+  },
+  {
+   "term": "受制",
+   "pinyin": "shòu zhì",
+   "category": "season",
+   "en": "Held back",
+   "zh_plain": "本来克当令之气，却被正旺之气困住，暂时施展不开。",
+   "en_plain": "It would normally check the element in season, but is hemmed in by it for now.",
+   "v2": true,
+   "old": "囚",
+   "pop_zh": "受制 · 古称「囚」：本来克当令之气，却被正旺之气困住，暂时施展不开。",
+   "pop_en": "Held back · classical term “qiú”: it would normally check the element in season, but is hemmed in by it for now."
+  },
+  {
+   "term": "气敛",
+   "pinyin": "qì liǎn",
+   "category": "season",
+   "en": "Gathered in",
+   "zh_plain": "被当令之气所克，气收敛不出。",
+   "en_plain": "Checked by the element in season, its qi drawn in.",
+   "v2": true,
+   "old": "死",
+   "pop_zh": "气敛 · 古称「死」：被当令之气所克，气收敛不出。",
+   "pop_en": "Gathered in · classical term “sǐ”: checked by the element in season, its qi drawn in."
+  },
+  {
+   "term": "十二长生",
+   "pinyin": "shí èr cháng shēng",
+   "category": "stage",
+   "en": "Twelve life stages",
+   "zh_plain": "把气的一生分成十二段：长生、沐浴、冠带、临官、帝旺、衰、病、死、墓、绝、胎、养。本页对病、死、墓、绝用温和词。",
+   "en_plain": "The life of qi in twelve stages: Birth · Bathing · Coming of age · Taking office · Peak · Past peak · Weakened · Stillness · Stored · Seed state · Conception · Nurture. This page uses gentle words for four of them.",
+   "v2": true
+  },
+  {
+   "term": "长生",
+   "pinyin": "cháng shēng",
+   "category": "stage",
+   "en": "Birth",
+   "zh_plain": "气刚刚生出来，像初生的苗。",
+   "en_plain": "Qi is just born, like a new shoot.",
+   "v2": true
+  },
+  {
+   "term": "沐浴",
+   "pinyin": "mù yù",
+   "category": "stage",
+   "en": "Bathing",
+   "zh_plain": "初生之后的洗沐，新鲜、敏感，也容易受外界影响。",
+   "en_plain": "The first wash after birth: fresh, sensitive, open to the outside.",
+   "v2": true
+  },
+  {
+   "term": "冠带",
+   "pinyin": "guān dài",
+   "category": "stage",
+   "en": "Coming of age",
+   "zh_plain": "穿戴成人衣冠，开始学着立身。",
+   "en_plain": "Putting on adult dress: learning to stand on your own.",
+   "v2": true
+  },
+  {
+   "term": "临官",
+   "pinyin": "lín guān",
+   "category": "stage",
+   "en": "Taking office",
+   "zh_plain": "能独当一面，气势渐成。",
+   "en_plain": "Able to take charge; strength is forming.",
+   "v2": true
+  },
+  {
+   "term": "帝旺",
+   "pinyin": "dì wàng",
+   "category": "stage",
+   "en": "Peak",
+   "zh_plain": "气最盛的一段，盛极也要懂收。",
+   "en_plain": "The fullest stretch; at the top it helps to know when to ease off.",
+   "v2": true
+  },
+  {
+   "term": "衰",
+   "pinyin": "shuāi",
+   "category": "stage",
+   "en": "Past peak",
+   "zh_plain": "从顶点慢慢回落，经验多了。",
+   "en_plain": "Past the peak and easing down, with more experience.",
+   "v2": true
+  },
+  {
+   "term": "气弱",
+   "pinyin": "qì ruò",
+   "category": "stage",
+   "en": "Weakened",
+   "zh_plain": "衰之后，气势进一步转弱，宜放缓节奏、慢慢调养。和身体健康无关。",
+   "en_plain": "After Past peak, the qi grows weaker still. Nothing to do with health.",
+   "v2": true,
+   "old": "病",
+   "pop_zh": "『气弱』古称『病』，是十二长生的第七步。衰之后，气势进一步转弱，宜放缓节奏、慢慢调养。说的是这股气的强弱，和身体健康无关。",
+   "pop_en": "Weakened, classically 病 ('ailing'). The seventh of the twelve stages: after Past peak, the qi grows weaker still, a time to slow down and rebuild. It describes the strength of the qi and has nothing to do with health."
+  },
+  {
+   "term": "静歇",
+   "pinyin": "jìng xiē",
+   "category": "stage",
+   "en": "Stillness",
+   "zh_plain": "气走到静止的一段，像冬天的树。",
+   "en_plain": "Qi comes to a still stretch, like a tree in winter.",
+   "v2": true,
+   "old": "死",
+   "pop_zh": "静歇 · 古称「死」：气走到静止的一段，像冬天的树。",
+   "pop_en": "Stillness · classical term “sǐ”: qi comes to a still stretch, like a tree in winter."
+  },
+  {
+   "term": "入库",
+   "pinyin": "rù kù",
+   "category": "stage",
+   "en": "Stored",
+   "zh_plain": "气被收藏起来，留着日后用。",
+   "en_plain": "Qi is stored away for later.",
+   "v2": true,
+   "old": "墓",
+   "pop_zh": "入库 · 古称「墓」：气被收藏起来，留着日后用。",
+   "pop_en": "Stored · classical term “mù”: qi is stored away, kept for later use."
+  },
+  {
+   "term": "受气",
+   "pinyin": "shòu qì",
+   "category": "stage",
+   "en": "Seed state",
+   "zh_plain": "旧的一轮结束，新的气刚刚开始孕育。",
+   "en_plain": "One round ends and new qi begins to form.",
+   "v2": true,
+   "old": "绝",
+   "pop_zh": "受气 · 古称「绝」：旧的一轮结束，新的气刚刚开始孕育。",
+   "pop_en": "Seed state · classical term “jué”: one round ends, and new qi is just beginning to form."
+  },
+  {
+   "term": "胎",
+   "pinyin": "tāi",
+   "category": "stage",
+   "en": "Conception",
+   "zh_plain": "新的气在孕育中，还没成形。",
+   "en_plain": "New qi is forming, not yet in shape.",
+   "v2": true
+  },
+  {
+   "term": "养",
+   "pinyin": "yǎng",
+   "category": "stage",
+   "en": "Nurture",
+   "zh_plain": "在母体中被养着，等着出生。",
+   "en_plain": "Being nurtured, waiting to be born.",
+   "v2": true
+  },
+  {
+   "term": "自坐",
+   "pinyin": "zì zuò",
+   "category": "core",
+   "en": "Self-seat",
+   "zh_plain": "本柱天干在本柱地支的十二长生状态，看这一柱自己站得稳不稳。阳干顺行、阴干逆行（另有阴阳同生同死一派）。",
+   "en_plain": "The life stage of each pillar’s own stem on its own branch: how steadily that pillar stands. Yang stems count forward, yin stems backward (one school counts both forward).",
+   "v2": true
+  },
+  {
+   "term": "星运",
+   "pinyin": "xīng yùn",
+   "category": "core",
+   "en": "Day Master’s stage",
+   "zh_plain": "日主天干在各柱地支的十二长生状态，看你自己在每个位置的气。",
+   "en_plain": "The life stage of your Day Master on each branch: your own qi in each place.",
+   "v2": true
+  },
+  {
+   "term": "空亡",
+   "pinyin": "kōng wáng",
+   "category": "core",
+   "en": "Void",
+   "zh_plain": "每一旬有两个地支轮空。落在空亡的柱，传统上说那方面的力量虚一些、来得慢一些。",
+   "en_plain": "Each ten-day cycle leaves two branches out. A pillar in the void is said to act more lightly or more slowly.",
+   "v2": true
+  },
+  {
+   "term": "干支关系",
+   "pinyin": "gān zhī guān xì",
+   "category": "relation",
+   "en": "Stem and branch relations",
+   "zh_plain": "盘里各字之间的合、冲、刑、害、破，看它们怎样相互牵动。",
+   "en_plain": "The combinations and clashes between the characters of a chart: how they pull on one another.",
+   "v2": true
+  },
+  {
+   "term": "冲",
+   "pinyin": "chōng",
+   "category": "relation",
+   "en": "Clash",
+   "zh_plain": "两支相对，温和地说是「相对，变动多」：主变动、奔波与拉扯。",
+   "en_plain": "Two branches set against each other. Gently: “opposed, changeable”.",
+   "v2": true,
+   "old": "冲",
+   "pop_zh": "两支相对，主变动、奔波与拉扯。冲本身不分好坏，要看冲动的是喜神还是忌神。",
+   "pop_en": "Clash: two branches set against each other, bringing change, movement and push-and-pull. Neither good nor bad in itself; it depends on what is being clashed."
+  },
+  {
+   "term": "刑",
+   "pinyin": "xíng",
+   "category": "relation",
+   "en": "Punishment",
+   "zh_plain": "古称「刑」，分四类，各有温和词：自刑「自我较劲」、恃势之刑「势强相争」、无恩之刑「恩义需经营」、无礼之刑「礼数需留意」。",
+   "en_plain": "Classical “xíng”, in four kinds: Inner friction (自刑), Strength meets strength (恃势之刑), Ties need tending (无恩之刑), Mind the courtesies (无礼之刑).",
+   "v2": true,
+   "old": "刑",
+   "pop_zh": "古称「刑」，分四类：自刑（辰午酉亥）「自我较劲」；恃势之刑（寅巳申）「势强相争」；无恩之刑（丑戌未）「恩义需经营」；无礼之刑（子卯）「礼数需留意」。",
+   "pop_en": "Classical “xíng”, in four kinds: Inner friction (辰午酉亥), Strength meets strength (寅巳申), Ties need tending (丑戌未), Mind the courtesies (子卯)."
+  },
+  {
+   "term": "自刑",
+   "pinyin": "zì xíng",
+   "category": "relation",
+   "en": "Inner friction",
+   "zh_plain": "同一个地支重复出现（辰午酉亥，如午午），温和地说是「自我较劲」。",
+   "en_plain": "The same branch appearing twice (chén, wǔ, yǒu or hài, such as wǔ wǔ): inner friction.",
+   "v2": true,
+   "pop_en": "Inner friction, classically 自刑 (self-punishment). Tradition sees it as wrestling with yourself, with some wear from within. Go a little easier on yourself and things run more smoothly."
+  },
+  {
+   "term": "暗合",
+   "pinyin": "àn hé",
+   "category": "relation",
+   "en": "Hidden combination",
+   "zh_plain": "两支藏干相合，温和地说是「暗中相连」：表面看不出的牵连与默契，变化里依然有一条暗线连着。如午藏丁己、亥藏壬甲，丁壬合、甲己合，两组都合。",
+   "en_plain": "The hidden stems of two branches combine: quietly connected. A tie beneath the surface: an unspoken link that holds through change. wǔ holds dīng and jǐ, hài holds rén and jiǎ, so dīng–rén and jiǎ–jǐ both combine.",
+   "v2": true,
+   "old": "暗合",
+   "pop_zh": "暗中相连 · 古称「暗合」：表面不显，底下互相牵系。",
+   "pop_en": "Quietly connected · classical term “àn hé”: not on the surface, but linked underneath."
+  },
+  {
+   "term": "合",
+   "pinyin": "hé",
+   "category": "relation",
+   "en": "Combination",
+   "zh_plain": "两字相合，温和地说是「相合 · 彼此牵住」：合而不化，重在牵绊。",
+   "en_plain": "Two characters combine: bound together.",
+   "v2": true
+  },
+  {
+   "term": "半会",
+   "pinyin": "bàn huì",
+   "category": "relation",
+   "en": "Half seasonal union",
+   "zh_plain": "三会局缺一字，只算半会（如巳午缺未）。专业细节。",
+   "en_plain": "A seasonal union missing one branch (sì wǔ without wèi). A specialist detail.",
+   "v2": true
+  },
+  {
+   "term": "柱内自合",
+   "pinyin": "zhù nèi zì hé",
+   "category": "relation",
+   "en": "In-pillar combination",
+   "zh_plain": "同一柱里，天干与地支藏干相合（如壬午中丁壬）。专业细节。",
+   "en_plain": "Inside one pillar, the stem combines with a hidden stem of its branch. A specialist detail.",
+   "v2": true
+  },
+  {
+   "term": "格局",
+   "pinyin": "gé jú",
+   "category": "structure",
+   "en": "Chart structure",
+   "zh_plain": "按月令看整张盘的主调，是一种看法，流派不一。",
+   "en_plain": "The main tone of the chart, read from the month branch. One view; schools differ.",
+   "v2": true
+  },
+  {
+   "term": "七杀格",
+   "pinyin": "qī shā gé",
+   "category": "structure",
+   "en": "Qī Shā structure · the Challenger",
+   "zh_plain": "月令本气是七杀而定的格。古名有力，意思是压力与担当是这张盘的主题，并非凶。",
+   "en_plain": "A structure where the month’s main qi is Qī Shā, the Challenger (classically \"Seven Killings\"): pressure and responsibility are the theme. The old name sounds strong; it is not a bad sign.",
+   "v2": true
+  },
+  {
+   "term": "正格",
+   "pinyin": "zhèng gé",
+   "category": "structure",
+   "en": "Regular structure",
+   "zh_plain": "按月令取的八种常见格局。大多数盘属于正格。",
+   "en_plain": "The eight usual structures taken from the month branch. Most charts are regular.",
+   "v2": true
+  },
+  {
+   "term": "外格",
+   "pinyin": "wài gé",
+   "category": "structure",
+   "en": "Special structure",
+   "zh_plain": "从格、专旺、化气等少见格局，条件很严。",
+   "en_plain": "Rare structures (following, dominant, transforming) with strict conditions.",
+   "v2": true
+  },
+  {
+   "term": "调候",
+   "pinyin": "tiáo hòu",
+   "category": "structure",
+   "en": "Climate balance",
+   "zh_plain": "按出生季节调寒暖燥湿，如夏天的盘需要水和湿土。",
+   "en_plain": "Balancing the season’s heat or cold: a summer chart wants water and damp earth.",
+   "v2": true
+  },
+  {
+   "term": "喜用",
+   "pinyin": "xǐ yòng",
+   "category": "structure",
+   "en": "Helpful elements",
+   "zh_plain": "对这张盘最有帮助的五行：用神第一，喜神第二。一种看法。",
+   "en_plain": "The elements that help this chart most: the useful element first, the favourable one second. One view.",
+   "v2": true
+  },
+  {
+   "term": "用神",
+   "pinyin": "yòng shén",
+   "category": "structure",
+   "en": "Useful element (balancing method)",
+   "zh_plain": "最能让盘平衡的那一行（扶抑取用）。这里按扶抑取用；《子平真诠》所说的用神指月令格神，含义不同。",
+   "en_plain": "The element that best balances the chart (balancing method). Here it follows the balancing method; in Zǐpíng Zhēnquán, the useful god means the structure god of the month branch, which is different.",
+   "v2": true
+  },
+  {
+   "term": "喜神",
+   "pinyin": "xǐ shén",
+   "category": "structure",
+   "en": "Favourable element",
+   "zh_plain": "帮助用神、也对你有益的一行。",
+   "en_plain": "An element that supports the useful one and helps you.",
+   "v2": true
+  },
+  {
+   "term": "忌神",
+   "pinyin": "jì shén",
+   "category": "structure",
+   "en": "Less helpful elements",
+   "zh_plain": "已经偏多、再多就失衡的一行。只是「不宜再加」，不是坏。",
+   "en_plain": "Elements already plentiful; more would tip the balance. Not bad, just “enough already”.",
+   "v2": true
+  },
+  {
+   "term": "闲神",
+   "pinyin": "xián shén",
+   "category": "structure",
+   "en": "Neutral element",
+   "zh_plain": "已经够用、作用平平的一行。",
+   "en_plain": "An element that is already sufficient and plays a quiet part.",
+   "v2": true
+  },
+  {
+   "term": "胎元",
+   "pinyin": "tāi yuán",
+   "category": "param",
+   "en": "Conception pillar",
+   "zh_plain": "由月柱推出的受胎之月，传统上作补充参考。",
+   "en_plain": "The month of conception, derived from the month pillar; a supplementary reference.",
+   "v2": true
+  },
+  {
+   "term": "命宫",
+   "pinyin": "mìng gōng",
+   "category": "param",
+   "en": "Life palace",
+   "zh_plain": "由出生月与时辰推出的一柱，传统上看一生的底色。",
+   "en_plain": "A pillar derived from birth month and hour; the background tone of a life.",
+   "v2": true
+  },
+  {
+   "term": "身宫",
+   "pinyin": "shēn gōng",
+   "category": "param",
+   "en": "Body palace",
+   "zh_plain": "一说：身宫看后天的作为与身体力行之处。多见于紫微斗数等术，八字中流派不一。",
+   "en_plain": "One view: the Body Palace shows where effort and action go in later life. It comes mainly from other systems such as Zǐwēi Dòushù, and Bāzì schools differ.",
+   "v2": true
+  },
+  {
+   "term": "南半球月令",
+   "pinyin": "nán bàn qiú yuè lìng",
+   "category": "param",
+   "en": "Southern-hemisphere months",
+   "zh_plain": "月令按节气，不随南北半球对调（主流做法）",
+   "en_plain": "Months follow the solar terms in both hemispheres (mainstream practice).",
+   "v2": true
+  },
+  {
+   "term": "胎息",
+   "pinyin": "tāi xī",
+   "category": "param",
+   "en": "Breath pillar",
+   "zh_plain": "由日柱推出的一柱，与胎元相配。",
+   "en_plain": "A pillar derived from the day pillar, paired with the conception pillar.",
+   "v2": true
+  },
+  {
+   "term": "命卦",
+   "pinyin": "mìng guà",
+   "category": "param",
+   "en": "Life trigram",
+   "zh_plain": "八宅法按出生年和性别得出的卦，用于方位参考。",
+   "en_plain": "A trigram from birth year and gender in the Eight Mansions method, used for directions.",
+   "v2": true
+  },
+  {
+   "term": "小运",
+   "pinyin": "xiǎo yùn",
+   "category": "time",
+   "en": "Minor luck",
+   "zh_plain": "起运之前那几年的运，按时柱推。",
+   "en_plain": "The luck of the years before the first ten-year period, counted from the hour pillar.",
+   "v2": true
+  },
+  {
+   "term": "流月",
+   "pinyin": "liú yuè",
+   "category": "time",
+   "en": "Monthly flow",
+   "zh_plain": "每个月自己的干支，按节气换月。",
+   "en_plain": "Each month’s own stem and branch, changing at the solar terms.",
+   "v2": true
+  },
+  {
+   "term": "流盘",
+   "pinyin": "liú pán",
+   "category": "time",
+   "en": "Flow chart",
+   "zh_plain": "把大运、流年、流月和今天放在本命旁边一起看。",
+   "en_plain": "Your luck periods, year, month and today, set beside your birth chart.",
+   "v2": true
+  },
+  {
+   "term": "十神占比",
+   "pinyin": "shí shén zhàn bǐ",
+   "category": "core",
+   "en": "Ten Gods balance",
+   "zh_plain": "十神在盘里的多少，合成五组：比劫、食伤、财、官杀、印。本页只画长短，不写分数。",
+   "en_plain": "How much of each Ten God the chart holds, in five groups. Shown as lengths only, without numbers.",
+   "v2": true
+  },
+  {
+   "term": "比劫",
+   "pinyin": "bǐ jié",
+   "category": "shishen",
+   "en": "Companions",
+   "zh_plain": "比肩和劫财：同辈、朋友、自己的力气。",
+   "en_plain": "Friend and the Rival Peer (Jié Cái): peers, friends, your own strength.",
+   "v2": true
+  },
+  {
+   "term": "食伤",
+   "pinyin": "shí shāng",
+   "category": "shishen",
+   "en": "Output",
+   "zh_plain": "食神和伤官：表达、作品、才艺。",
+   "en_plain": "Eating God and the Free Voice (Shāng Guān): expression, work you make, talent.",
+   "v2": true
+  },
+  {
+   "term": "财",
+   "pinyin": "cái",
+   "category": "shishen",
+   "en": "Wealth",
+   "zh_plain": "偏财和正财：资源与经营，你所管理的。",
+   "en_plain": "Indirect and Direct Wealth: resources and what you manage.",
+   "v2": true
+  },
+  {
+   "term": "官杀",
+   "pinyin": "guān shā",
+   "category": "shishen",
+   "en": "Authority",
+   "zh_plain": "正官和七杀：工作、规则、压力与担当。女命也代表伴侣。",
+   "en_plain": "Direct Officer and the Challenger (Qī Shā): work, rules, pressure and responsibility; in a woman’s chart, also a partner.",
+   "v2": true
+  },
+  {
+   "term": "印",
+   "pinyin": "yìn",
+   "category": "shishen",
+   "en": "Resource",
+   "zh_plain": "正印和偏印：扶持、学习、照顾你的人。",
+   "en_plain": "Direct and Indirect Resource: support, learning, the people who look after you.",
+   "v2": true
+  },
+  {
+   "term": "六亲",
+   "pinyin": "liù qīn",
+   "category": "core",
+   "en": "Family and people",
+   "zh_plain": "用十神和宫位看身边的人：长辈、同辈、伴侣、子女或作品。是传统对应，不是机械对照。",
+   "en_plain": "Reading the people around you through the Ten Gods and pillars. A traditional mapping, not a mechanical one.",
+   "v2": true,
+   "pop_zh": "主层只写早年、青年、中年、晚年。四柱对应四段人生：约 1–16 / 17–32 / 33–48 / 49 岁以后（每柱约十六年，流派不一）。",
+   "pop_en": "The main layer shows only early years, youth, mid-life and later years. Each pillar covers about 16 years: roughly 1–16 / 17–32 / 33–48 / 49 and over (schools differ)."
+  },
+  {
+   "term": "锋芒",
+   "pinyin": "fēng máng",
+   "category": "shensha",
+   "en": "Sharp edge",
+   "zh_plain": "力量集中、行动果断，懂得收放时最好。",
+   "en_plain": "Focused strength and decisive action; best when you know when to hold back.",
+   "v2": true,
+   "old": "羊刃",
+   "pop_zh": "锋芒 · 古称「羊刃」：力量集中、行动果断，懂得收放时最好。",
+   "pop_en": "Sharp edge · classical term “yáng rèn”: focused strength and decisive action; best when you know when to hold back."
+  },
+  {
+   "term": "暗耗",
+   "pinyin": "àn hào",
+   "category": "shensha",
+   "en": "Quiet drains",
+   "zh_plain": "不易察觉的耗损，和暗处的变数。多想一步、把事放在明处，就稳。",
+   "en_plain": "Losses that are easy to miss, and hidden variables. Think one step ahead and keep things in the open.",
+   "v2": true,
+   "old": "亡神",
+   "pop_zh": "『暗耗』古称亡神。传统上提醒不易察觉的耗损，和暗处的变数。多想一步、把事放在明处，就稳。",
+   "pop_en": "Quiet drains, classically 亡神. Tradition warns of losses that are easy to miss and of hidden variables. Think one step ahead and keep things in the open."
+  },
+  {
+   "term": "突变",
+   "pinyin": "tū biàn",
+   "category": "shensha",
+   "en": "Sudden turns",
+   "zh_plain": "突然的变化或外来的损失。凡事留些余地、守好财物就好。",
+   "en_plain": "Abrupt change or loss from outside. Leave some margin and look after what you own.",
+   "v2": true,
+   "old": "劫煞",
+   "pop_zh": "『突变』古称劫煞。传统上提醒突然的变化或外来的损失。凡事留些余地、守好财物就好。",
+   "pop_en": "Sudden turns, classically 劫煞. Tradition warns of abrupt change or loss from outside. Leave some margin and look after what you own."
+  },
+  {
+   "term": "自我较劲",
+   "pinyin": "zì wǒ jiào jìn",
+   "category": "relation",
+   "en": "Inner friction",
+   "zh_plain": "辰午酉亥同支相见。自己和自己较劲，内耗多一些。",
+   "en_plain": "The same branch meets itself (chén, wǔ, yǒu, hài): friction with yourself.",
+   "v2": true,
+   "old": "自刑",
+   "pop_zh": "古称自刑：传统上指自己和自己较劲，内耗多一些。对自己宽一点，事情反而顺。",
+   "pop_en": "Inner friction, classically 自刑 (self-punishment). Tradition sees it as wrestling with yourself, with some wear from within. Go a little easier on yourself and things run more smoothly."
+  },
+  {
+   "term": "势强相争",
+   "pinyin": "shì qiáng xiāng zhēng",
+   "category": "relation",
+   "en": "Strength meets strength",
+   "zh_plain": "寅巳申相见。倚仗势力而起的摩擦。",
+   "en_plain": "yín, sì and shēn meet: friction that comes from leaning on strength.",
+   "v2": true,
+   "old": "恃势之刑",
+   "pop_zh": "古称恃势之刑：传统上指倚仗势力而起的摩擦。以柔济刚、少争一时，就稳。",
+   "pop_en": "Strength meets strength, classically 恃势之刑 (the punishment of relying on power). Tradition sees friction that comes from leaning on one's own force. Meeting strength with some softness, and not fighting every round, keeps things steady."
+  },
+  {
+   "term": "恩义需经营",
+   "pinyin": "ēn yì xū jīng yíng",
+   "category": "relation",
+   "en": "Ties need tending",
+   "zh_plain": "丑戌未相见。付出与回报不对等，人情容易生隙。",
+   "en_plain": "chǒu, xū and wèi meet: giving and receiving fall out of balance.",
+   "v2": true,
+   "old": "无恩之刑",
+   "pop_zh": "古称无恩之刑：传统上指付出与回报不对等，人情容易生隙。把话说开、把账理清就好。",
+   "pop_en": "Ties need tending, classically 无恩之刑 (the punishment of ingratitude). Tradition sees give and take falling out of balance, so goodwill can wear thin. Talk things through and keep accounts clear."
+  },
+  {
+   "term": "礼数需留意",
+   "pinyin": "lǐ shù xū liú yì",
+   "category": "relation",
+   "en": "Mind the courtesies",
+   "zh_plain": "子卯相见。相处失了分寸礼数而起摩擦。",
+   "en_plain": "zǐ and mǎo meet: friction when manners and measure slip.",
+   "v2": true,
+   "old": "无礼之刑",
+   "pop_zh": "古称无礼之刑：传统上指相处失了分寸礼数而起摩擦。守礼、留分寸就好。",
+   "pop_en": "Mind the courtesies, classically 无礼之刑 (the punishment of discourtesy). Tradition sees friction from losing a sense of measure and manners. Keep to courtesy and leave some room."
+  },
+  {
+   "term": "伤官见官",
+   "pinyin": "shāng guān jiàn guān",
+   "category": "shishen",
+   "en": "The Free Voice meets the Officer (classically \"Hurting Officer meets the Officer\")",
+   "zh_plain": "伤官克正官。传统上提醒说话做事与规矩之间要多拿捏，把锋芒用在作品和专业上最好。女命中，伤官克正官，传统上也关乎伴侣星。",
+   "en_plain": "Shāng Guān, the Free Voice, checks the Direct Officer. Tradition advises care in how you speak and act around rules; it works best when that edge goes into your work.",
+   "v2": true
+  },
+  {
+   "term": "枭神夺食",
+   "pinyin": "xiāo shén duó shí",
+   "category": "shishen",
+   "en": "Indirect Resource holds back the Eating God",
+   "zh_plain": "偏印过多时，传统上说会压住食神，表达和享受容易放不开。",
+   "en_plain": "When the Indirect Resource is strong, tradition says it holds back the Eating God, so easy expression and enjoyment can feel restrained.",
+   "v2": true
+  },
+  {
+   "term": "夏令时",
+   "pinyin": "xià lìng shí",
+   "category": "time",
+   "en": "Summer time (DST)",
+   "zh_plain": "中国 1986–1991 年夏季实行夏令时，钟表拨快一小时。排盘前先扣除，换回标准时。",
+   "en_plain": "China moved clocks forward one hour in summer from 1986 to 1991. The chart deducts it first and uses standard time.",
+   "v2": true
+  },
+  {
+   "term": "时辰不详",
+   "pinyin": "shí chen bù xiáng",
+   "category": "time",
+   "en": "Birth hour unknown",
+   "zh_plain": "不知道出生时辰时，只排年、月、日三柱；时柱留空，五行与十神按三柱估算。补上出生时辰后，时柱和部分解读会更完整。",
+   "en_plain": "Without a birth hour, only the year, month and day pillars are cast; the hour stays blank and the balance is estimated from three pillars.",
+   "v2": true
+  },
+  {
+   "term": "剑锋金",
+   "pinyin": "jiàn fēng jīn",
+   "category": "nayin",
+   "en": "Sword-edge Metal",
+   "zh_plain": "壬申、癸酉的纳音。剑锋之金，利落清明。",
+   "en_plain": "The nayin of rén shēn and guǐ yǒu: the metal of a blade, clean and clear. Element: Metal.",
+   "v2": true
+  },
+  {
+   "term": "炉中火",
+   "pinyin": "lú zhōng huǒ",
+   "category": "nayin",
+   "en": "Hearth Fire",
+   "zh_plain": "丙寅、丁卯的纳音。炉中之火，温暖而有用。",
+   "en_plain": "The nayin of bǐng yín and dīng mǎo: fire in a hearth, warm and useful. Element: Fire.",
+   "v2": true
+  },
+  {
+   "term": "霹雳火",
+   "pinyin": "pī lì huǒ",
+   "category": "nayin",
+   "en": "Thunderbolt Fire",
+   "zh_plain": "戊子、己丑的纳音。雷电之火，明快有力。",
+   "en_plain": "The nayin of wù zǐ and jǐ chǒu: the fire of lightning, bright and quick. Element: Fire.",
+   "v2": true
+  },
+  {
+   "term": "彼此相妨",
+   "pinyin": "bǐ cǐ xiāng fáng",
+   "category": "relation",
+   "en": "Quietly at odds",
+   "zh_plain": "古称「害」（六害），如寅巳。害是暗中相妨，不是牵连。",
+   "en_plain": "Classically “harm” (六害), as with yín and sì: a quiet working against each other, not a bond.",
+   "v2": true,
+   "old": "害",
+   "pop_zh": "彼此相妨 · 古称「害」：暗中相妨。寅巳同时是刑，同屏时写「刑害同见：势强相争，彼此相妨」。",
+   "pop_en": "Quietly at odds · classical term “hài” (harm): a quiet working against each other. yín–sì is also a punishment; shown together as “Strength meets strength, quietly at odds”."
+  },
+  {
+   "term": "刑害同见",
+   "pinyin": "xíng hài tóng jiàn",
+   "category": "relation",
+   "en": "Strength meets strength, quietly at odds",
+   "zh_plain": "同一对地支既是刑又是害（如寅巳）时的写法：「刑害同见：势强相争，彼此相妨」。",
+   "en_plain": "When one pair of branches is both a 刑 and a 害 (as yín–sì): strength meets strength, quietly at odds.",
+   "v2": true,
+   "pop_zh": "刑害同见：势强相争，彼此相妨。",
+   "pop_en": "Strength meets strength, quietly at odds: classically 刑 (punishment) and 害 (harm) together."
+  },
+  {
+   "term": "火势更旺",
+   "pinyin": "huǒ shì gèng wàng",
+   "category": "relation",
+   "en": "Fire gathers",
+   "zh_plain": "寅午半合火局：火势更旺。缺戌，未成全局。",
+   "en_plain": "yín and wǔ half-combine towards fire: fire gathers. Without 戌 (xū), the full fire combination does not form.",
+   "v2": true,
+   "old": "寅午半合",
+   "pop_zh": "火势更旺 · 寅午半合火局：缺戌，未成全局。",
+   "pop_en": "yín and wǔ half-combine towards fire: fire gathers. Without 戌 (xū), the full fire combination does not form."
+  }
+ ]
+}

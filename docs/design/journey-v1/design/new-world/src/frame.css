@@ -1,0 +1,93 @@
+:root{
+  --bg:#0A0A0C; --gold:#D4AF6E; --gold-deep:#B8954E; --cream:#F2E8D5;
+  --cream-dim:rgba(242,232,213,.72); --ink:rgba(10,10,12,.78);
+  --hair:rgba(212,175,110,.35); --jade:#469577;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--cream);font-family:"Noto Serif SC","Noto Serif CJK SC","Songti SC",serif;}
+.artboard{
+  position:relative;width:1440px;height:810px;overflow:hidden;background:var(--bg);
+}
+.artboard.mobile{width:390px;height:844px}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vignette{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 40%, transparent 35%, rgba(10,10,12,.45) 100%),
+             linear-gradient(180deg, rgba(10,10,12,.35) 0%, transparent 22%, transparent 55%, rgba(10,10,12,.72) 100%);}
+.topbar{position:absolute;top:28px;left:40px;right:40px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+.logo{font-family:"Cormorant Garamond","Times New Roman",serif;letter-spacing:.22em;font-size:15px;color:var(--cream);opacity:.92}
+.lang{font-family:"Noto Sans SC",sans-serif;font-size:12px;letter-spacing:.18em;color:var(--gold);border:1px solid var(--hair);padding:6px 10px;border-radius:999px}
+.place{
+  position:absolute;z-index:4;display:flex;flex-direction:column;align-items:center;gap:6px;
+  filter:drop-shadow(0 8px 18px rgba(0,0,0,.45));
+}
+.place .glyph{
+  width:44px;height:44px;border-radius:50%;
+  border:1px solid var(--gold); background:rgba(10,10,12,.55);
+  display:grid;place-items:center;
+  font-size:18px;color:var(--gold); backdrop-filter:blur(8px);
+}
+.place .label{font-family:"Noto Sans SC",sans-serif;font-size:11px;letter-spacing:.2em;color:var(--cream-dim)}
+.place.active .glyph{background:rgba(212,175,110,.18);box-shadow:0 0 0 1px rgba(212,175,110,.4),0 0 24px rgba(212,175,110,.25)}
+.myspace{
+  position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:36px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+}
+.myspace .door{
+  font-size:13px;letter-spacing:.35em;color:var(--cream);
+  padding:12px 28px;border-radius:999px;
+  background:linear-gradient(180deg,#E2C58A,#B8954E); color:#0A0A0C; font-weight:500;
+  border:none; font-family:"Noto Serif SC",serif;
+}
+.myspace .hint{font-family:"Noto Sans SC",sans-serif;font-size:11px;letter-spacing:.16em;color:var(--cream-dim)}
+.guide{
+  position:absolute;z-index:6;right:48px;bottom:120px;width:160px;height:auto;
+  filter:drop-shadow(0 12px 28px rgba(0,0,0,.5));
+  animation:float 5.5s ease-in-out infinite;
+}
+.guide.point{right:56px;bottom:150px;width:180px}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){.guide{animation:none}}
+.story{
+  position:absolute;z-index:7;left:40px;bottom:110px;width:420px;
+  padding:22px 24px 20px;border-radius:18px;
+  background:rgba(10,10,12,.72); border:1px solid var(--hair);
+  backdrop-filter:blur(16px); box-shadow:0 20px 50px rgba(0,0,0,.4);
+}
+.story .kicker{font-family:"Noto Sans SC",sans-serif;font-size:10px;letter-spacing:.28em;color:var(--gold);margin-bottom:8px}
+.story h1{font-size:22px;font-weight:500;letter-spacing:.12em;margin-bottom:12px;color:var(--cream)}
+.story .zh{font-size:13.5px;line-height:1.85;color:var(--cream-dim);margin-bottom:12px}
+.story .zh p{margin:0 0 .35em}
+.story .quote{font-size:12px;line-height:1.7;color:rgba(242,232,213,.55);border-left:1px solid var(--hair);padding-left:12px;margin:10px 0 12px}
+.story .en{font-family:"Cormorant Garamond","Times New Roman",serif;font-size:13px;line-height:1.55;color:rgba(242,232,213,.78);font-style:italic;margin-bottom:12px}
+.story .practice{
+  display:flex;gap:10px;align-items:flex-start;padding-top:12px;border-top:1px solid rgba(212,175,110,.2);
+}
+.story .practice .tag{
+  flex:none;font-family:"Noto Sans SC",sans-serif;font-size:10px;letter-spacing:.16em;
+  color:#0A0A0C;background:var(--gold);padding:4px 8px;border-radius:999px;margin-top:2px
+}
+.story .practice .txt{font-family:"Noto Sans SC",sans-serif;font-size:12px;line-height:1.55;color:var(--cream-dim)}
+.today{
+  position:absolute;top:78px;left:40px;z-index:5;
+  font-family:"Noto Sans SC",sans-serif;font-size:11px;letter-spacing:.22em;color:var(--cream-dim)
+}
+.today strong{color:var(--gold);font-weight:500}
+/* place positions per scene via data attributes on body/artboard */
+.artboard[data-scene="hangu"] .p-jing{top:42%;left:58%}
+.artboard[data-scene="hangu"] .p-kan{top:28%;left:72%}
+.artboard[data-scene="hangu"] .p-yang{top:55%;left:38%}
+.artboard[data-scene="hangu"] .p-ren{top:48%;left:22%}
+.artboard[data-scene="butterfly"] .p-jing{top:58%;left:22%}
+.artboard[data-scene="butterfly"] .p-kan{top:30%;left:62%}
+.artboard[data-scene="butterfly"] .p-yang{top:48%;left:78%}
+.artboard[data-scene="butterfly"] .p-ren{top:62%;left:48%}
+.artboard[data-scene="luofu"] .p-jing{top:52%;left:18%}
+.artboard[data-scene="luofu"] .p-kan{top:22%;left:48%}
+.artboard[data-scene="luofu"] .p-yang{top:42%;left:68%}
+.artboard[data-scene="luofu"] .p-ren{top:58%;left:36%}
+.artboard.mobile .story{left:16px;right:16px;width:auto;bottom:100px;padding:16px}
+.artboard.mobile .guide{right:12px;bottom:280px;width:96px}
+.artboard.mobile .topbar{left:16px;right:16px;top:18px}
+.artboard.mobile .today{left:16px;top:58px}
+.artboard.mobile .myspace{bottom:24px}
+.artboard.mobile .place .glyph{width:36px;height:36px;font-size:15px}

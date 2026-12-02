@@ -1,0 +1,94 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0A0A0C;color:#F2E8D5;font-family:"Noto Serif CJK SC","Noto Serif SC",serif;overflow:hidden}
+.stage{position:relative;overflow:hidden;background:#0A0A0C}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.veil{position:absolute;inset:0;pointer-events:none}
+.grain{position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+.sans{font-family:"Noto Sans CJK SC",sans-serif}
+/* nav */
+.nav{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;padding:0 40px;z-index:50;
+ background:linear-gradient(180deg,rgba(10,10,12,.85),rgba(10,10,12,0))}
+.nav .brand{font-size:17px;letter-spacing:.32em;color:#F2E8D5;margin-right:auto;display:flex;align-items:center;gap:10px}
+.nav .brand i{font-style:normal;color:#D4AF6E;font-size:20px;letter-spacing:0}
+.nav .items{display:flex;gap:6px;align-items:center}
+.nav a{font-size:15px;letter-spacing:.14em;padding:8px 15px;border-radius:18px;color:#F2E8D5;opacity:.82;text-decoration:none;white-space:nowrap}
+.nav a.on{color:#D4AF6E;opacity:1;background:rgba(212,175,110,.10);box-shadow:inset 0 0 0 1px rgba(212,175,110,.55),0 0 18px rgba(212,175,110,.22)}
+.nav a.me{margin-left:14px;border-left:1px solid rgba(242,232,213,.18);border-radius:0;padding-left:20px}
+.nav .lang{margin-left:22px;font-size:12px;letter-spacing:.1em;opacity:.8;border:1px solid rgba(242,232,213,.3);padding:3px 9px;border-radius:10px}
+/* buttons with 灵光 */
+.btn{display:inline-flex;align-items:center;gap:8px;font-size:15px;letter-spacing:.14em;padding:11px 22px;border-radius:24px;
+ color:#0A0A0C;background:linear-gradient(180deg,#E6C68A,#D4AF6E 60%,#B8924F);position:relative;
+ box-shadow:0 0 0 1px rgba(255,240,204,.35) inset,0 0 22px rgba(212,175,110,.45),0 0 60px rgba(212,175,110,.15)}
+.btn.ghost{color:#F2E8D5;background:rgba(10,10,12,.55);box-shadow:inset 0 0 0 1px rgba(212,175,110,.55),0 0 14px rgba(212,175,110,.15)}
+.btn .qi{position:absolute;right:-6px;top:-8px;width:34px;height:22px}
+.link{font-size:14px;letter-spacing:.1em;color:#F2E8D5;opacity:.78;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(242,232,213,.35)}
+/* quiet chips */
+.chip{position:absolute;z-index:30;display:flex;align-items:center;gap:10px;font-size:14px;letter-spacing:.1em;color:#F2E8D5;
+ padding:8px 16px 8px 10px;border-radius:22px;background:rgba(10,10,12,.62);box-shadow:inset 0 0 0 1px rgba(242,232,213,.16);backdrop-filter:blur(6px)}
+.chip small{font-size:12px;opacity:.78;letter-spacing:.06em}
+.chip b{font-weight:500;color:#D4AF6E}
+.wxdot{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#7cc6a2,#469577 65%,#2b6550);color:#0A0A0C;
+ display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.bang{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f4d996,#D4AF6E 60%,#8a6a30);color:#0A0A0C;
+ display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;box-shadow:0 0 16px rgba(212,175,110,.75)}
+/* intro card */
+.intro{position:absolute;z-index:45;width:330px;padding:20px 22px 20px;border-radius:16px;background:rgba(12,12,14,.90);
+ box-shadow:inset 0 0 0 1px rgba(212,175,110,.45),0 20px 60px rgba(0,0,0,.6),0 0 40px rgba(212,175,110,.10);backdrop-filter:blur(10px)}
+.intro .k{font-size:12px;letter-spacing:.2em;color:#D4AF6E;display:flex;align-items:center;gap:8px}
+.intro h3{font-size:24px;font-weight:500;letter-spacing:.18em;margin:6px 0 4px}
+.intro .place{font-size:13px;opacity:.8;letter-spacing:.1em;margin-bottom:12px}
+.intro p{font-size:14.5px;line-height:1.75;opacity:.92}
+.intro .t{font-size:12px;letter-spacing:.18em;color:#D4AF6E;margin:14px 0 6px}
+.intro ul{list-style:none}
+.intro li{font-size:14px;line-height:1.7;padding-left:16px;position:relative;opacity:.92}
+.intro li::before{content:"";position:absolute;left:2px;top:10px;width:5px;height:5px;border-radius:50%;background:#D4AF6E;box-shadow:0 0 6px #D4AF6E}
+.intro .meta{font-size:12.5px;opacity:.78;margin:14px 0 14px;letter-spacing:.06em}
+/* hulu speech */
+.say{position:absolute;z-index:44;font-size:14.5px;line-height:1.65;color:#F2E8D5;padding:10px 16px;border-radius:14px;max-width:300px;
+ background:rgba(12,12,14,.82);box-shadow:inset 0 0 0 1px rgba(212,175,110,.35)}
+.say b{color:#D4AF6E;font-weight:500}
+.mini{position:absolute;z-index:40;font-size:12px;letter-spacing:.12em;opacity:.8}
+
+.tiba{position:absolute;z-index:30;display:flex;flex-direction:column;align-items:center}
+.tiba .line{width:1px;height:46px;background:linear-gradient(180deg,transparent,rgba(212,175,110,.7))}
+.tiba .v{writing-mode:vertical-rl;font-size:24px;letter-spacing:.42em;padding:12px 0 6px;color:#F2E8D5;text-shadow:0 0 14px rgba(0,0,0,.8)}
+.tiba .sub{writing-mode:vertical-rl;font-size:13px;letter-spacing:.3em;opacity:.82;margin-top:4px}
+.tiba .yin{width:24px;height:24px;border-radius:3px;background:#9E2A22;color:#F6E7C4;font-size:14px;display:flex;align-items:center;justify-content:center;
+ box-shadow:inset 0 0 0 1px rgba(246,231,196,.35);margin-top:8px}
+.tiba.on .v{color:#D4AF6E;text-shadow:0 0 18px rgba(212,175,110,.6)}
+.tiba.on .line{background:linear-gradient(180deg,transparent,#F0D28C);box-shadow:0 0 10px #D4AF6E}
+
+.m .tiba .line{height:34px}.m .tiba .v{font-size:19px;letter-spacing:.34em;padding:8px 0 4px}.m .tiba .sub{font-size:12px;letter-spacing:.22em}
+.m .tiba .yin{width:22px;height:22px;font-size:13px}
+.pop{position:absolute;z-index:46;border-radius:8px;background:rgba(12,12,14,.92);box-shadow:inset 0 0 0 1px rgba(70,149,119,.6),inset 0 1px 0 rgba(212,175,110,.5),0 20px 60px rgba(0,0,0,.6);padding:18px 20px}
+.ex{font-size:12px;letter-spacing:.06em;color:#0A0A0C;background:#F2E8D5;border-radius:8px;padding:1px 8px;opacity:.9}
+.tourcard{position:absolute;z-index:62;width:430px;padding:22px 24px;border-radius:8px;background:rgba(12,12,14,.94);
+ box-shadow:inset 0 0 0 1px rgba(212,175,110,.55),0 24px 70px rgba(0,0,0,.6)}
+.tourcard .k{font-size:12px;letter-spacing:.2em;color:#D4AF6E;display:flex;justify-content:space-between;align-items:center}
+.tourcard .dots i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:6px;background:rgba(242,232,213,.3)}
+.tourcard .dots i.on{background:#D4AF6E;box-shadow:0 0 8px #D4AF6E}
+.tourcard h3{font-size:22px;font-weight:500;letter-spacing:.14em;margin:10px 0 8px}
+.tourcard p{font-size:14.5px;line-height:1.8;opacity:.93}
+
+.mnav{position:absolute;left:0;right:0;top:0;height:56px;display:flex;align-items:center;padding:0 16px;gap:10px;z-index:50;background:linear-gradient(180deg,rgba(10,10,12,.92),rgba(10,10,12,0))}
+.mnav .brand{font-size:15px;letter-spacing:.24em}.mnav .brand i{font-style:normal;color:#D4AF6E;margin-right:6px}
+.mnav .cur{font-size:13px;letter-spacing:.12em;color:#D4AF6E;padding:4px 12px;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(212,175,110,.55)}
+.mnav .menu{margin-left:auto;width:40px;height:40px;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(212,175,110,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.mnav .menu i{display:block;width:18px;height:1.5px;background:#D4AF6E}
+.tabs{position:absolute;left:12px;right:12px;bottom:14px;height:62px;border-radius:20px;z-index:50;display:flex;justify-content:space-around;align-items:center;
+ background:rgba(12,12,14,.88);box-shadow:inset 0 0 0 1px rgba(242,232,213,.14)}
+.tabs div{font-size:12px;letter-spacing:.06em;text-align:center;opacity:.82}.tabs div.on{color:#D4AF6E;opacity:1}
+.tabs div span{display:block;font-size:17px;margin-bottom:2px}
+.unused{width:96px;margin-left:-48px}.unused .s{width:54px;height:54px;font-size:25px;border-radius:12px}.unused .n{font-size:15px;margin-top:12px}.unused .d{font-size:12px}
+.unused.on .s{width:62px;height:62px;font-size:28px}
+
+.tiba{position:absolute;z-index:30;display:flex;flex-direction:column;align-items:center}
+.tiba .line{width:1px;height:46px;background:linear-gradient(180deg,transparent,rgba(212,175,110,.7))}
+.tiba .v{writing-mode:vertical-rl;font-size:24px;letter-spacing:.42em;padding:12px 0 6px;color:#F2E8D5;text-shadow:0 0 14px rgba(0,0,0,.8)}
+.tiba .sub{writing-mode:vertical-rl;font-size:13px;letter-spacing:.3em;opacity:.82;margin-top:4px}
+.tiba .yin{width:24px;height:24px;border-radius:3px;background:#9E2A22;color:#F6E7C4;font-size:14px;display:flex;align-items:center;justify-content:center;
+ box-shadow:inset 0 0 0 1px rgba(246,231,196,.35);margin-top:8px}
+.tiba.on .v{color:#D4AF6E;text-shadow:0 0 18px rgba(212,175,110,.6)}
+.tiba.on .line{background:linear-gradient(180deg,transparent,#F0D28C);box-shadow:0 0 10px #D4AF6E}
+html,body{width:1440px;height:900px}.stage{width:1440px;height:900px}</style></head><body><div class="stage"><div class="bg" style="background-image:url(../../../my-space-room-v3/src/img/bg-inkpeaks.jpg);background-position:center 80%"></div><div class="veil" style="background:linear-gradient(180deg,rgba(10,10,12,.3),transparent 30%,transparent 70%,rgba(10,10,12,.6))"></div><div class="grain"></div><div class="nav"><div class="brand"><i>道</i>DAORA</div><div class="items"><a class="on">我的空间</a><a class="">一事一问</a><a class="">命盘</a><a class="">占卜</a><a class="">通灵</a><a class="">今日仪式</a><a class="me">我的</a></div><span class="lang sans">EN</span></div><div class="tiba" style="left:220px;top:150px"><div class="line"></div><div style="display:flex;gap:6px;flex-direction:row-reverse"><div class="v">命盘</div><div class="sub">看你的五行</div></div><div class="yin">盘</div></div><div class="tiba" style="left:410px;top:220px"><div class="line"></div><div style="display:flex;gap:6px;flex-direction:row-reverse"><div class="v">一事一问</div><div class="sub">问一件心事</div></div><div class="yin">问</div></div><div class="tiba" style="left:690px;top:160px"><div class="line"></div><div style="display:flex;gap:6px;flex-direction:row-reverse"><div class="v">占卜</div><div class="sub">签 · 卦 · 梅花</div></div><div class="yin">卜</div></div><div class="tiba" style="left:1200px;top:120px"><div class="line"></div><div style="display:flex;gap:6px;flex-direction:row-reverse"><div class="v">通灵</div><div class="sub">静心感应</div></div><div class="yin">灵</div></div><div class="tiba" style="left:1320px;top:250px"><div class="line"></div><div style="display:flex;gap:6px;flex-direction:row-reverse"><div class="v">今日仪式</div><div class="sub">一炷香的清晨</div></div><div class="yin">仪</div></div><div class="chip" style="left:40px;top:690px;flex-direction:column;align-items:flex-start;gap:4px;padding:12px 16px"><svg width="58" height="22" viewBox="0 0 58 22" fill="none" stroke="#D4AF6E" stroke-width="1.3"><rect x="3" y="2" width="4" height="18" rx="1.5"/><line x1="5" y1="5" x2="5" y2="9"/><circle cx="24" cy="11" r="8"/><rect x="21.5" y="8.5" width="5" height="5"/><g transform="translate(47 11)"><circle cx="0.00" cy="-4.30" r="3"/><circle cx="4.09" cy="-1.33" r="3"/><circle cx="2.52" cy="3.48" r="3"/><circle cx="-2.53" cy="3.48" r="3"/><circle cx="-4.09" cy="-1.33" r="3"/><circle r="1.3" fill="#D4AF6E"/></g></svg><span>今日一抽</span><small>签 / 钱 / 梅，一日一次</small></div><div class="chip" style="left:40px;top:806px"><span>今日运势 <b>平顺</b></span><svg width="64" height="20" viewBox="0 0 64 20"><path d="M0.0,12 L10.7,10 L21.3,13 L32.0,8 L42.7,9 L53.3,6 L64.0,11" fill="none" stroke="#D4AF6E" stroke-width="1.4"/><circle cx="64" cy="11" r="2.4" fill="#D4AF6E"/></svg><small>点开</small></div><div class="chip" style="left:290px;top:806px;box-shadow:inset 0 0 0 1px rgba(70,149,119,.8),0 0 22px rgba(70,149,119,.35)"><span class="wxdot">木</span><span>你的五行 <b>木</b></span></div><div class="bg" style="z-index:1;background:radial-gradient(40% 30% at 62% 64%,rgba(70,149,119,.16),transparent 70%)"></div><svg style="position:absolute;left:822px;top:182px;z-index:29" width="276" height="276" viewBox="-138 -138 276 276"><circle r="78" fill="none" stroke="#D4AF6E" stroke-opacity=".3" stroke-dasharray="2 7"/><defs><radialGradient id="wj"><stop offset="0" stop-color="#7cc6a2" stop-opacity=".5"/><stop offset="1" stop-color="#469577" stop-opacity="0"/></radialGradient></defs></svg><div style="position:absolute;z-index:30;left:938px;top:220px;width:44px;height:44px;border-radius:4px;background:#469577;color:#F6E7C4;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(246,231,196,.5),0 0 30px rgba(70,149,119,.7);opacity:1">木</div><div style="position:absolute;z-index:30;left:1018px;top:280px;width:32px;height:32px;border-radius:4px;background:rgba(10,10,12,.7);color:#B85A3C;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px #B85A3C,none;opacity:0.8">火</div><div style="position:absolute;z-index:30;left:990px;top:367px;width:32px;height:32px;border-radius:4px;background:rgba(10,10,12,.7);color:#B08A4E;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px #B08A4E,none;opacity:0.8">土</div><div style="position:absolute;z-index:30;left:898px;top:367px;width:32px;height:32px;border-radius:4px;background:rgba(10,10,12,.7);color:#C9C2B0;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px #C9C2B0,none;opacity:0.8">金</div><div style="position:absolute;z-index:30;left:870px;top:280px;width:32px;height:32px;border-radius:4px;background:rgba(10,10,12,.7);color:#4D6B8A;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px #4D6B8A,none;opacity:0.8">水</div><div style="position:absolute;z-index:30;left:890px;top:308px;width:140px;text-align:center;font-size:13px;letter-spacing:.2em;color:#7cc6a2">木 · 生发</div><div class="sans" style="position:absolute;z-index:30;left:870px;top:432px;width:180px;text-align:center;font-size:12px;opacity:.8">五行印 · 相生次序 · 示例数据</div><div class="pop" style="left:480px;top:470px;width:330px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:18px;letter-spacing:.16em">你的五行 · <span style="color:#7cc6a2">木</span></span><span class="ex sans">示例数据</span></div><div class="sans" style="font-size:12px;opacity:.78;margin:4px 0 10px">按相生次序 · 木 火 土 金 水 · 数字为示例</div><div style="display:flex;align-items:center;gap:10px;margin:5px 0"><span style="width:18px;font-size:14px;color:#7cc6a2">木</span><div style="flex:1;height:6px;border-radius:3px;background:rgba(242,232,213,.1)"><div style="width:90%;height:6px;border-radius:3px;background:#469577"></div></div><span class="sans" style="font-size:12px;opacity:.8;width:14px">3</span></div><div style="display:flex;align-items:center;gap:10px;margin:5px 0"><span style="width:18px;font-size:14px;">火</span><div style="flex:1;height:6px;border-radius:3px;background:rgba(242,232,213,.1)"><div style="width:30%;height:6px;border-radius:3px;background:#B85A3C"></div></div><span class="sans" style="font-size:12px;opacity:.8;width:14px">1</span></div><div style="display:flex;align-items:center;gap:10px;margin:5px 0"><span style="width:18px;font-size:14px;">土</span><div style="flex:1;height:6px;border-radius:3px;background:rgba(242,232,213,.1)"><div style="width:60%;height:6px;border-radius:3px;background:#B08A4E"></div></div><span class="sans" style="font-size:12px;opacity:.8;width:14px">2</span></div><div style="display:flex;align-items:center;gap:10px;margin:5px 0"><span style="width:18px;font-size:14px;">金</span><div style="flex:1;height:6px;border-radius:3px;background:rgba(242,232,213,.1)"><div style="width:30%;height:6px;border-radius:3px;background:#C9C2B0"></div></div><span class="sans" style="font-size:12px;opacity:.8;width:14px">1</span></div><div style="display:flex;align-items:center;gap:10px;margin:5px 0"><span style="width:18px;font-size:14px;">水</span><div style="flex:1;height:6px;border-radius:3px;background:rgba(242,232,213,.1)"><div style="width:30%;height:6px;border-radius:3px;background:#4D6B8A"></div></div><span class="sans" style="font-size:12px;opacity:.8;width:14px">1</span></div><p style="font-size:14px;line-height:1.75;margin-top:10px;opacity:.93">木主生发、条达。你的空间会带一点竹青与晨光。</p><div style="display:flex;align-items:center;gap:16px;margin-top:14px"><span class="btn ghost" style="padding:8px 16px;font-size:14px">看我的命盘 →</span><span class="link">收起</span></div></div><div style="position:absolute;left:1260px;top:640px;z-index:35"><div class="hulu" style="position:relative;width:90px;height:120px"><div style="position:absolute;left:-18px;right:-18px;bottom:-9px;height:99px;background:radial-gradient(closest-side,rgba(212,175,110,.16),transparent);pointer-events:none"></div><img src="../../../my-space-room-v3/guide-hulu/hulu-idle.png" alt="" style="position:absolute;bottom:0;left:0;height:164px;width:78px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))"></div></div><div class="mini sans" style="right:40px;bottom:24px">留白 · 我的空间 · 五行 木（变体 B：五行印 + 展开）</div></div></body></html>

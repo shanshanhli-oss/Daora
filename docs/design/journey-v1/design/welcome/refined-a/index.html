@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>DAORA · Welcome · Morning settle</title>
+<style>
+  @font-face {
+    font-family: "Noto Serif CJK SC";
+    src: local("Noto Serif CJK SC"), local("Noto Serif CJK SC Regular"), local("Noto Serif SC");
+  }
+  @font-face {
+    font-family: "Noto Sans CJK SC";
+    src: local("Noto Sans CJK SC"), local("Noto Sans CJK SC Regular"), local("Noto Sans SC");
+  }
+  :root {
+    --bg: #0A0A0C;
+    --gold: #D4AF6E;
+    --gold-deep: #B8954E;
+    --cream: #F2E8D5;
+    --cream-dim: #C9BFA8;
+    --jade: #469577;
+    --ink: #1A140C;
+    --card: rgba(15, 14, 12, 0.82);
+    --error: #C97B6A;
+    --serif: "Noto Serif CJK SC", "Source Serif 4", "Libre Baskerville", Georgia, serif;
+    --sans: "Noto Sans CJK SC", "Source Sans 3", "Helvetica Neue", system-ui, sans-serif;
+    --latin-serif: "Libre Baskerville", "Source Serif 4", Georgia, serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    font-family: var(--sans);
+    color: var(--cream);
+    -webkit-font-smoothing: antialiased;
+  }
+  body.capture-desktop {
+    width: 1440px; height: 900px; overflow: hidden;
+  }
+  body.capture-mobile {
+    width: 390px; height: 844px; overflow: hidden;
+  }
+  .scene {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--bg) url("bg/s3-shanju-morning.png") center/cover no-repeat;
+    overflow: hidden;
+  }
+  body.capture-desktop .scene { width: 1440px; height: 900px; min-height: 900px; }
+  body.capture-mobile .scene { width: 390px; height: 844px; min-height: 844px; }
+  .scrim {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(180deg, rgba(10,10,12,0.58) 0%, rgba(10,10,12,0.38) 32%, rgba(10,10,12,0.55) 68%, rgba(10,10,12,0.78) 100%),
+      radial-gradient(ellipse 60% 65% at 50% 46%, rgba(10,10,12,0.12) 0%, rgba(10,10,12,0.58) 100%);
+    pointer-events: none;
+  }
+  .topbar {
+    position: absolute; top: 0; left: 0; right: 0;
+    z-index: 20;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 28px 40px;
+  }
+  .brand {
+    font-family: var(--serif);
+    font-size: 15px; letter-spacing: 0.28em;
+    color: var(--cream); opacity: 0.88;
+  }
+  .top-actions { display: flex; align-items: center; gap: 10px; }
+  .chip {
+    font-family: var(--sans);
+    font-size: 12px; letter-spacing: 0.12em;
+    color: var(--cream-dim);
+    padding: 8px 14px;
+    min-height: 44px;
+    border: 1px solid rgba(212,175,110,0.28);
+    border-radius: 999px;
+    background: rgba(10,10,12,0.32);
+    cursor: pointer;
+    display: inline-flex; align-items: center;
+  }
+  .chip:hover, .chip:focus-visible {
+    color: var(--cream);
+    border-color: rgba(212,175,110,0.55);
+    outline: none;
+  }
+  .chip.ghost {
+    border-color: transparent;
+    background: transparent;
+    opacity: 0.7;
+  }
+
+  /* —— Statement —— */
+  .statement-layer {
+    position: absolute; inset: 0;
+    z-index: 5;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 100px 48px 80px;
+    transition: opacity 1s ease, transform 1s ease;
+  }
+  .statement-layer.out {
+    opacity: 0;
+    transform: translateY(-12px);
+    pointer-events: none;
+  }
+  .statement-layer.dim {
+    opacity: 0.18;
+    pointer-events: none;
+  }
+  .stage { width: min(720px, 100%); }
+  .kicker {
+    font-family: var(--sans);
+    font-size: 11px; letter-spacing: 0.36em;
+    color: var(--gold);
+    margin-bottom: 28px;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  .kicker.on { opacity: 1; }
+  .statement {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(17px, 1.55vw, 22px);
+    line-height: 1.95;
+    color: var(--cream);
+    letter-spacing: 0.05em;
+    min-height: 12em;
+    text-shadow: 0 0 24px rgba(212,175,110,0.14);
+  }
+  html[lang="en"] .statement {
+    font-family: var(--latin-serif), var(--serif);
+    font-size: clamp(16px, 1.35vw, 20px);
+    line-height: 1.75;
+    letter-spacing: 0.01em;
+  }
+  .line { display: block; margin-bottom: 1.05em; }
+  .line:last-child { margin-bottom: 0; }
+  .char {
+    opacity: 0;
+    transition: opacity 0.35s ease, text-shadow 0.55s ease;
+  }
+  .char.on {
+    opacity: 1;
+    text-shadow: 0 0 14px rgba(212,175,110,0.32);
+  }
+  .char.settled { text-shadow: 0 0 8px rgba(212,175,110,0.1); }
+  .caret {
+    display: inline-block; width: 2px; height: 1.05em;
+    background: var(--gold); margin-left: 1px;
+    vertical-align: -0.12em;
+    opacity: 0;
+    box-shadow: 0 0 12px rgba(212,175,110,0.6);
+    animation: blink 1.15s ease-in-out infinite;
+  }
+  .caret.on { opacity: 0.9; }
+  @keyframes blink {
+    0%, 45% { opacity: 0.9; }
+    50%, 100% { opacity: 0.12; }
+  }
+  .foot-hint {
+    position: absolute; left: 0; right: 0; bottom: 40px;
+    text-align: center;
+    font-size: 12px; letter-spacing: 0.12em;
+    color: rgba(201,191,168,0.52);
+    transition: opacity 0.5s ease;
+  }
+  .foot-hint.hide { opacity: 0; }
+
+  /* —— Details card —— */
+  .details-layer {
+    position: absolute; inset: 0;
+    z-index: 10;
+    display: flex; align-items: center; justify-content: center;
+    padding: 72px 24px 40px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.1s ease;
+  }
+  .details-layer.on {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .card {
+    width: min(460px, 100%);
+    max-height: calc(100vh - 100px);
+    max-height: calc(100dvh - 100px);
+    overflow-y: auto;
+    padding: 32px 36px 26px;
+    background: var(--card);
+    border: 1px solid rgba(212,175,110,0.28);
+    border-radius: 18px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 24px 64px rgba(0,0,0,0.48);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(212,175,110,0.35) transparent;
+  }
+  body.capture-desktop .card { max-height: 780px; }
+  body.capture-mobile .card { max-height: 720px; padding: 26px 22px 22px; }
+  .eyebrow {
+    font-size: 11px; letter-spacing: 0.32em;
+    color: var(--gold); margin-bottom: 10px;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 24px; line-height: 1.4;
+    color: var(--cream);
+    letter-spacing: 0.04em;
+  }
+  html[lang="en"] h1 {
+    font-family: var(--latin-serif), var(--serif);
+    font-size: 22px; letter-spacing: 0.01em;
+  }
+  .hairline {
+    height: 1px; width: 48px;
+    background: var(--gold);
+    margin: 14px 0 12px;
+    opacity: 0.7;
+  }
+  .helper {
+    font-size: 13px; line-height: 1.55;
+    color: var(--cream-dim);
+    margin-bottom: 20px;
+  }
+  .field { margin-bottom: 14px; }
+  .label {
+    display: block;
+    font-size: 11px; letter-spacing: 0.18em;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .input, input.input, select.input {
+    width: 100%;
+    background: rgba(242, 232, 213, 0.06);
+    border: 1px solid rgba(212, 175, 110, 0.32);
+    border-radius: 8px;
+    padding: 12px 14px;
+    min-height: 44px;
+    color: var(--cream);
+    font-family: var(--serif);
+    font-size: 15px;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  html[lang="en"] .input, html[lang="en"] input.input {
+    font-family: var(--latin-serif), var(--serif);
+  }
+  .input::placeholder { color: rgba(201,191,168,0.45); }
+  .input:focus {
+    border-color: rgba(212,175,110,0.65);
+    box-shadow: 0 0 0 2px rgba(212,175,110,0.12);
+  }
+  .input:disabled, .input.is-disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .input.has-error {
+    border-color: rgba(201,123,106,0.75);
+  }
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 10px;
+  }
+  .toggle-row {
+    display: flex; align-items: center; gap: 10px;
+    margin: -2px 0 14px;
+    font-size: 13px; color: var(--cream-dim);
+    cursor: pointer;
+    user-select: none;
+    min-height: 44px;
+  }
+  .toggle {
+    width: 18px; height: 18px; flex-shrink: 0;
+    border: 1px solid rgba(212,175,110,0.5);
+    border-radius: 4px;
+    background: transparent;
+    display: grid; place-items: center;
+  }
+  .toggle.on {
+    background: rgba(212,175,110,0.22);
+    border-color: var(--gold);
+  }
+  .toggle.on::after {
+    content: "";
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 2px;
+  }
+  .place-wrap { position: relative; }
+  .search-icon {
+    position: absolute; right: 12px; top: 50%;
+    transform: translateY(-50%);
+    width: 16px; height: 16px;
+    opacity: 0.55; pointer-events: none;
+  }
+  .search-icon svg { width: 16px; height: 16px; stroke: var(--gold); fill: none; stroke-width: 1.4; }
+  .suggest {
+    margin-top: 6px;
+    border: 1px solid rgba(212,175,110,0.22);
+    border-radius: 8px;
+    background: rgba(10,10,12,0.72);
+    overflow: hidden;
+    display: none;
+  }
+  .suggest.open { display: block; }
+  .suggest-item {
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--cream-dim);
+    border-bottom: 1px solid rgba(212,175,110,0.1);
+    cursor: pointer;
+    min-height: 44px;
+    display: flex; align-items: center;
+  }
+  .suggest-item:hover, .suggest-item.active {
+    color: var(--cream);
+    background: rgba(212,175,110,0.12);
+  }
+  .suggest-item:last-child { border-bottom: none; }
+  .field-error {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--error);
+    letter-spacing: 0.02em;
+    display: none;
+  }
+  .field-error.on { display: block; }
+  .readonly {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--cream-dim);
+    letter-spacing: 0.04em;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: rgba(70, 149, 119, 0.12);
+    border: 1px solid rgba(70, 149, 119, 0.28);
+    display: none;
+  }
+  .readonly.on { display: block; }
+  .pillars {
+    margin: 14px 0 16px;
+    padding: 12px 14px;
+    border: 1px solid rgba(212,175,110,0.35);
+    border-radius: 10px;
+    background: rgba(212,175,110,0.06);
+    display: none;
+  }
+  .pillars.on { display: block; }
+  .pillars-label {
+    font-size: 10px; letter-spacing: 0.22em;
+    color: var(--gold); margin-bottom: 8px;
+  }
+  .pillars-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    text-align: center;
+  }
+  .pillar span {
+    display: block;
+    font-size: 10px; color: var(--cream-dim);
+    letter-spacing: 0.12em; margin-bottom: 4px;
+  }
+  .pillar strong {
+    font-family: var(--serif);
+    font-weight: 500; font-size: 17px;
+    color: var(--cream); letter-spacing: 0.08em;
+  }
+  .pillar.muted strong {
+    color: rgba(201,191,168,0.35);
+  }
+  .cta {
+    display: block; width: 100%;
+    border: none;
+    background: linear-gradient(180deg, var(--gold) 0%, var(--gold-deep) 100%);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 15px; letter-spacing: 0.12em;
+    padding: 14px 16px;
+    min-height: 48px;
+    border-radius: 999px;
+    text-align: center;
+    cursor: pointer;
+    transition: opacity 0.25s ease, filter 0.25s ease;
+  }
+  .cta:disabled, .cta.is-disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+    filter: grayscale(0.25);
+  }
+  .cta:not(:disabled):not(.is-disabled):hover {
+    filter: brightness(1.05);
+  }
+  .privacy {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 11px; line-height: 1.55;
+    color: rgba(201,191,168,0.78);
+  }
+  .privacy a {
+    color: var(--gold);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(212,175,110,0.35);
+  }
+
+  /* Mobile */
+  @media (max-width: 520px) {
+    .topbar { padding: 18px 18px; }
+    .statement-layer { padding: 88px 22px 72px; }
+    .statement { font-size: 16px; line-height: 1.9; min-height: 14em; }
+    html[lang="en"] .statement { font-size: 15px; line-height: 1.7; }
+    .details-layer { padding: 64px 14px 24px; align-items: flex-start; padding-top: 72px; }
+    .card { width: 100%; border-radius: 16px; }
+    h1 { font-size: 20px; }
+    .row-2 { grid-template-columns: 1fr; }
+    .helper { font-size: 14px; }
+    .input, input.input { font-size: 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .char { opacity: 1 !important; text-shadow: none !important; transition: none !important; }
+    .caret { display: none !important; }
+    .kicker { opacity: 1 !important; transition: none !important; }
+    .statement-layer, .details-layer { transition: none !important; }
+  }
+
+  body.phase-statement .chip-skip { visibility: visible; }
+  body.phase-details .chip-skip { visibility: hidden; }
+</style>
+</head>
+<body>
+<div class="scene" id="scene">
+  <div class="scrim"></div>
+  <div class="topbar">
+    <div class="brand">DAORA</div>
+    <div class="top-actions">
+      <button type="button" class="chip ghost" id="langToggle" aria-label="Language">EN</button>
+      <button type="button" class="chip chip-skip" id="skipBtn">跳过</button>
+    </div>
+  </div>
+
+  <div class="statement-layer" id="statementLayer">
+    <div class="stage">
+      <div class="kicker" id="kicker">开场 · 签名</div>
+      <div class="statement" id="statement" aria-live="polite"></div>
+    </div>
+    <div class="foot-hint" id="footHint">轻触或跳过 · 全文呈现</div>
+  </div>
+
+  <div class="details-layer" id="detailsLayer">
+    <form class="card" id="welcomeForm" autocomplete="off" novalidate>
+      <div class="eyebrow" id="eyebrow">WELCOME</div>
+      <h1 id="title">树洞 · 能量空间 · 真人咨询</h1>
+      <div class="hairline"></div>
+      <p class="helper" id="helper">先留下生日与昵称，开启属于你的空间。</p>
+
+      <div class="field">
+        <label class="label" for="nickname" id="labelNick">昵称</label>
+        <input class="input" id="nickname" name="nickname" type="text" maxlength="24" placeholder=""/>
+      </div>
+
+      <div class="field">
+        <label class="label" id="labelBirth">出生日期 · 时辰</label>
+        <div class="row-2">
+          <input class="input" id="birthDate" name="birthDate" type="text" placeholder="YYYY-MM-DD" inputmode="numeric"/>
+          <input class="input" id="birthTime" name="birthTime" type="text" placeholder="HH:MM"/>
+        </div>
+      </div>
+      <div class="toggle-row" id="unknownRow" role="checkbox" aria-checked="false" tabindex="0">
+        <div class="toggle" id="unknownToggle" aria-hidden="true"></div>
+        <span id="labelUnknown">不清楚时辰</span>
+      </div>
+
+      <div class="field">
+        <label class="label" for="place" id="labelPlace">出生地</label>
+        <div class="place-wrap">
+          <input class="input" id="place" name="place" type="text" placeholder="" style="padding-right:36px"/>
+          <div class="search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>
+          </div>
+        </div>
+        <div class="suggest" id="suggest" role="listbox"></div>
+        <div class="field-error" id="placeError">请选择一个有效的出生地</div>
+        <div class="readonly" id="tzBox">时区 UTC+8 · 真太阳时 06:08</div>
+      </div>
+
+      <div class="pillars" id="pillars">
+        <div class="pillars-label" id="pillarsLabel">四柱预览 · 仅供参考</div>
+        <div class="pillars-row">
+          <div class="pillar" id="pYear"><span id="lYear">年</span><strong>庚午</strong></div>
+          <div class="pillar" id="pMonth"><span id="lMonth">月</span><strong>甲申</strong></div>
+          <div class="pillar" id="pDay"><span id="lDay">日</span><strong>丙寅</strong></div>
+          <div class="pillar" id="pHour"><span id="lHour">时</span><strong>辛卯</strong></div>
+        </div>
+      </div>
+
+      <button type="submit" class="cta is-disabled" id="cta" disabled>进入我的空间</button>
+      <p class="privacy" id="privacy">生日与出生地仅用于起盘，不会公开。<a href="#privacy" id="privacyLink">隐私说明</a></p>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  const ZH_LINES = [
+    "你出生的那一刻，星辰的位置、大地的湿度、风的走向、你的第一声啼哭，都在天地之间留下了一张唯一的签名。",
+    "这张签名，叫八字。",
+    "它不是锁，不是镣铐，不是判决书，它是你的出场设置，是你在这个世界上只能是你而不能是别人的那个东西，",
+    "接受这件事情，比改变任何事情都更需要勇气。"
+  ];
+  const EN_LINES = [
+    "The moment you were born, the place of the stars, the dampness of the earth, the way of the wind, and your first cry left a single signature between heaven and earth.",
+    "That signature is called Ba Zi — the Four Pillars.",
+    "It is not a lock, not a chain, not a verdict. It is your opening setting: the thing that means, in this world, you can only be yourself and not someone else.",
+    "Accepting that takes more courage than changing anything else."
+  ];
+
+  const PLACES = [
+    { q: ["惠州", "huizhou", "广东", "guangdong"], labelZh: "广东 · 惠州 · 中国", labelEn: "Huizhou, Guangdong, China", tz: "UTC+8", solarZh: "真太阳时 06:08", solarEn: "True solar time 06:08", shortZh: "广东 · 惠州", shortEn: "Huizhou, Guangdong" },
+    { q: ["广州", "guangzhou", "广东"], labelZh: "广东 · 广州 · 中国", labelEn: "Guangzhou, Guangdong, China", tz: "UTC+8", solarZh: "真太阳时 06:10", solarEn: "True solar time 06:10", shortZh: "广东 · 广州", shortEn: "Guangzhou, Guangdong" },
+    { q: ["brighton", "布莱顿", "uk", "united"], labelZh: "Brighton · United Kingdom", labelEn: "Brighton, United Kingdom", tz: "UTC+0", solarZh: "真太阳时 05:58", solarEn: "True solar time 05:58", shortZh: "Brighton · UK", shortEn: "Brighton, UK" }
+  ];
+
+  const I18N = {
+    zh: {
+      skip: "跳过",
+      langOther: "EN",
+      kicker: "开场 · 签名",
+      foot: "轻触或跳过 · 全文呈现",
+      eyebrow: "WELCOME",
+      title: "树洞 · 能量空间 · 真人咨询",
+      helper: "先留下生日与昵称，开启属于你的空间。",
+      nick: "昵称",
+      birth: "出生日期 · 时辰",
+      unknown: "不清楚时辰",
+      place: "出生地",
+      placePh: "搜索城市",
+      datePh: "年 / 月 / 日",
+      timePh: "时辰",
+      placeError: "请选择一个有效的出生地",
+      pillars: "四柱预览 · 仅供参考",
+      y: "年", m: "月", d: "日", h: "时",
+      cta: "进入我的空间",
+      privacy: "生日与出生地仅用于起盘，不会公开。",
+      privacyLink: "隐私说明",
+      tzPrefix: "时区"
+    },
+    en: {
+      skip: "Skip",
+      langOther: "中文",
+      kicker: "Opening · Signature",
+      foot: "Tap or Skip · show full text",
+      eyebrow: "WELCOME",
+      title: "Tree hollow · Energy space · Human counsel",
+      helper: "Leave your birthday and a nickname to open your space.",
+      nick: "Nickname",
+      birth: "Birth date · Time",
+      unknown: "I don’t know the time",
+      place: "Birthplace",
+      placePh: "Search a city",
+      datePh: "DD Mon YYYY",
+      timePh: "HH:MM",
+      placeError: "Please choose a valid birthplace",
+      pillars: "Four Pillars preview · for reference",
+      y: "Year", m: "Month", d: "Day", h: "Hour",
+      cta: "Enter my space",
+      privacy: "Birthday and birthplace are only used for the chart and are never shared. ",
+      privacyLink: "Privacy notice",
+      tzPrefix: "Timezone"
+    }
+  };
+
+  const params = new URLSearchParams(location.search);
+  let lang = (params.get("lang") || localStorage.getItem("daora-welcome-lang") || "zh").toLowerCase();
+  if (lang !== "en" && lang !== "zh") lang = "zh";
+  const forceState = params.get("state"); // statement|empty|filled|error|unknown
+  const capture = params.has("capture");
+  const instant = params.has("instant") || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const viewportHint = params.get("vp"); // desktop|mobile
+
+  const els = {
+    body: document.body,
+    html: document.documentElement,
+    statementLayer: document.getElementById("statementLayer"),
+    detailsLayer: document.getElementById("detailsLayer"),
+    statement: document.getElementById("statement"),
+    kicker: document.getElementById("kicker"),
+    footHint: document.getElementById("footHint"),
+    skipBtn: document.getElementById("skipBtn"),
+    langToggle: document.getElementById("langToggle"),
+    nickname: document.getElementById("nickname"),
+    birthDate: document.getElementById("birthDate"),
+    birthTime: document.getElementById("birthTime"),
+    unknownRow: document.getElementById("unknownRow"),
+    unknownToggle: document.getElementById("unknownToggle"),
+    place: document.getElementById("place"),
+    suggest: document.getElementById("suggest"),
+    placeError: document.getElementById("placeError"),
+    tzBox: document.getElementById("tzBox"),
+    pillars: document.getElementById("pillars"),
+    pHour: document.getElementById("pHour"),
+    cta: document.getElementById("cta"),
+    form: document.getElementById("welcomeForm")
+  };
+
+  let unknownTime = false;
+  let selectedPlace = null;
+  let placeTouched = false;
+  let typingDone = false;
+  let timers = [];
+  let paused = false;
+  let charEls = [];
+  let idx = 0;
+  let caret;
+
+  function t() { return I18N[lang]; }
+  function lines() { return lang === "en" ? EN_LINES : ZH_LINES; }
+
+  function clearTimers() {
+    timers.forEach(clearTimeout);
+    timers = [];
+  }
+  function later(fn, ms) {
+    const id = setTimeout(() => { if (!paused) fn(); }, ms);
+    timers.push(id);
+    return id;
+  }
+
+  function applyI18n() {
+    els.html.lang = lang === "en" ? "en-GB" : "zh-Hans";
+    const i = t();
+    els.skipBtn.textContent = i.skip;
+    els.langToggle.textContent = i.langOther;
+    els.kicker.textContent = i.kicker;
+    els.footHint.textContent = i.foot;
+    document.getElementById("eyebrow").textContent = i.eyebrow;
+    document.getElementById("title").textContent = i.title;
+    document.getElementById("helper").textContent = i.helper;
+    document.getElementById("labelNick").textContent = i.nick;
+    document.getElementById("labelBirth").textContent = i.birth;
+    document.getElementById("labelUnknown").textContent = i.unknown;
+    document.getElementById("labelPlace").textContent = i.place;
+    els.place.placeholder = i.placePh;
+    els.birthDate.placeholder = i.datePh;
+    els.birthTime.placeholder = i.timePh;
+    els.placeError.textContent = i.placeError;
+    document.getElementById("pillarsLabel").textContent = i.pillars;
+    document.getElementById("lYear").textContent = i.y;
+    document.getElementById("lMonth").textContent = i.m;
+    document.getElementById("lDay").textContent = i.d;
+    document.getElementById("lHour").textContent = i.h;
+    els.cta.textContent = i.cta;
+    document.getElementById("privacy").innerHTML =
+      i.privacy + '<a href="#privacy" id="privacyLink">' + i.privacyLink + "</a>";
+    if (selectedPlace) updateTz();
+    localStorage.setItem("daora-welcome-lang", lang);
+  }
+
+  function buildStatement() {
+    els.statement.innerHTML = "";
+    caret = document.createElement("span");
+    caret.className = "caret";
+    caret.setAttribute("aria-hidden", "true");
+    lines().forEach((text) => {
+      const line = document.createElement("span");
+      line.className = "line";
+      [...text].forEach((ch) => {
+        const s = document.createElement("span");
+        s.className = "char";
+        s.textContent = ch;
+        line.appendChild(s);
+      });
+      els.statement.appendChild(line);
+    });
+    charEls = [...els.statement.querySelectorAll(".char")];
+  }
+
+  function showAllChars() {
+    charEls.forEach((c) => c.classList.add("on", "settled"));
+    if (caret && caret.parentNode) caret.parentNode.removeChild(caret);
+  }
+
+  function finishTyping() {
+    if (typingDone) return;
+    typingDone = true;
+    clearTimers();
+    showAllChars();
+    els.footHint.classList.add("hide");
+    later(showDetails, 800);
+  }
+
+  function showDetails() {
+    els.statementLayer.classList.add("out");
+    els.detailsLayer.classList.add("on");
+    els.body.classList.remove("phase-statement");
+    els.body.classList.add("phase-details");
+    validate();
+  }
+
+  function tick() {
+    if (typingDone || paused) return;
+    if (idx >= charEls.length) {
+      if (caret && caret.parentNode) caret.parentNode.removeChild(caret);
+      typingDone = true;
+      els.footHint.classList.add("hide");
+      later(showDetails, 800);
+      return;
+    }
+    const el = charEls[idx];
+    el.classList.add("on");
+    later(() => el.classList.add("settled"), 420);
+    el.parentNode.appendChild(caret);
+    caret.classList.add("on");
+    idx += 1;
+    const ch = el.textContent;
+    let delay = lang === "en" ? 22 : 48;
+    if ("，、,;".includes(ch)) delay = lang === "en" ? 90 : 140;
+    if ("。.!?".includes(ch)) delay = lang === "en" ? 180 : 280;
+    later(tick, delay);
+  }
+
+  function startTyping() {
+    els.body.classList.add("phase-statement");
+    els.body.classList.remove("phase-details");
+    els.statementLayer.classList.remove("out", "dim");
+    els.detailsLayer.classList.remove("on");
+    typingDone = false;
+    idx = 0;
+    clearTimers();
+    buildStatement();
+    els.kicker.classList.add("on");
+    els.footHint.classList.remove("hide");
+    if (instant) {
+      finishTyping();
+      return;
+    }
+    later(tick, 550);
+  }
+
+  function filterPlaces(q) {
+    const s = (q || "").trim().toLowerCase();
+    if (!s) return PLACES;
+    return PLACES.filter((p) => p.q.some((x) => x.includes(s) || s.includes(x)) ||
+      p.labelZh.toLowerCase().includes(s) || p.labelEn.toLowerCase().includes(s));
+  }
+
+  function renderSuggest(open) {
+    const list = filterPlaces(els.place.value);
+    els.suggest.innerHTML = "";
+    list.forEach((p, i) => {
+      const div = document.createElement("div");
+      div.className = "suggest-item" + (selectedPlace === p ? " active" : "");
+      div.setAttribute("role", "option");
+      div.textContent = lang === "en" ? p.labelEn : p.labelZh;
+      div.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        selectPlace(p);
+      });
+      els.suggest.appendChild(div);
+    });
+    els.suggest.classList.toggle("open", !!open && list.length > 0);
+  }
+
+  function selectPlace(p) {
+    selectedPlace = p;
+    placeTouched = true;
+    els.place.value = lang === "en" ? p.shortEn : p.shortZh;
+    els.place.classList.remove("has-error");
+    els.placeError.classList.remove("on");
+    els.suggest.classList.remove("open");
+    updateTz();
+    validate();
+  }
+
+  function updateTz() {
+    if (!selectedPlace) {
+      els.tzBox.classList.remove("on");
+      return;
+    }
+    const solar = lang === "en" ? selectedPlace.solarEn : selectedPlace.solarZh;
+    els.tzBox.textContent = t().tzPrefix + " " + selectedPlace.tz + " · " + solar;
+    els.tzBox.classList.add("on");
+  }
+
+  function setUnknown(on) {
+    unknownTime = on;
+    els.unknownToggle.classList.toggle("on", on);
+    els.unknownRow.setAttribute("aria-checked", on ? "true" : "false");
+    els.birthTime.disabled = on;
+    els.birthTime.classList.toggle("is-disabled", on);
+    if (on) {
+      els.birthTime.value = "";
+      els.birthTime.placeholder = lang === "en" ? "Unknown" : "未知";
+    } else {
+      els.birthTime.placeholder = t().timePh;
+    }
+    els.pHour.classList.toggle("muted", on);
+    if (on) {
+      els.pHour.querySelector("strong").textContent = "——";
+    } else {
+      els.pHour.querySelector("strong").textContent = "辛卯";
+    }
+    validate();
+  }
+
+  function hasValidDate() {
+    return els.birthDate.value.trim().length >= 4;
+  }
+  function hasValidTime() {
+    return unknownTime || els.birthTime.value.trim().length >= 1;
+  }
+  function hasNick() {
+    return els.nickname.value.trim().length >= 1;
+  }
+  function hasPlace() {
+    return !!selectedPlace;
+  }
+
+  function validate() {
+    const ok = hasNick() && hasValidDate() && hasValidTime() && hasPlace();
+    if (placeTouched && !selectedPlace && els.place.value.trim()) {
+      els.place.classList.add("has-error");
+      els.placeError.classList.add("on");
+    } else if (!selectedPlace && forceState === "error") {
+      els.place.classList.add("has-error");
+      els.placeError.classList.add("on");
+    } else if (selectedPlace) {
+      els.place.classList.remove("has-error");
+      els.placeError.classList.remove("on");
+    }
+
+    const showPillars = hasValidDate() && hasPlace();
+    els.pillars.classList.toggle("on", showPillars);
+
+    els.cta.disabled = !ok;
+    els.cta.classList.toggle("is-disabled", !ok);
+    return ok;
+  }
+
+  function applyFilledDemo() {
+    els.nickname.value = lang === "en" ? "A Shan" : "阿山";
+    els.birthDate.value = lang === "en" ? "16 Aug 1990" : "1990年8月16日";
+    els.birthTime.value = lang === "en" ? "06:12 Mao" : "卯时 06:12";
+    selectPlace(PLACES[0]);
+    setUnknown(false);
+  }
+
+  function applyEmpty() {
+    els.nickname.value = "";
+    els.birthDate.value = "";
+    els.birthTime.value = "";
+    selectedPlace = null;
+    els.place.value = "";
+    els.tzBox.classList.remove("on");
+    els.pillars.classList.remove("on");
+    els.place.classList.remove("has-error");
+    els.placeError.classList.remove("on");
+    setUnknown(false);
+    validate();
+  }
+
+  function applyError() {
+    els.nickname.value = lang === "en" ? "A Shan" : "阿山";
+    els.birthDate.value = lang === "en" ? "16 Aug 1990" : "1990年8月16日";
+    els.birthTime.value = lang === "en" ? "06:12 Mao" : "卯时 06:12";
+    selectedPlace = null;
+    placeTouched = true;
+    els.place.value = lang === "en" ? "Somewhere" : "某处";
+    els.tzBox.classList.remove("on");
+    els.pillars.classList.remove("on");
+    els.place.classList.add("has-error");
+    els.placeError.classList.add("on");
+    setUnknown(false);
+    validate();
+  }
+
+  function applyUnknown() {
+    applyFilledDemo();
+    setUnknown(true);
+    els.pillars.classList.add("on");
+  }
+
+  function jumpToState(state) {
+    clearTimers();
+    typingDone = true;
+    buildStatement();
+    showAllChars();
+    els.kicker.classList.add("on");
+    els.footHint.classList.add("hide");
+
+    if (state === "statement") {
+      els.statementLayer.classList.remove("out");
+      els.detailsLayer.classList.remove("on");
+      els.body.classList.add("phase-statement");
+      els.body.classList.remove("phase-details");
+      els.footHint.classList.remove("hide");
+      return;
+    }
+
+    els.statementLayer.classList.add("out");
+    els.detailsLayer.classList.add("on");
+    els.body.classList.remove("phase-statement");
+    els.body.classList.add("phase-details");
+
+    if (state === "empty") applyEmpty();
+    else if (state === "filled") applyFilledDemo();
+    else if (state === "error") applyError();
+    else if (state === "unknown") applyUnknown();
+    else applyEmpty();
+  }
+
+  // Events
+  els.skipBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!typingDone) finishTyping();
+  });
+  els.statementLayer.addEventListener("click", () => {
+    if (!typingDone) finishTyping();
+  });
+  els.langToggle.addEventListener("click", () => {
+    lang = lang === "zh" ? "en" : "zh";
+    applyI18n();
+    if (!typingDone) {
+      startTyping();
+    } else if (els.detailsLayer.classList.contains("on")) {
+      // refresh place label / tz
+      if (selectedPlace) {
+        els.place.value = lang === "en" ? selectedPlace.shortEn : selectedPlace.shortZh;
+        updateTz();
+      }
+      // rebuild statement quietly for lang consistency if revisited
+      buildStatement();
+      showAllChars();
+    } else {
+      startTyping();
+    }
+  });
+
+  els.unknownRow.addEventListener("click", () => setUnknown(!unknownTime));
+  els.unknownRow.addEventListener("keydown", (e) => {
+    if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      setUnknown(!unknownTime);
+    }
+  });
+
+  els.place.addEventListener("focus", () => renderSuggest(true));
+  els.place.addEventListener("input", () => {
+    placeTouched = true;
+    selectedPlace = null;
+    els.tzBox.classList.remove("on");
+    renderSuggest(true);
+    validate();
+  });
+  els.place.addEventListener("blur", () => {
+    later(() => els.suggest.classList.remove("open"), 150);
+    placeTouched = true;
+    validate();
+  });
+
+  ["nickname", "birthDate", "birthTime"].forEach((id) => {
+    els[id].addEventListener("input", validate);
+  });
+
+  els.form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+    els.cta.textContent = lang === "en" ? "Opening…" : "正在进入…";
+    // Stub only — no routing until Holly locks
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    paused = document.hidden;
+    if (!document.hidden && !typingDone && !instant && idx > 0 && idx < charEls.length) {
+      later(tick, 80);
+    }
+  });
+
+  // Capture / artboard helpers
+  if (capture) {
+    if (viewportHint === "mobile") els.body.classList.add("capture-mobile");
+    else els.body.classList.add("capture-desktop");
+  }
+
+  applyI18n();
+
+  if (forceState) {
+    jumpToState(forceState);
+  } else {
+    startTyping();
+  }
+
+  // Expose for screenshot tooling
+  window.__daoraWelcome = {
+    setLang(l) { lang = l; applyI18n(); },
+    jumpToState,
+    validate
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0A0A0C;color:#F2E8D5;font-family:"Noto Serif CJK SC","Noto Serif SC",serif;overflow:hidden}
+.stage{position:relative;overflow:hidden;background:#0A0A0C}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.veil{position:absolute;inset:0;pointer-events:none}
+.grain{position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+.sans{font-family:"Noto Sans CJK SC",sans-serif}
+/* nav */
+.nav{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;padding:0 40px;z-index:50;
+ background:linear-gradient(180deg,rgba(10,10,12,.85),rgba(10,10,12,0))}
+.nav .brand{font-size:17px;letter-spacing:.32em;color:#F2E8D5;margin-right:auto;display:flex;align-items:center;gap:10px}
+.nav .brand i{font-style:normal;color:#D4AF6E;font-size:20px;letter-spacing:0}
+.nav .items{display:flex;gap:6px;align-items:center}
+.nav a{font-size:15px;letter-spacing:.14em;padding:8px 15px;border-radius:18px;color:#F2E8D5;opacity:.82;text-decoration:none;white-space:nowrap}
+.nav a.on{color:#D4AF6E;opacity:1;background:rgba(212,175,110,.10);box-shadow:inset 0 0 0 1px rgba(212,175,110,.55),0 0 18px rgba(212,175,110,.22)}
+.nav a.me{margin-left:14px;border-left:1px solid rgba(242,232,213,.18);border-radius:0;padding-left:20px}
+.nav .lang{margin-left:22px;font-size:12px;letter-spacing:.1em;opacity:.8;border:1px solid rgba(242,232,213,.3);padding:3px 9px;border-radius:10px}
+/* buttons with 灵光 */
+.btn{display:inline-flex;align-items:center;gap:8px;font-size:15px;letter-spacing:.14em;padding:11px 22px;border-radius:24px;
+ color:#0A0A0C;background:linear-gradient(180deg,#E6C68A,#D4AF6E 60%,#B8924F);position:relative;
+ box-shadow:0 0 0 1px rgba(255,240,204,.35) inset,0 0 22px rgba(212,175,110,.45),0 0 60px rgba(212,175,110,.15)}
+.btn.ghost{color:#F2E8D5;background:rgba(10,10,12,.55);box-shadow:inset 0 0 0 1px rgba(212,175,110,.55),0 0 14px rgba(212,175,110,.15)}
+.btn .qi{position:absolute;right:-6px;top:-8px;width:34px;height:22px}
+.link{font-size:14px;letter-spacing:.1em;color:#F2E8D5;opacity:.78;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(242,232,213,.35)}
+/* quiet chips */
+.chip{position:absolute;z-index:30;display:flex;align-items:center;gap:10px;font-size:14px;letter-spacing:.1em;color:#F2E8D5;
+ padding:8px 16px 8px 10px;border-radius:22px;background:rgba(10,10,12,.62);box-shadow:inset 0 0 0 1px rgba(242,232,213,.16);backdrop-filter:blur(6px)}
+.chip small{font-size:12px;opacity:.78;letter-spacing:.06em}
+.chip b{font-weight:500;color:#D4AF6E}
+.wxdot{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#7cc6a2,#469577 65%,#2b6550);color:#0A0A0C;
+ display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.bang{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f4d996,#D4AF6E 60%,#8a6a30);color:#0A0A0C;
+ display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;box-shadow:0 0 16px rgba(212,175,110,.75)}
+/* intro card */
+.intro{position:absolute;z-index:45;width:330px;padding:20px 22px 20px;border-radius:16px;background:rgba(12,12,14,.90);
+ box-shadow:inset 0 0 0 1px rgba(212,175,110,.45),0 20px 60px rgba(0,0,0,.6),0 0 40px rgba(212,175,110,.10);backdrop-filter:blur(10px)}
+.intro .k{font-size:12px;letter-spacing:.2em;color:#D4AF6E;display:flex;align-items:center;gap:8px}
+.intro h3{font-size:24px;font-weight:500;letter-spacing:.18em;margin:6px 0 4px}
+.intro .place{font-size:13px;opacity:.8;letter-spacing:.1em;margin-bottom:12px}
+.intro p{font-size:14.5px;line-height:1.75;opacity:.92}
+.intro .t{font-size:12px;letter-spacing:.18em;color:#D4AF6E;margin:14px 0 6px}
+.intro ul{list-style:none}
+.intro li{font-size:14px;line-height:1.7;padding-left:16px;position:relative;opacity:.92}
+.intro li::before{content:"";position:absolute;left:2px;top:10px;width:5px;height:5px;border-radius:50%;background:#D4AF6E;box-shadow:0 0 6px #D4AF6E}
+.intro .meta{font-size:12.5px;opacity:.78;margin:14px 0 14px;letter-spacing:.06em}
+/* hulu speech */
+.say{position:absolute;z-index:44;font-size:14.5px;line-height:1.65;color:#F2E8D5;padding:10px 16px;border-radius:14px;max-width:300px;
+ background:rgba(12,12,14,.82);box-shadow:inset 0 0 0 1px rgba(212,175,110,.35)}
+.say b{color:#D4AF6E;font-weight:500}
+.mini{position:absolute;z-index:40;font-size:12px;letter-spacing:.12em;opacity:.8}
+
+.panel{position:absolute;z-index:30;border-radius:18px;background:rgba(12,12,14,.78);box-shadow:inset 0 0 0 1px rgba(212,175,110,.35),0 30px 80px rgba(0,0,0,.5);backdrop-filter:blur(10px)}
+.steps{position:absolute;left:0;right:0;top:84px;display:flex;justify-content:center;gap:8px;z-index:40}
+.steps span{font-size:13px;letter-spacing:.1em;padding:5px 14px;border-radius:14px;opacity:.75;box-shadow:inset 0 0 0 1px rgba(242,232,213,.2)}
+.steps span.on{opacity:1;color:#0A0A0C;background:#D4AF6E;box-shadow:0 0 16px rgba(212,175,110,.4)}
+.steps span.done{opacity:.9;color:#D4AF6E;box-shadow:inset 0 0 0 1px rgba(212,175,110,.5)}
+.yang,.yin2{height:16px;margin:9px 0;position:relative}
+.yang{background:linear-gradient(180deg,#F0D28C,#D4AF6E 60%,#a8864a);border-radius:2px;box-shadow:0 0 14px rgba(212,175,110,.45)}
+.yin2::before,.yin2::after{content:"";position:absolute;top:0;bottom:0;width:43%;background:linear-gradient(180deg,#F0D28C,#D4AF6E 60%,#a8864a);border-radius:2px;box-shadow:0 0 14px rgba(212,175,110,.45)}
+.yin2::before{left:0}.yin2::after{right:0}
+.ghostl{height:16px;margin:9px 0;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(242,232,213,.18)}
+.cast-row{display:flex;align-items:center;gap:14px}
+.cast-row .lab{font-size:12.5px;opacity:.85;width:44px;text-align:right;letter-spacing:.06em}
+.cast-row .res{font-size:12.5px;opacity:.85;width:120px;letter-spacing:.04em}
+.mcard{width:320px;padding:22px;border-radius:16px;background:rgba(12,12,14,.84);box-shadow:inset 0 0 0 1px rgba(242,232,213,.18)}
+.mcard .ph{width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#3a3632 0 22%,transparent 23%),radial-gradient(ellipse 60% 44% at 50% 100%,#3a3632 0 98%,transparent 100%),#1c1b1a;box-shadow:inset 0 0 0 1px rgba(242,232,213,.2)}
+.tag{font-size:12px;letter-spacing:.08em;padding:2px 9px;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(242,232,213,.3);opacity:.9}
+
+.panel{border-radius:6px;background:linear-gradient(180deg,rgba(14,13,12,.78),rgba(10,10,12,.70));box-shadow:inset 0 0 0 1px rgba(242,232,213,.13),inset 0 1px 0 rgba(212,175,110,.55),0 30px 80px rgba(0,0,0,.45)}
+.mcard{border-radius:6px;box-shadow:inset 0 0 0 1px rgba(242,232,213,.14),inset 0 1px 0 rgba(212,175,110,.45)}
+
+.tiba{position:absolute;z-index:30;display:flex;flex-direction:column;align-items:center}
+.tiba .line{width:1px;height:46px;background:linear-gradient(180deg,transparent,rgba(212,175,110,.7))}
+.tiba .v{writing-mode:vertical-rl;font-size:24px;letter-spacing:.42em;padding:12px 0 6px;color:#F2E8D5;text-shadow:0 0 14px rgba(0,0,0,.8)}
+.tiba .sub{writing-mode:vertical-rl;font-size:13px;letter-spacing:.3em;opacity:.82;margin-top:4px}
+.tiba .yin{width:24px;height:24px;border-radius:3px;background:#9E2A22;color:#F6E7C4;font-size:14px;display:flex;align-items:center;justify-content:center;
+ box-shadow:inset 0 0 0 1px rgba(246,231,196,.35);margin-top:8px}
+.tiba.on .v{color:#D4AF6E;text-shadow:0 0 18px rgba(212,175,110,.6)}
+.tiba.on .line{background:linear-gradient(180deg,transparent,#F0D28C);box-shadow:0 0 10px #D4AF6E}
+
+.m .tiba .line{height:34px}.m .tiba .v{font-size:19px;letter-spacing:.34em;padding:8px 0 4px}.m .tiba .sub{font-size:12px;letter-spacing:.22em}
+.m .tiba .yin{width:22px;height:22px;font-size:13px}
+.pop{position:absolute;z-index:46;border-radius:8px;background:rgba(12,12,14,.92);box-shadow:inset 0 0 0 1px rgba(70,149,119,.6),inset 0 1px 0 rgba(212,175,110,.5),0 20px 60px rgba(0,0,0,.6);padding:18px 20px}
+.ex{font-size:12px;letter-spacing:.06em;color:#0A0A0C;background:#F2E8D5;border-radius:8px;padding:1px 8px;opacity:.9}
+.tourcard{position:absolute;z-index:62;width:430px;padding:22px 24px;border-radius:8px;background:rgba(12,12,14,.94);
+ box-shadow:inset 0 0 0 1px rgba(212,175,110,.55),0 24px 70px rgba(0,0,0,.6)}
+.tourcard .k{font-size:12px;letter-spacing:.2em;color:#D4AF6E;display:flex;justify-content:space-between;align-items:center}
+.tourcard .dots i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:6px;background:rgba(242,232,213,.3)}
+.tourcard .dots i.on{background:#D4AF6E;box-shadow:0 0 8px #D4AF6E}
+.tourcard h3{font-size:22px;font-weight:500;letter-spacing:.14em;margin:10px 0 8px}
+.tourcard p{font-size:14.5px;line-height:1.8;opacity:.93}
+
+.tiba{position:absolute;z-index:30;display:flex;flex-direction:column;align-items:center}
+.tiba .line{width:1px;height:46px;background:linear-gradient(180deg,transparent,rgba(212,175,110,.7))}
+.tiba .v{writing-mode:vertical-rl;font-size:24px;letter-spacing:.42em;padding:12px 0 6px;color:#F2E8D5;text-shadow:0 0 14px rgba(0,0,0,.8)}
+.tiba .sub{writing-mode:vertical-rl;font-size:13px;letter-spacing:.3em;opacity:.82;margin-top:4px}
+.tiba .yin{width:24px;height:24px;border-radius:3px;background:#9E2A22;color:#F6E7C4;font-size:14px;display:flex;align-items:center;justify-content:center;
+ box-shadow:inset 0 0 0 1px rgba(246,231,196,.35);margin-top:8px}
+.tiba.on .v{color:#D4AF6E;text-shadow:0 0 18px rgba(212,175,110,.6)}
+.tiba.on .line{background:linear-gradient(180deg,transparent,#F0D28C);box-shadow:0 0 10px #D4AF6E}
+
+.panel{position:absolute;z-index:30;border-radius:18px;background:rgba(12,12,14,.78);box-shadow:inset 0 0 0 1px rgba(212,175,110,.35),0 30px 80px rgba(0,0,0,.5);backdrop-filter:blur(10px)}
+.steps{position:absolute;left:0;right:0;top:84px;display:flex;justify-content:center;gap:8px;z-index:40}
+.steps span{font-size:13px;letter-spacing:.1em;padding:5px 14px;border-radius:14px;opacity:.75;box-shadow:inset 0 0 0 1px rgba(242,232,213,.2)}
+.steps span.on{opacity:1;color:#0A0A0C;background:#D4AF6E;box-shadow:0 0 16px rgba(212,175,110,.4)}
+.steps span.done{opacity:.9;color:#D4AF6E;box-shadow:inset 0 0 0 1px rgba(212,175,110,.5)}
+.yang,.yin2{height:16px;margin:9px 0;position:relative}
+.yang{background:linear-gradient(180deg,#F0D28C,#D4AF6E 60%,#a8864a);border-radius:2px;box-shadow:0 0 14px rgba(212,175,110,.45)}
+.yin2::before,.yin2::after{content:"";position:absolute;top:0;bottom:0;width:43%;background:linear-gradient(180deg,#F0D28C,#D4AF6E 60%,#a8864a);border-radius:2px;box-shadow:0 0 14px rgba(212,175,110,.45)}
+.yin2::before{left:0}.yin2::after{right:0}
+.ghostl{height:16px;margin:9px 0;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(242,232,213,.18)}
+.cast-row{display:flex;align-items:center;gap:14px}
+.cast-row .lab{font-size:12.5px;opacity:.85;width:44px;text-align:right;letter-spacing:.06em}
+.cast-row .res{font-size:12.5px;opacity:.85;width:120px;letter-spacing:.04em}
+.mcard{width:320px;padding:22px;border-radius:16px;background:rgba(12,12,14,.84);box-shadow:inset 0 0 0 1px rgba(242,232,213,.18)}
+.mcard .ph{width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#3a3632 0 22%,transparent 23%),radial-gradient(ellipse 60% 44% at 50% 100%,#3a3632 0 98%,transparent 100%),#1c1b1a;box-shadow:inset 0 0 0 1px rgba(242,232,213,.2)}
+.tag{font-size:12px;letter-spacing:.08em;padding:2px 9px;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(242,232,213,.3);opacity:.9}
+
+.panel{border-radius:6px;background:linear-gradient(180deg,rgba(14,13,12,.78),rgba(10,10,12,.70));box-shadow:inset 0 0 0 1px rgba(242,232,213,.13),inset 0 1px 0 rgba(212,175,110,.55),0 30px 80px rgba(0,0,0,.45)}
+.mcard{border-radius:6px;box-shadow:inset 0 0 0 1px rgba(242,232,213,.14),inset 0 1px 0 rgba(212,175,110,.45)}
+
+.ms{position:relative;border-radius:6px;background:linear-gradient(180deg,rgba(16,15,14,.86),rgba(10,10,12,.82));
+ box-shadow:inset 0 0 0 1px rgba(242,232,213,.14),inset 0 1px 0 rgba(212,175,110,.5),0 24px 60px rgba(0,0,0,.45);padding:18px 18px 16px}
+.ms .av{width:64px;height:64px;border-radius:50%;background-size:cover;background-position:center 30%;flex:none;box-shadow:0 0 0 1.5px rgba(212,175,110,.7),0 0 18px rgba(212,175,110,.18)}
+.ms .nm{font-size:20px;letter-spacing:.14em}.ms .py{font-size:12px;opacity:.72;letter-spacing:.06em;margin-left:6px}
+.ex{font-size:12px;letter-spacing:.04em;color:#D4AF6E;padding:1px 7px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(212,175,110,.6)}
+.vr{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#F2E8D5;opacity:.92}
+.vr i{font-style:normal;width:18px;height:18px;border-radius:3px;background:#9E2A22;color:#F6E7C4;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+.sk{font-size:12.5px;letter-spacing:.06em;padding:2px 9px;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(242,232,213,.28)}
+.sk.k{color:#D4AF6E;box-shadow:inset 0 0 0 1px rgba(212,175,110,.55)}
+.ln{font-size:14.5px;line-height:1.7;opacity:.94}
+.mt{font-size:12.5px;line-height:1.75;opacity:.86}
+.pr{font-size:15px;color:#D4AF6E;letter-spacing:.06em}
+.rt{font-size:12.5px;opacity:.9}.rt b{color:#D4AF6E;font-weight:500}
+.hr{height:1px;background:rgba(242,232,213,.12);margin:10px 0}
+.fl{border-radius:6px;background:rgba(12,12,14,.82);box-shadow:inset 0 0 0 1px rgba(242,232,213,.13),inset 0 1px 0 rgba(212,175,110,.5);padding:18px 18px}
+.fl h4{font-size:13px;font-weight:400;letter-spacing:.24em;color:#D4AF6E;margin:14px 0 8px}
+.op{display:inline-block;font-size:13px;letter-spacing:.06em;padding:4px 11px;border-radius:12px;margin:0 6px 7px 0;box-shadow:inset 0 0 0 1px rgba(242,232,213,.24)}
+.op.on{color:#0A0A0C;background:#D4AF6E;box-shadow:none}
+.tg{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;margin-top:10px}
+.tg s{display:inline-block;width:34px;height:18px;border-radius:9px;background:rgba(242,232,213,.18);position:relative;text-decoration:none}
+.tg s::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#F2E8D5}
+.tg s.on{background:#469577}.tg s.on::after{left:18px}
+.so{font-size:13.5px;letter-spacing:.08em;padding:5px 13px;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(242,232,213,.2);opacity:.9}
+.so.on{color:#D4AF6E;box-shadow:inset 0 0 0 1px #D4AF6E;opacity:1}
+.n{display:inline-flex;width:18px;height:18px;border-radius:50%;background:#D4AF6E;color:#0A0A0C;font-size:11px;align-items:center;justify-content:center;font-family:sans-serif;margin-right:6px;flex:none}
+
+.nav a.shifu{display:inline-flex;align-items:center;gap:7px;font-size:14px;margin-left:6px;padding:6px 12px 6px 8px;opacity:.86}
+.nav a.shifu i{font-style:normal;width:20px;height:20px;border-radius:3px;background:#9E2A22;color:#F6E7C4;font-size:12px;display:inline-flex;align-items:center;justify-content:center;
+ box-shadow:inset 0 0 0 1px rgba(246,231,196,.35)}
+.nav a.shifu.hv{opacity:1;box-shadow:inset 0 0 0 1px rgba(242,232,213,.28)}
+.nav a.shifu.on{color:#D4AF6E}
+.me-e{position:relative;padding-top:14px;margin-top:16px;border-top:1px solid rgba(242,232,213,.12)}
+.me-e .lead{font-size:14.5px;line-height:1.7;opacity:.9}
+.me-e .row{display:flex;align-items:center;gap:18px;margin-top:6px;flex-wrap:wrap}
+.ml{font-size:15px;letter-spacing:.08em;color:#D4AF6E;text-decoration:underline;text-underline-offset:5px;text-decoration-color:rgba(212,175,110,.45)}
+.ml i{font-style:normal;display:inline-flex;width:18px;height:18px;border-radius:3px;background:#9E2A22;color:#F6E7C4;font-size:11px;align-items:center;justify-content:center;margin-right:7px;vertical-align:2px;text-decoration:none}
+.me-e .meta{font-size:12.5px;opacity:.78;margin-top:6px;letter-spacing:.03em}
+.yc{padding:12px 16px;border-left:2px solid #D4AF6E;background:rgba(212,175,110,.07)}
+.yc .k{font-size:12px;letter-spacing:.2em;color:#D4AF6E;margin-bottom:6px}
+.k2{font-size:12.5px;letter-spacing:.3em;color:#D4AF6E}
+.src{font-size:12px;opacity:.7;letter-spacing:.04em}
+.note{position:absolute;z-index:70;font-size:12px;line-height:1.55;color:#0A0A0C;background:#E6C68A;padding:6px 10px;border-radius:4px;max-width:260px;font-family:"Noto Sans CJK SC",sans-serif}
+.note::before{content:"设计注";font-weight:700;margin-right:6px}
+.row2{display:flex;gap:14px;align-items:flex-start;padding:13px 0;border-top:1px solid rgba(242,232,213,.1)}
+.ex{font-size:12px;letter-spacing:.04em;color:#D4AF6E;background:none;opacity:1;padding:1px 7px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(212,175,110,.6)}
+.tagt{font-size:12px;letter-spacing:.08em;padding:2px 8px;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(212,175,110,.5);color:#D4AF6E;white-space:nowrap}
+html,body{width:1600px;height:1000px}.stage{width:1600px;height:1000px}</style></head><body><div class="stage"><div style="position:absolute;inset:0;background:#0A0A0C"></div><div class="bg" style="background-image:url(../../../my-space-room-v3/src/img/bg-inkpeaks.jpg);opacity:.25;background-position:center 85%"></div><div class="grain"></div><div style="position:absolute;left:40px;top:30px;font-size:26px;letter-spacing:.2em">找师傅 · 入口地图</div><div class="sans" style="position:absolute;left:40px;top:70px;font-size:13px;opacity:.82">每个入口都通往同一个「全部师傅」，只带上预选参数 · /masters?shushu=…&amp;topic=…&amp;from=…&amp;ref=…</div><div style="position:absolute;left:40px;top:110px;width:380px;z-index:10;display:flex;gap:12px;opacity:.6"><div style="width:150px;height:94px;flex:none;border-radius:4px;background:url(../../../my-space-room-v3/entry-screens/entry-2-mingpan-stars-1440.png) center/cover;box-shadow:inset 0 0 0 1px rgba(242,232,213,.2)"></div><div><div style="font-size:16px;letter-spacing:.1em"><span style="color:#D4AF6E;margin-right:6px">1</span>命盘 <span class="ex">由 mingpan-v1 设计</span></div><div class="sans" style="font-size:12px;opacity:.8;margin-top:2px">读完四柱 / 日主 / 五行 / 大运 / 神煞的一段解读后</div><div class="sans" style="font-size:11.5px;color:#D4AF6E;margin-top:4px;line-height:1.5">shushu=八字命盘 · topic=四柱|日主|五行|大运|神煞 · from=mingpan</div></div></div><div style="position:absolute;left:40px;top:282px;width:380px;z-index:10;display:flex;gap:12px"><div style="width:150px;height:94px;flex:none;border-radius:4px;background:url(../../../masters-everywhere/2-zhanbu-result-1440.png) center/cover;box-shadow:inset 0 0 0 1px rgba(242,232,213,.2)"></div><div><div style="font-size:16px;letter-spacing:.1em"><span style="color:#D4AF6E;margin-right:6px">2</span>占卜结果</div><div class="sans" style="font-size:12px;opacity:.8;margin-top:2px">卦象 + 白话之后</div><div class="sans" style="font-size:11.5px;color:#D4AF6E;margin-top:4px;line-height:1.5">shushu=梅花易数|抽签|六爻（随占法）· topic=问题类别 · from=zhanbu · ref=占卜记录</div></div></div><div style="position:absolute;left:40px;top:454px;width:380px;z-index:10;display:flex;gap:12px"><div style="width:150px;height:94px;flex:none;border-radius:4px;background:url(../../../masters-everywhere/3-tongling-after-1440.png) center/cover;box-shadow:inset 0 0 0 1px rgba(242,232,213,.2)"></div><div><div style="font-size:16px;letter-spacing:.1em"><span style="color:#D4AF6E;margin-right:6px">3</span>通灵</div><div class="sans" style="font-size:12px;opacity:.8;margin-top:2px">静心结束、写下感受之后</div><div class="sans" style="font-size:11.5px;color:#D4AF6E;margin-top:4px;line-height:1.5">shushu=静心 · topic=通灵 · from=tongling · ref=本次记录</div></div></div><div style="position:absolute;left:40px;top:626px;width:380px;z-index:10;display:flex;gap:12px"><div style="width:150px;height:94px;flex:none;border-radius:4px;background:url(../../../masters-everywhere/4-jinri-yishi-done-1440.png) center/cover;box-shadow:inset 0 0 0 1px rgba(242,232,213,.2)"></div><div><div style="font-size:16px;letter-spacing:.1em"><span style="color:#D4AF6E;margin-right:6px">4</span>今日仪式</div><div class="sans" style="font-size:12px;opacity:.8;margin-top:2px">仪式完成之后（葫芦提）</div><div class="sans" style="font-size:11.5px;color:#D4AF6E;margin-top:4px;line-height:1.5">shushu=静心 · topic=今日状态 · from=ritual</div></div></div><div style="position:absolute;left:40px;top:798px;width:380px;z-index:10;display:flex;gap:12px"><div style="width:150px;height:94px;flex:none;border-radius:4px;background:url(../../../masters-everywhere/5a-home-draw-result-1440.png) center/cover;box-shadow:inset 0 0 0 1px rgba(242,232,213,.2)"></div><div><div style="font-size:16px;letter-spacing:.1em"><span style="color:#D4AF6E;margin-right:6px">5a</span>今日一抽</div><div class="sans" style="font-size:12px;opacity:.8;margin-top:2px">抽完、读完卦辞之后</div><div class="sans" style="font-size:11.5px;color:#D4AF6E;margin-top:4px;line-height:1.5">shushu=六爻(钱)|抽签(签)|梅花易数(梅) · topic=今日一抽 · from=home-draw · ref=今日一抽</div></div></div><div style="position:absolute;left:1180px;top:110px;width:380px;z-index:10;display:flex;gap:12px"><div style="width:150px;height:94px;flex:none;border-radius:4px;background:url(../../../masters-everywhere/5b-home-fortune-panel-1440.png) center/cover;box-shadow:inset 0 0 0 1px rgba(242,232,213,.2)"></div><div><div style="font-size:16px;letter-spacing:.1em"><span style="color:#D4AF6E;margin-right:6px">5b</span>今日运势</div><div class="sans" style="font-size:12px;opacity:.8;margin-top:2px">展开面板之后（葫芦提）</div><div class="sans" style="font-size:11.5px;color:#D4AF6E;margin-top:4px;line-height:1.5">topic=今日运势 · wx=木 · from=home-fortune</div></div></div><div style="position:absolute;left:1180px;top:282px;width:380px;z-index:10;display:flex;gap:12px"><div style="width:150px;height:94px;flex:none;border-radius:4px;background:url(../../../masters-everywhere/6-story-butterfly-1440.png) center/cover;box-shadow:inset 0 0 0 1px rgba(242,232,213,.2)"></div><div><div style="font-size:16px;letter-spacing:.1em"><span style="color:#D4AF6E;margin-right:6px">6</span>新世界故事</div><div class="sans" style="font-size:12px;opacity:.8;margin-top:2px">故事与一分钟练习之后</div><div class="sans" style="font-size:11.5px;color:#D4AF6E;margin-top:4px;line-height:1.5">shushu=静心 · topic=故事:庄周梦蝶 · from=story</div></div></div><div style="position:absolute;left:1180px;top:454px;width:380px;z-index:10;display:flex;gap:12px"><div style="width:150px;height:94px;flex:none;border-radius:4px;background:url(../../../masters-everywhere/7-wode-history-1440.png) center/cover;box-shadow:inset 0 0 0 1px rgba(242,232,213,.2)"></div><div><div style="font-size:16px;letter-spacing:.1em"><span style="color:#D4AF6E;margin-right:6px">7</span>我的</div><div class="sans" style="font-size:12px;opacity:.8;margin-top:2px">每条记录「找师傅细看」· 我的师傅 / 预约</div><div class="sans" style="font-size:11.5px;color:#D4AF6E;margin-top:4px;line-height:1.5">shushu / topic 取自该记录 · from=me · ref=记录 ID；「再约一次」直达师傅主页</div></div></div><div style="position:absolute;left:1180px;top:626px;width:380px;z-index:10;display:flex;gap:12px"><div style="width:150px;height:94px;flex:none;border-radius:4px;background:url(../../../masters-everywhere/8a-nav-home-1440.png) center/cover;box-shadow:inset 0 0 0 1px rgba(242,232,213,.2)"></div><div><div style="font-size:16px;letter-spacing:.1em"><span style="color:#D4AF6E;margin-right:6px">8</span>常驻导航「师傅」</div><div class="sans" style="font-size:12px;opacity:.8;margin-top:2px">任何页面，随时</div><div class="sans" style="font-size:11.5px;color:#D4AF6E;margin-top:4px;line-height:1.5">不预选 · from=nav（默认「推荐」排序）</div></div></div><div style="position:absolute;left:1180px;top:798px;width:380px;z-index:10;display:flex;gap:12px"><div style="width:150px;height:94px;flex:none;border-radius:4px;background:url(../../../my-space-room-v3/yishi-yiwen-flow/step-5-masters-1440.png) center/cover;box-shadow:inset 0 0 0 1px rgba(242,232,213,.2)"></div><div><div style="font-size:16px;letter-spacing:.1em"><span style="color:#D4AF6E;margin-right:6px">·</span>一事一问 · 第 5 步</div><div class="sans" style="font-size:12px;opacity:.8;margin-top:2px">已有 · AI 解卦之后</div><div class="sans" style="font-size:11.5px;color:#D4AF6E;margin-top:4px;line-height:1.5">shushu=六爻 · topic=问题类别 · from=yishi · ref=本次一问</div></div></div><svg width="1600" height="1000" style="position:absolute;inset:0;z-index:5"><path d="M420,170 C510.0,170 510.0,180 600,180" fill="none" stroke="#D4AF6E" stroke-width="1.3" opacity=".7" stroke-dasharray="6 6"/><circle cx="600" cy="180" r="3.5" fill="#D4AF6E"/><path d="M420,342 C510.0,342 510.0,232 600,232" fill="none" stroke="#D4AF6E" stroke-width="1.3" opacity=".7"/><circle cx="600" cy="232" r="3.5" fill="#D4AF6E"/><path d="M420,514 C510.0,514 510.0,284 600,284" fill="none" stroke="#D4AF6E" stroke-width="1.3" opacity=".7"/><circle cx="600" cy="284" r="3.5" fill="#D4AF6E"/><path d="M420,686 C510.0,686 510.0,336 600,336" fill="none" stroke="#D4AF6E" stroke-width="1.3" opacity=".7"/><circle cx="600" cy="336" r="3.5" fill="#D4AF6E"/><path d="M420,858 C510.0,858 510.0,388 600,388" fill="none" stroke="#D4AF6E" stroke-width="1.3" opacity=".7"/><circle cx="600" cy="388" r="3.5" fill="#D4AF6E"/><path d="M1180,170 C1090.0,170 1090.0,180 1000,180" fill="none" stroke="#D4AF6E" stroke-width="1.3" opacity=".7"/><circle cx="1000" cy="180" r="3.5" fill="#D4AF6E"/><path d="M1180,342 C1090.0,342 1090.0,232 1000,232" fill="none" stroke="#D4AF6E" stroke-width="1.3" opacity=".7"/><circle cx="1000" cy="232" r="3.5" fill="#D4AF6E"/><path d="M1180,514 C1090.0,514 1090.0,284 1000,284" fill="none" stroke="#D4AF6E" stroke-width="1.3" opacity=".7"/><circle cx="1000" cy="284" r="3.5" fill="#D4AF6E"/><path d="M1180,686 C1090.0,686 1090.0,336 1000,336" fill="none" stroke="#D4AF6E" stroke-width="1.3" opacity=".7"/><circle cx="1000" cy="336" r="3.5" fill="#D4AF6E"/><path d="M1180,858 C1090.0,858 1090.0,388 1000,388" fill="none" stroke="#D4AF6E" stroke-width="1.3" opacity=".7"/><circle cx="1000" cy="388" r="3.5" fill="#D4AF6E"/></svg><div style="position:absolute;left:600px;top:120px;width:400px;z-index:10;text-align:center"><div style="font-size:20px;letter-spacing:.24em;margin-bottom:8px">全部师傅 · 同一个目录</div><img src="../../../masters-everywhere/directory-prefiltered-1440.png" style="width:400px;border-radius:4px;box-shadow:0 0 0 1px rgba(212,175,110,.6),0 20px 50px rgba(0,0,0,.6)"></div><div style="position:absolute;left:580px;top:630px;width:440px;z-index:10;padding:16px 20px;border-radius:6px;background:rgba(12,12,14,.85);box-shadow:inset 0 0 0 1px rgba(212,175,110,.4)"><div class="k2 sans" style="margin-bottom:8px">目录如何处理预选</div><div class="sans" style="font-size:12.5px;line-height:1.6;margin:3px 0"><span style="color:#D4AF6E">·</span> shushu → 预选「术数」，匹配的师傅排前，<b style="color:#D4AF6E;font-weight:500">其余照常显示</b></div><div class="sans" style="font-size:12.5px;line-height:1.6;margin:3px 0"><span style="color:#D4AF6E">·</span> topic → 顶部可清除的来源签「来自命盘 · 大运 ✕」，并轻度加权排序</div><div class="sans" style="font-size:12.5px;line-height:1.6;margin:3px 0"><span style="color:#D4AF6E">·</span> from → 返回链接与统计；ref → 只在用户确认预约后才带给师傅</div><div class="sans" style="font-size:12.5px;line-height:1.6;margin:3px 0"><span style="color:#D4AF6E">·</span> 未知参数直接忽略；点 ✕ 回到默认「推荐」排序</div><div class="sans" style="font-size:12.5px;line-height:1.6;margin:3px 0"><span style="color:#D4AF6E">·</span> 目录本身不弹窗、不倒计时、不显示准确率</div><div class="sans" style="font-size:12px;opacity:.75;margin-top:8px">例：命盘「大运」→ /masters?shushu=八字命盘&amp;topic=大运&amp;from=mingpan</div></div></div></body></html>

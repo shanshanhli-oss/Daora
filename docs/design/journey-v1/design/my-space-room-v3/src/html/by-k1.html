@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0A0A0C;color:#F2E8D5;font-family:"Noto Serif CJK SC","Noto Serif SC",serif;overflow:hidden}
+.stage{position:relative;overflow:hidden;background:#0A0A0C}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.veil{position:absolute;inset:0;pointer-events:none}
+.grain{position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+.sans{font-family:"Noto Sans CJK SC",sans-serif}
+/* nav */
+.nav{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;padding:0 40px;z-index:50;
+ background:linear-gradient(180deg,rgba(10,10,12,.85),rgba(10,10,12,0))}
+.nav .brand{font-size:17px;letter-spacing:.32em;color:#F2E8D5;margin-right:auto;display:flex;align-items:center;gap:10px}
+.nav .brand i{font-style:normal;color:#D4AF6E;font-size:20px;letter-spacing:0}
+.nav .items{display:flex;gap:6px;align-items:center}
+.nav a{font-size:15px;letter-spacing:.14em;padding:8px 15px;border-radius:18px;color:#F2E8D5;opacity:.82;text-decoration:none;white-space:nowrap}
+.nav a.on{color:#D4AF6E;opacity:1;background:rgba(212,175,110,.10);box-shadow:inset 0 0 0 1px rgba(212,175,110,.55),0 0 18px rgba(212,175,110,.22)}
+.nav a.me{margin-left:14px;border-left:1px solid rgba(242,232,213,.18);border-radius:0;padding-left:20px}
+.nav .lang{margin-left:22px;font-size:12px;letter-spacing:.1em;opacity:.8;border:1px solid rgba(242,232,213,.3);padding:3px 9px;border-radius:10px}
+/* buttons with 灵光 */
+.btn{display:inline-flex;align-items:center;gap:8px;font-size:15px;letter-spacing:.14em;padding:11px 22px;border-radius:24px;
+ color:#0A0A0C;background:linear-gradient(180deg,#E6C68A,#D4AF6E 60%,#B8924F);position:relative;
+ box-shadow:0 0 0 1px rgba(255,240,204,.35) inset,0 0 22px rgba(212,175,110,.45),0 0 60px rgba(212,175,110,.15)}
+.btn.ghost{color:#F2E8D5;background:rgba(10,10,12,.55);box-shadow:inset 0 0 0 1px rgba(212,175,110,.55),0 0 14px rgba(212,175,110,.15)}
+.btn .qi{position:absolute;right:-6px;top:-8px;width:34px;height:22px}
+.link{font-size:14px;letter-spacing:.1em;color:#F2E8D5;opacity:.78;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(242,232,213,.35)}
+/* quiet chips */
+.chip{position:absolute;z-index:30;display:flex;align-items:center;gap:10px;font-size:14px;letter-spacing:.1em;color:#F2E8D5;
+ padding:8px 16px 8px 10px;border-radius:22px;background:rgba(10,10,12,.62);box-shadow:inset 0 0 0 1px rgba(242,232,213,.16);backdrop-filter:blur(6px)}
+.chip small{font-size:12px;opacity:.78;letter-spacing:.06em}
+.chip b{font-weight:500;color:#D4AF6E}
+.wxdot{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#7cc6a2,#469577 65%,#2b6550);color:#0A0A0C;
+ display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.bang{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f4d996,#D4AF6E 60%,#8a6a30);color:#0A0A0C;
+ display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;box-shadow:0 0 16px rgba(212,175,110,.75)}
+/* intro card */
+.intro{position:absolute;z-index:45;width:330px;padding:20px 22px 20px;border-radius:16px;background:rgba(12,12,14,.90);
+ box-shadow:inset 0 0 0 1px rgba(212,175,110,.45),0 20px 60px rgba(0,0,0,.6),0 0 40px rgba(212,175,110,.10);backdrop-filter:blur(10px)}
+.intro .k{font-size:12px;letter-spacing:.2em;color:#D4AF6E;display:flex;align-items:center;gap:8px}
+.intro h3{font-size:24px;font-weight:500;letter-spacing:.18em;margin:6px 0 4px}
+.intro .place{font-size:13px;opacity:.8;letter-spacing:.1em;margin-bottom:12px}
+.intro p{font-size:14.5px;line-height:1.75;opacity:.92}
+.intro .t{font-size:12px;letter-spacing:.18em;color:#D4AF6E;margin:14px 0 6px}
+.intro ul{list-style:none}
+.intro li{font-size:14px;line-height:1.7;padding-left:16px;position:relative;opacity:.92}
+.intro li::before{content:"";position:absolute;left:2px;top:10px;width:5px;height:5px;border-radius:50%;background:#D4AF6E;box-shadow:0 0 6px #D4AF6E}
+.intro .meta{font-size:12.5px;opacity:.78;margin:14px 0 14px;letter-spacing:.06em}
+/* hulu speech */
+.say{position:absolute;z-index:44;font-size:14.5px;line-height:1.65;color:#F2E8D5;padding:10px 16px;border-radius:14px;max-width:300px;
+ background:rgba(12,12,14,.82);box-shadow:inset 0 0 0 1px rgba(212,175,110,.35)}
+.say b{color:#D4AF6E;font-weight:500}
+.mini{position:absolute;z-index:40;font-size:12px;letter-spacing:.12em;opacity:.8}
+
+.panel{position:absolute;z-index:30;border-radius:18px;background:rgba(12,12,14,.78);box-shadow:inset 0 0 0 1px rgba(212,175,110,.35),0 30px 80px rgba(0,0,0,.5);backdrop-filter:blur(10px)}
+.steps{position:absolute;left:0;right:0;top:84px;display:flex;justify-content:center;gap:8px;z-index:40}
+.steps span{font-size:13px;letter-spacing:.1em;padding:5px 14px;border-radius:14px;opacity:.75;box-shadow:inset 0 0 0 1px rgba(242,232,213,.2)}
+.steps span.on{opacity:1;color:#0A0A0C;background:#D4AF6E;box-shadow:0 0 16px rgba(212,175,110,.4)}
+.steps span.done{opacity:.9;color:#D4AF6E;box-shadow:inset 0 0 0 1px rgba(212,175,110,.5)}
+.yang,.yin2{height:16px;margin:9px 0;position:relative}
+.yang{background:linear-gradient(180deg,#F0D28C,#D4AF6E 60%,#a8864a);border-radius:2px;box-shadow:0 0 14px rgba(212,175,110,.45)}
+.yin2::before,.yin2::after{content:"";position:absolute;top:0;bottom:0;width:43%;background:linear-gradient(180deg,#F0D28C,#D4AF6E 60%,#a8864a);border-radius:2px;box-shadow:0 0 14px rgba(212,175,110,.45)}
+.yin2::before{left:0}.yin2::after{right:0}
+.ghostl{height:16px;margin:9px 0;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(242,232,213,.18)}
+.cast-row{display:flex;align-items:center;gap:14px}
+.cast-row .lab{font-size:12.5px;opacity:.85;width:44px;text-align:right;letter-spacing:.06em}
+.cast-row .res{font-size:12.5px;opacity:.85;width:120px;letter-spacing:.04em}
+.mcard{width:320px;padding:22px;border-radius:16px;background:rgba(12,12,14,.84);box-shadow:inset 0 0 0 1px rgba(242,232,213,.18)}
+.mcard .ph{width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#3a3632 0 22%,transparent 23%),radial-gradient(ellipse 60% 44% at 50% 100%,#3a3632 0 98%,transparent 100%),#1c1b1a;box-shadow:inset 0 0 0 1px rgba(242,232,213,.2)}
+.tag{font-size:12px;letter-spacing:.08em;padding:2px 9px;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(242,232,213,.3);opacity:.9}
+
+.panel{border-radius:6px;background:linear-gradient(180deg,rgba(14,13,12,.78),rgba(10,10,12,.70));box-shadow:inset 0 0 0 1px rgba(242,232,213,.13),inset 0 1px 0 rgba(212,175,110,.55),0 30px 80px rgba(0,0,0,.45)}
+.mcard{border-radius:6px;box-shadow:inset 0 0 0 1px rgba(242,232,213,.14),inset 0 1px 0 rgba(212,175,110,.45)}
+
+.hx{display:flex;flex-direction:column-reverse;align-items:center}
+.hrow{position:relative;display:flex;align-items:center;height:34px}
+.hbar{position:relative;height:16px}
+.hbar i{position:absolute;top:0;bottom:0;border-radius:2px;background:linear-gradient(180deg,#F0D28C,#D4AF6E 60%,#a8864a);box-shadow:0 0 14px rgba(212,175,110,.45)}
+.hrow.mv .hbar i{background:linear-gradient(180deg,#FFF0C8,#E9C985 55%,#b8954f);box-shadow:0 0 20px rgba(246,221,160,.75),0 0 44px rgba(212,175,110,.35)}
+.hrow.mv::before{content:"";position:absolute;left:-14px;right:-14px;top:3px;bottom:3px;border-radius:4px;background:rgba(212,175,110,.09);box-shadow:inset 0 0 0 1px rgba(212,175,110,.35)}
+.mk{position:absolute;font-size:15px;line-height:1;color:#F6DDA0;text-shadow:0 0 8px rgba(212,175,110,.9);font-family:"Noto Sans CJK SC",sans-serif}
+.ylab{position:absolute;font-size:12.5px;opacity:.85;letter-spacing:.06em;white-space:nowrap}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;opacity:.9;letter-spacing:.04em}
+.legend b{color:#F6DDA0;font-weight:500}
+.yc{padding:14px 18px;border-left:2px solid #D4AF6E;background:rgba(212,175,110,.07)}
+.yc .k{font-size:12px;letter-spacing:.2em;color:#D4AF6E;margin-bottom:6px}
+.vt{writing-mode:vertical-rl;letter-spacing:.32em;color:#F2E8D5;text-shadow:0 2px 10px #000}
+.sealr{width:24px;height:24px;border-radius:3px;background:#9E2A22;color:#F6E7C4;font-size:14px;display:flex;align-items:center;justify-content:center}
+.note{position:absolute;z-index:32;font-size:12.5px;opacity:.82}
+html,body{width:1440px;height:900px}.stage{width:1440px;height:900px}</style></head><body><div class="stage"><div class="bg" style="background-image:url(../../../my-space-room-v3/src/img/bg-ink-lake.jpg);background-position:center 62%"></div><div class="veil" style="background:linear-gradient(90deg,rgba(10,10,12,.5),transparent 30%),linear-gradient(180deg,rgba(10,10,12,.45),transparent 30%,transparent 70%,rgba(10,10,12,.5))"></div><div class="grain"></div><div class="nav"><div class="brand"><i>道</i>DAORA</div><div class="items"><a class="">我的空间</a><a class="on">一事一问</a><a class="">命盘</a><a class="">占卜</a><a class="">通灵</a><a class="">今日仪式</a><a class="me">我的</a></div><span class="lang sans">EN</span></div><div class="steps sans"><span class="done">① 写下问题</span><span class="done">② 摇卦</span><span class="on">③ 卦象与卦意</span><span class="">④ AI 解卦</span><span class="">⑤ 找真人解卦</span></div><div class="chip" style="left:40px;top:80px;padding:7px 14px"><span style="color:#D4AF6E">←</span>回到我的空间</div><div style="position:absolute;left:70px;top:150px;z-index:30;display:flex;flex-direction:column;align-items:center"><div style="width:1px;height:54px;background:linear-gradient(180deg,transparent,#D4AF6E)"></div><div style="display:flex;flex-direction:row-reverse;gap:14px;align-items:flex-start;margin-top:10px"><div style="writing-mode:vertical-rl;font-size:28px;letter-spacing:.3em;text-shadow:0 0 24px rgba(0,0,0,.8)">一事一问</div><div style="writing-mode:vertical-rl;font-size:13px;letter-spacing:.4em;color:#D4AF6E;padding-top:6px">静湖</div></div><div style="width:30px;height:30px;border-radius:3px;background:#9E2A22;color:#F6E7C4;font-size:17px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(246,231,196,.35);margin-top:12px">问</div></div><div style="position:absolute;left:0;right:0;top:190px;text-align:center;z-index:32"><div style="font-size:28px;letter-spacing:.2em">变爻一动，卦就变了</div><div style="font-size:15px;opacity:.88;margin-top:8px">九三是老阳，阳极而变为阴</div></div><div style="position:absolute;left:520px;top:300px;width:400px;text-align:center;z-index:32"><div style="position:relative;display:inline-block;padding:30px 44px;border-radius:6px;background:rgba(10,10,12,.55);box-shadow:inset 0 0 0 1px rgba(212,175,110,.32),0 0 90px rgba(212,175,110,0.12)"><div class="hx"><div class="hrow"><div class="hbar" style="width:240px"><i style="left:0;right:0"></i></div></div><div class="hrow"><div class="hbar" style="width:240px"><i style="left:0;right:0"></i></div></div><div class="hrow mv"><div class="hbar" style="width:240px"><i style="left:0;right:0"></i></div><span class="mk" style="left:254px;top:9px">○</span></div><div class="hrow"><div class="hbar" style="width:240px"><i style="left:0;width:43.00%"></i><i style="right:0;width:43.00%"></i></div></div><div class="hrow"><div class="hbar" style="width:240px"><i style="left:0;width:43.00%"></i><i style="right:0;width:43.00%"></i></div></div><div class="hrow"><div class="hbar" style="width:240px"><i style="left:0;width:43.00%"></i><i style="right:0;width:43.00%"></i></div></div></div></div><div style="margin-top:16px;font-size:30px;letter-spacing:.3em;color:#D4AF6E;opacity:0.0">地泽临 <span style="letter-spacing:0">䷒</span></div><div style="font-size:15px;opacity:0;margin-top:4px">坤上兑下 · 第十九卦</div></div><div style="position:absolute;left:1000px;top:330px;width:330px;z-index:32;font-size:14.5px;line-height:1.85;opacity:.92"><div style="opacity:1">① 本卦：地天泰 ䷊，九三动 ○</div><div style="opacity:0.55">② 老阳变阴：实线从中间分开</div><div style="opacity:0.4">③ 之卦：地泽临 ䷒</div><div class="sans" style="font-size:12.5px;opacity:.82;margin-top:14px">本卦是现在，之卦是事情变化的去向。</div></div><div style="position:absolute;left:80px;top:690px;z-index:35"><div class="hulu" style="position:relative;width:74px;height:99px"><div style="position:absolute;left:-15px;right:-15px;bottom:-7px;height:81px;background:radial-gradient(closest-side,rgba(212,175,110,.16),transparent);pointer-events:none"></div><img src="../../../my-space-room-v3/guide-hulu/hulu-idle.png" alt="" style="position:absolute;bottom:0;left:0;height:135px;width:64px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))"></div></div><div class="sans" style="position:absolute;right:40px;bottom:24px;z-index:60;font-size:12px;opacity:.85;letter-spacing:.1em">关键帧 1 · 本卦，动爻发光</div></div></body></html>

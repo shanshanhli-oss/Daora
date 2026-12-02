@@ -1,0 +1,121 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0A0A0C;color:#F2E8D5;font-family:"Noto Serif CJK SC","Noto Serif SC",serif;overflow:hidden}
+.stage{position:relative;overflow:hidden;background:#0A0A0C}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.veil{position:absolute;inset:0;pointer-events:none}
+.grain{position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+.sans{font-family:"Noto Sans CJK SC",sans-serif}
+/* nav */
+.nav{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;padding:0 40px;z-index:50;
+ background:linear-gradient(180deg,rgba(10,10,12,.85),rgba(10,10,12,0))}
+.nav .brand{font-size:17px;letter-spacing:.32em;color:#F2E8D5;margin-right:auto;display:flex;align-items:center;gap:10px}
+.nav .brand i{font-style:normal;color:#D4AF6E;font-size:20px;letter-spacing:0}
+.nav .items{display:flex;gap:6px;align-items:center}
+.nav a{font-size:15px;letter-spacing:.14em;padding:8px 15px;border-radius:18px;color:#F2E8D5;opacity:.82;text-decoration:none;white-space:nowrap}
+.nav a.on{color:#D4AF6E;opacity:1;background:rgba(212,175,110,.10);box-shadow:inset 0 0 0 1px rgba(212,175,110,.55),0 0 18px rgba(212,175,110,.22)}
+.nav a.me{margin-left:14px;border-left:1px solid rgba(242,232,213,.18);border-radius:0;padding-left:20px}
+.nav .lang{margin-left:22px;font-size:12px;letter-spacing:.1em;opacity:.8;border:1px solid rgba(242,232,213,.3);padding:3px 9px;border-radius:10px}
+/* buttons with 灵光 */
+.btn{display:inline-flex;align-items:center;gap:8px;font-size:15px;letter-spacing:.14em;padding:11px 22px;border-radius:24px;
+ color:#0A0A0C;background:linear-gradient(180deg,#E6C68A,#D4AF6E 60%,#B8924F);position:relative;
+ box-shadow:0 0 0 1px rgba(255,240,204,.35) inset,0 0 22px rgba(212,175,110,.45),0 0 60px rgba(212,175,110,.15)}
+.btn.ghost{color:#F2E8D5;background:rgba(10,10,12,.55);box-shadow:inset 0 0 0 1px rgba(212,175,110,.55),0 0 14px rgba(212,175,110,.15)}
+.btn .qi{position:absolute;right:-6px;top:-8px;width:34px;height:22px}
+.link{font-size:14px;letter-spacing:.1em;color:#F2E8D5;opacity:.78;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(242,232,213,.35)}
+/* quiet chips */
+.chip{position:absolute;z-index:30;display:flex;align-items:center;gap:10px;font-size:14px;letter-spacing:.1em;color:#F2E8D5;
+ padding:8px 16px 8px 10px;border-radius:22px;background:rgba(10,10,12,.62);box-shadow:inset 0 0 0 1px rgba(242,232,213,.16);backdrop-filter:blur(6px)}
+.chip small{font-size:12px;opacity:.78;letter-spacing:.06em}
+.chip b{font-weight:500;color:#D4AF6E}
+.wxdot{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#7cc6a2,#469577 65%,#2b6550);color:#0A0A0C;
+ display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.bang{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f4d996,#D4AF6E 60%,#8a6a30);color:#0A0A0C;
+ display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;box-shadow:0 0 16px rgba(212,175,110,.75)}
+/* intro card */
+.intro{position:absolute;z-index:45;width:330px;padding:20px 22px 20px;border-radius:16px;background:rgba(12,12,14,.90);
+ box-shadow:inset 0 0 0 1px rgba(212,175,110,.45),0 20px 60px rgba(0,0,0,.6),0 0 40px rgba(212,175,110,.10);backdrop-filter:blur(10px)}
+.intro .k{font-size:12px;letter-spacing:.2em;color:#D4AF6E;display:flex;align-items:center;gap:8px}
+.intro h3{font-size:24px;font-weight:500;letter-spacing:.18em;margin:6px 0 4px}
+.intro .place{font-size:13px;opacity:.8;letter-spacing:.1em;margin-bottom:12px}
+.intro p{font-size:14.5px;line-height:1.75;opacity:.92}
+.intro .t{font-size:12px;letter-spacing:.18em;color:#D4AF6E;margin:14px 0 6px}
+.intro ul{list-style:none}
+.intro li{font-size:14px;line-height:1.7;padding-left:16px;position:relative;opacity:.92}
+.intro li::before{content:"";position:absolute;left:2px;top:10px;width:5px;height:5px;border-radius:50%;background:#D4AF6E;box-shadow:0 0 6px #D4AF6E}
+.intro .meta{font-size:12.5px;opacity:.78;margin:14px 0 14px;letter-spacing:.06em}
+/* hulu speech */
+.say{position:absolute;z-index:44;font-size:14.5px;line-height:1.65;color:#F2E8D5;padding:10px 16px;border-radius:14px;max-width:300px;
+ background:rgba(12,12,14,.82);box-shadow:inset 0 0 0 1px rgba(212,175,110,.35)}
+.say b{color:#D4AF6E;font-weight:500}
+.mini{position:absolute;z-index:40;font-size:12px;letter-spacing:.12em;opacity:.8}
+
+.panel{position:absolute;z-index:30;border-radius:18px;background:rgba(12,12,14,.78);box-shadow:inset 0 0 0 1px rgba(212,175,110,.35),0 30px 80px rgba(0,0,0,.5);backdrop-filter:blur(10px)}
+.steps{position:absolute;left:0;right:0;top:84px;display:flex;justify-content:center;gap:8px;z-index:40}
+.steps span{font-size:13px;letter-spacing:.1em;padding:5px 14px;border-radius:14px;opacity:.75;box-shadow:inset 0 0 0 1px rgba(242,232,213,.2)}
+.steps span.on{opacity:1;color:#0A0A0C;background:#D4AF6E;box-shadow:0 0 16px rgba(212,175,110,.4)}
+.steps span.done{opacity:.9;color:#D4AF6E;box-shadow:inset 0 0 0 1px rgba(212,175,110,.5)}
+.yang,.yin2{height:16px;margin:9px 0;position:relative}
+.yang{background:linear-gradient(180deg,#F0D28C,#D4AF6E 60%,#a8864a);border-radius:2px;box-shadow:0 0 14px rgba(212,175,110,.45)}
+.yin2::before,.yin2::after{content:"";position:absolute;top:0;bottom:0;width:43%;background:linear-gradient(180deg,#F0D28C,#D4AF6E 60%,#a8864a);border-radius:2px;box-shadow:0 0 14px rgba(212,175,110,.45)}
+.yin2::before{left:0}.yin2::after{right:0}
+.ghostl{height:16px;margin:9px 0;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(242,232,213,.18)}
+.cast-row{display:flex;align-items:center;gap:14px}
+.cast-row .lab{font-size:12.5px;opacity:.85;width:44px;text-align:right;letter-spacing:.06em}
+.cast-row .res{font-size:12.5px;opacity:.85;width:120px;letter-spacing:.04em}
+.mcard{width:320px;padding:22px;border-radius:16px;background:rgba(12,12,14,.84);box-shadow:inset 0 0 0 1px rgba(242,232,213,.18)}
+.mcard .ph{width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#3a3632 0 22%,transparent 23%),radial-gradient(ellipse 60% 44% at 50% 100%,#3a3632 0 98%,transparent 100%),#1c1b1a;box-shadow:inset 0 0 0 1px rgba(242,232,213,.2)}
+.tag{font-size:12px;letter-spacing:.08em;padding:2px 9px;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(242,232,213,.3);opacity:.9}
+
+.panel{border-radius:6px;background:linear-gradient(180deg,rgba(14,13,12,.78),rgba(10,10,12,.70));box-shadow:inset 0 0 0 1px rgba(242,232,213,.13),inset 0 1px 0 rgba(212,175,110,.55),0 30px 80px rgba(0,0,0,.45)}
+.mcard{border-radius:6px;box-shadow:inset 0 0 0 1px rgba(242,232,213,.14),inset 0 1px 0 rgba(212,175,110,.45)}
+
+.hx{display:flex;flex-direction:column-reverse;align-items:center}
+.hrow{position:relative;display:flex;align-items:center;height:34px}
+.hbar{position:relative;height:16px}
+.hbar i{position:absolute;top:0;bottom:0;border-radius:2px;background:linear-gradient(180deg,#F0D28C,#D4AF6E 60%,#a8864a);box-shadow:0 0 14px rgba(212,175,110,.45)}
+.hrow.mv .hbar i{background:linear-gradient(180deg,#FFF0C8,#E9C985 55%,#b8954f);box-shadow:0 0 20px rgba(246,221,160,.75),0 0 44px rgba(212,175,110,.35)}
+.hrow.mv::before{content:"";position:absolute;left:-14px;right:-14px;top:3px;bottom:3px;border-radius:4px;background:rgba(212,175,110,.09);box-shadow:inset 0 0 0 1px rgba(212,175,110,.35)}
+.mk{position:absolute;font-size:15px;line-height:1;color:#F6DDA0;text-shadow:0 0 8px rgba(212,175,110,.9);font-family:"Noto Sans CJK SC",sans-serif}
+.ylab{position:absolute;font-size:12.5px;opacity:.85;letter-spacing:.06em;white-space:nowrap}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;opacity:.9;letter-spacing:.04em}
+.legend b{color:#F6DDA0;font-weight:500}
+.yc{padding:14px 18px;border-left:2px solid #D4AF6E;background:rgba(212,175,110,.07)}
+.yc .k{font-size:12px;letter-spacing:.2em;color:#D4AF6E;margin-bottom:6px}
+.vt{writing-mode:vertical-rl;letter-spacing:.32em;color:#F2E8D5;text-shadow:0 2px 10px #000}
+.sealr{width:24px;height:24px;border-radius:3px;background:#9E2A22;color:#F6E7C4;font-size:14px;display:flex;align-items:center;justify-content:center}
+.note{position:absolute;z-index:32;font-size:12.5px;opacity:.82}
+
+.tiba{position:absolute;z-index:30;display:flex;flex-direction:column;align-items:center}
+.tiba .line{width:1px;height:46px;background:linear-gradient(180deg,transparent,rgba(212,175,110,.7))}
+.tiba .v{writing-mode:vertical-rl;font-size:24px;letter-spacing:.42em;padding:12px 0 6px;color:#F2E8D5;text-shadow:0 0 14px rgba(0,0,0,.8)}
+.tiba .sub{writing-mode:vertical-rl;font-size:13px;letter-spacing:.3em;opacity:.82;margin-top:4px}
+.tiba .yin{width:24px;height:24px;border-radius:3px;background:#9E2A22;color:#F6E7C4;font-size:14px;display:flex;align-items:center;justify-content:center;
+ box-shadow:inset 0 0 0 1px rgba(246,231,196,.35);margin-top:8px}
+.tiba.on .v{color:#D4AF6E;text-shadow:0 0 18px rgba(212,175,110,.6)}
+.tiba.on .line{background:linear-gradient(180deg,transparent,#F0D28C);box-shadow:0 0 10px #D4AF6E}
+
+.m .tiba .line{height:34px}.m .tiba .v{font-size:19px;letter-spacing:.34em;padding:8px 0 4px}.m .tiba .sub{font-size:12px;letter-spacing:.22em}
+.m .tiba .yin{width:22px;height:22px;font-size:13px}
+.pop{position:absolute;z-index:46;border-radius:8px;background:rgba(12,12,14,.92);box-shadow:inset 0 0 0 1px rgba(70,149,119,.6),inset 0 1px 0 rgba(212,175,110,.5),0 20px 60px rgba(0,0,0,.6);padding:18px 20px}
+.ex{font-size:12px;letter-spacing:.06em;color:#0A0A0C;background:#F2E8D5;border-radius:8px;padding:1px 8px;opacity:.9}
+.tourcard{position:absolute;z-index:62;width:430px;padding:22px 24px;border-radius:8px;background:rgba(12,12,14,.94);
+ box-shadow:inset 0 0 0 1px rgba(212,175,110,.55),0 24px 70px rgba(0,0,0,.6)}
+.tourcard .k{font-size:12px;letter-spacing:.2em;color:#D4AF6E;display:flex;justify-content:space-between;align-items:center}
+.tourcard .dots i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:6px;background:rgba(242,232,213,.3)}
+.tourcard .dots i.on{background:#D4AF6E;box-shadow:0 0 8px #D4AF6E}
+.tourcard h3{font-size:22px;font-weight:500;letter-spacing:.14em;margin:10px 0 8px}
+.tourcard p{font-size:14.5px;line-height:1.8;opacity:.93}
+
+.mnav{position:absolute;left:0;right:0;top:0;height:56px;display:flex;align-items:center;padding:0 16px;gap:10px;z-index:50;background:linear-gradient(180deg,rgba(10,10,12,.92),rgba(10,10,12,0))}
+.mnav .brand{font-size:15px;letter-spacing:.24em}.mnav .brand i{font-style:normal;color:#D4AF6E;margin-right:6px}
+.mnav .cur{font-size:13px;letter-spacing:.12em;color:#D4AF6E;padding:4px 12px;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(212,175,110,.55)}
+.mnav .menu{margin-left:auto;width:40px;height:40px;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(212,175,110,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.mnav .menu i{display:block;width:18px;height:1.5px;background:#D4AF6E}
+.tabs{position:absolute;left:12px;right:12px;bottom:14px;height:62px;border-radius:20px;z-index:50;display:flex;justify-content:space-around;align-items:center;
+ background:rgba(12,12,14,.88);box-shadow:inset 0 0 0 1px rgba(242,232,213,.14)}
+.tabs div{font-size:12px;letter-spacing:.06em;text-align:center;opacity:.82}.tabs div.on{color:#D4AF6E;opacity:1}
+.tabs div span{display:block;font-size:17px;margin-bottom:2px}
+.unused{width:96px;margin-left:-48px}.unused .s{width:54px;height:54px;font-size:25px;border-radius:12px}.unused .n{font-size:15px;margin-top:12px}.unused .d{font-size:12px}
+.unused.on .s{width:62px;height:62px;font-size:28px}
+html,body{width:390px;height:844px}.stage{width:390px;height:844px}</style></head><body><div class="stage"><div class="m" style="position:absolute;inset:0"><div class="mnav"><div class="brand"><i>道</i>DAORA</div><span class="cur">一事一问</span><div class="menu"><i></i><i></i><i></i></div></div><div class="bg" style="background-image:url(../../../my-space-room-v3/src/img/bg-ink-lake.jpg);background-size:auto 100%;background-position:40% 50%"></div><div class="veil" style="background:linear-gradient(180deg,rgba(10,10,12,.55),rgba(10,10,12,.35) 40%,rgba(10,10,12,.75))"></div><div class="grain"></div><div class="sans" style="position:absolute;left:16px;right:16px;top:64px;z-index:32;display:flex;justify-content:space-between;font-size:12.5px;opacity:.85"><span><span style="color:#D4AF6E">←</span> 摇卦</span><span>③ 卦象与卦意 · 3 / 5</span></div><div style="position:absolute;left:16px;right:16px;top:96px;z-index:32;display:flex;align-items:center;justify-content:space-between"><div style="text-align:center;width:150px"><div style="zoom:.76"><div style="position:relative;display:inline-block;padding:12px 26px;border-radius:6px;background:rgba(10,10,12,.55);box-shadow:inset 0 0 0 1px rgba(212,175,110,.3),0 0 80px rgba(212,175,110,.12)"><div class="hx"><div class="hrow"><div class="hbar" style="width:92px"><i style="left:0;right:0"></i></div></div><div class="hrow"><div class="hbar" style="width:92px"><i style="left:0;right:0"></i></div></div><div class="hrow mv"><div class="hbar" style="width:92px"><i style="left:0;right:0"></i></div><span class="mk" style="left:106px;top:9px">○</span></div><div class="hrow"><div class="hbar" style="width:92px"><i style="left:0;width:43.00%"></i><i style="right:0;width:43.00%"></i></div></div><div class="hrow"><div class="hbar" style="width:92px"><i style="left:0;width:43.00%"></i><i style="right:0;width:43.00%"></i></div></div><div class="hrow"><div class="hbar" style="width:92px"><i style="left:0;width:43.00%"></i><i style="right:0;width:43.00%"></i></div></div></div></div></div><div style="font-size:16px;letter-spacing:.14em;margin-top:8px">地天泰 ䷊</div><div class="sans" style="font-size:12px;opacity:.82">本卦 · 九三动 ○</div></div><div style="font-size:22px;color:#D4AF6E;margin-top:-60px">→</div><div style="text-align:center;width:150px"><div style="zoom:.76"><div style="position:relative;display:inline-block;padding:12px 26px;border-radius:6px;background:rgba(10,10,12,.55);box-shadow:inset 0 0 0 1px rgba(212,175,110,.3),0 0 80px rgba(212,175,110,.12)"><div class="hx"><div class="hrow"><div class="hbar" style="width:92px"><i style="left:0;right:0"></i></div></div><div class="hrow"><div class="hbar" style="width:92px"><i style="left:0;right:0"></i></div></div><div class="hrow mv"><div class="hbar" style="width:92px"><i style="left:0;width:43.00%"></i><i style="right:0;width:43.00%"></i></div></div><div class="hrow"><div class="hbar" style="width:92px"><i style="left:0;width:43.00%"></i><i style="right:0;width:43.00%"></i></div></div><div class="hrow"><div class="hbar" style="width:92px"><i style="left:0;width:43.00%"></i><i style="right:0;width:43.00%"></i></div></div><div class="hrow"><div class="hbar" style="width:92px"><i style="left:0;width:43.00%"></i><i style="right:0;width:43.00%"></i></div></div></div></div></div><div style="font-size:16px;letter-spacing:.14em;margin-top:8px;color:#D4AF6E">地泽临 ䷒</div><div class="sans" style="font-size:12px;opacity:.82">之卦 · 变化的去向</div></div></div><div class="panel" style="left:12px;right:12px;top:330px;padding:14px 18px;z-index:40"><div class="yc" style="padding:10px 12px;background:rgba(212,175,110,.12)"><div class="k sans">动爻 · 九三 <span style="color:#F6DDA0">○</span></div><div style="font-size:15px;letter-spacing:.04em;line-height:1.65">九三：无平不陂，无往不复。艰贞无咎。勿恤其孚，于食有福。</div></div><div style="font-size:14px;line-height:1.7;opacity:.94;margin-top:8px">没有一直平坦而不起坡的路，也没有只去不回的事。难的时候守住本分，就没有过失；不必担心诚意没人看见，日常的饮食起居里自有福分。</div><div class="yc" style="padding:10px 12px;margin-top:10px"><div class="k sans">之卦 · 临 · 仅作参考</div><div style="font-size:15px;letter-spacing:.06em">临：元亨，利贞。至于八月有凶。</div></div><div style="font-size:14px;line-height:1.7;opacity:.94;margin-top:8px">时间里会有变化，顺时留余地，不是预言。</div><div class="sans" style="font-size:12px;opacity:.85;margin-top:8px;line-height:1.6">1 爻动：读本卦这一爻的爻辞。（之卦卦辞仅作参考，非朱熹原法）</div><div class="sans" style="font-size:12px;opacity:.85;margin-top:4px"><b style="color:#F6DDA0;font-weight:500">○</b> 老阳动 · <b style="color:#F6DDA0;font-weight:500">×</b> 老阴动 · 无记号不变</div><span class="btn" style="width:100%;justify-content:center;margin-top:12px;font-size:14px;box-sizing:border-box">看看对你这件事怎么说 →</span></div><div style="position:absolute;left:178px;top:226px;z-index:41"><div class="hulu" style="position:relative;width:34px;height:45px"><div style="position:absolute;left:-7px;right:-7px;bottom:-3px;height:37px;background:radial-gradient(closest-side,rgba(212,175,110,.16),transparent);pointer-events:none"></div><img src="../../../my-space-room-v3/guide-hulu/hulu-idle.png" alt="" style="position:absolute;bottom:0;left:0;height:62px;width:29px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))"></div></div><div class="tabs"><div class=""><span>空</span>我的空间</div><div class="on"><span>问</span>一事一问</div><div class=""><span>盘</span>命盘</div><div class=""><span>卜</span>占卜</div><div class=""><span>⋯</span>更多</div></div></div></div></body></html>

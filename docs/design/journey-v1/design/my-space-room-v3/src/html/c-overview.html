@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0A0A0C;color:#F2E8D5;font-family:"Noto Serif CJK SC","Noto Serif SC",serif;overflow:hidden}
+.stage{position:relative;overflow:hidden;background:#0A0A0C}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.veil{position:absolute;inset:0;pointer-events:none}
+.grain{position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+.sans{font-family:"Noto Sans CJK SC",sans-serif}
+/* nav */
+.nav{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;padding:0 40px;z-index:50;
+ background:linear-gradient(180deg,rgba(10,10,12,.85),rgba(10,10,12,0))}
+.nav .brand{font-size:17px;letter-spacing:.32em;color:#F2E8D5;margin-right:auto;display:flex;align-items:center;gap:10px}
+.nav .brand i{font-style:normal;color:#D4AF6E;font-size:20px;letter-spacing:0}
+.nav .items{display:flex;gap:6px;align-items:center}
+.nav a{font-size:15px;letter-spacing:.14em;padding:8px 15px;border-radius:18px;color:#F2E8D5;opacity:.82;text-decoration:none;white-space:nowrap}
+.nav a.on{color:#D4AF6E;opacity:1;background:rgba(212,175,110,.10);box-shadow:inset 0 0 0 1px rgba(212,175,110,.55),0 0 18px rgba(212,175,110,.22)}
+.nav a.me{margin-left:14px;border-left:1px solid rgba(242,232,213,.18);border-radius:0;padding-left:20px}
+.nav .lang{margin-left:22px;font-size:12px;letter-spacing:.1em;opacity:.8;border:1px solid rgba(242,232,213,.3);padding:3px 9px;border-radius:10px}
+/* buttons with 灵光 */
+.btn{display:inline-flex;align-items:center;gap:8px;font-size:15px;letter-spacing:.14em;padding:11px 22px;border-radius:24px;
+ color:#0A0A0C;background:linear-gradient(180deg,#E6C68A,#D4AF6E 60%,#B8924F);position:relative;
+ box-shadow:0 0 0 1px rgba(255,240,204,.35) inset,0 0 22px rgba(212,175,110,.45),0 0 60px rgba(212,175,110,.15)}
+.btn.ghost{color:#F2E8D5;background:rgba(10,10,12,.55);box-shadow:inset 0 0 0 1px rgba(212,175,110,.55),0 0 14px rgba(212,175,110,.15)}
+.btn .qi{position:absolute;right:-6px;top:-8px;width:34px;height:22px}
+.link{font-size:14px;letter-spacing:.1em;color:#F2E8D5;opacity:.78;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(242,232,213,.35)}
+/* quiet chips */
+.chip{position:absolute;z-index:30;display:flex;align-items:center;gap:10px;font-size:14px;letter-spacing:.1em;color:#F2E8D5;
+ padding:8px 16px 8px 10px;border-radius:22px;background:rgba(10,10,12,.62);box-shadow:inset 0 0 0 1px rgba(242,232,213,.16);backdrop-filter:blur(6px)}
+.chip small{font-size:12px;opacity:.78;letter-spacing:.06em}
+.chip b{font-weight:500;color:#D4AF6E}
+.wxdot{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#7cc6a2,#469577 65%,#2b6550);color:#0A0A0C;
+ display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.bang{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f4d996,#D4AF6E 60%,#8a6a30);color:#0A0A0C;
+ display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;box-shadow:0 0 16px rgba(212,175,110,.75)}
+/* intro card */
+.intro{position:absolute;z-index:45;width:330px;padding:20px 22px 20px;border-radius:16px;background:rgba(12,12,14,.90);
+ box-shadow:inset 0 0 0 1px rgba(212,175,110,.45),0 20px 60px rgba(0,0,0,.6),0 0 40px rgba(212,175,110,.10);backdrop-filter:blur(10px)}
+.intro .k{font-size:12px;letter-spacing:.2em;color:#D4AF6E;display:flex;align-items:center;gap:8px}
+.intro h3{font-size:24px;font-weight:500;letter-spacing:.18em;margin:6px 0 4px}
+.intro .place{font-size:13px;opacity:.8;letter-spacing:.1em;margin-bottom:12px}
+.intro p{font-size:14.5px;line-height:1.75;opacity:.92}
+.intro .t{font-size:12px;letter-spacing:.18em;color:#D4AF6E;margin:14px 0 6px}
+.intro ul{list-style:none}
+.intro li{font-size:14px;line-height:1.7;padding-left:16px;position:relative;opacity:.92}
+.intro li::before{content:"";position:absolute;left:2px;top:10px;width:5px;height:5px;border-radius:50%;background:#D4AF6E;box-shadow:0 0 6px #D4AF6E}
+.intro .meta{font-size:12.5px;opacity:.78;margin:14px 0 14px;letter-spacing:.06em}
+/* hulu speech */
+.say{position:absolute;z-index:44;font-size:14.5px;line-height:1.65;color:#F2E8D5;padding:10px 16px;border-radius:14px;max-width:300px;
+ background:rgba(12,12,14,.82);box-shadow:inset 0 0 0 1px rgba(212,175,110,.35)}
+.say b{color:#D4AF6E;font-weight:500}
+.mini{position:absolute;z-index:40;font-size:12px;letter-spacing:.12em;opacity:.8}
+html,body{width:1920px;height:1580px}.stage{width:1920px;height:1580px}</style></head><body><div class="stage"><div style="padding:34px 40px"><div style="font-size:24px;letter-spacing:.2em">我的空间 v3 · C 山水留白 · 已定稿方向</div><div class="sans" style="font-size:13px;opacity:.82;margin:6px 0 22px">Holly 21 Nov 2026 14:54 选定 · 象牙金箔葫芦 · 五行为示例数据（木）· 师傅为占位 · 价格为 30 分钟固定价示例（£25–60）</div><div style="display:grid;grid-template-columns:repeat(4,440px);gap:22px"><div><img src="../../dir-c/home-1440.png" style="width:440px;display:block;border-radius:4px"><div style="font-size:13.5px;letter-spacing:.08em;margin-top:6px">首页 · 占卜介绍展开</div></div><div><img src="../../dir-c/low-day-1440.png" style="width:440px;display:block;border-radius:4px"><div style="font-size:13.5px;letter-spacing:.08em;margin-top:6px">低日「！」· 葫芦灵光云</div></div><div><img src="../../dir-c/good-day-1440.png" style="width:440px;display:block;border-radius:4px"><div style="font-size:13.5px;letter-spacing:.08em;margin-top:6px">好日 · 金线烟花 + 建议</div></div><div><img src="../../dir-c/good-day-reduced-1440.png" style="width:440px;display:block;border-radius:4px"><div style="font-size:13.5px;letter-spacing:.08em;margin-top:6px">好日 · 减少动态</div></div><div><img src="../../dir-c/wuxing-a-tint-1440.png" style="width:440px;display:block;border-radius:4px"><div style="font-size:13.5px;letter-spacing:.08em;margin-top:6px">五行 A · 山色染木（示例）</div></div><div><img src="../../dir-c/wuxing-b-seals-1440.png" style="width:440px;display:block;border-radius:4px"><div style="font-size:13.5px;letter-spacing:.08em;margin-top:6px">五行 B · 五行印 + 展开（示例）</div></div><div><img src="../../dir-c/wuxing-chip-states.png" style="width:440px;display:block;border-radius:4px"><div style="font-size:13.5px;letter-spacing:.08em;margin-top:6px">五行标签 · 默认 / 展开</div></div><div><img src="../../dir-c/tour-1-features-1440.png" style="width:440px;display:block;border-radius:4px"><div style="font-size:13.5px;letter-spacing:.08em;margin-top:6px">导览 1 · 浮动去处</div></div><div><img src="../../dir-c/tour-2-nav-1440.png" style="width:440px;display:block;border-radius:4px"><div style="font-size:13.5px;letter-spacing:.08em;margin-top:6px">导览 2 · 顶部导航</div></div><div><img src="../../dir-c/tour-3-minimap-1440.png" style="width:440px;display:block;border-radius:4px"><div style="font-size:13.5px;letter-spacing:.08em;margin-top:6px">导览 3 · 返回 + 境界图</div></div></div><div style="display:flex;gap:22px;margin-top:26px"><div><img src="../../dir-c/home-mobile-390.png" style="width:200px;display:block;border-radius:4px"><div style="font-size:13.5px;letter-spacing:.08em;margin-top:6px">手机 · 首页</div></div><div><img src="../../dir-c/home-mobile-390-intro.png" style="width:200px;display:block;border-radius:4px"><div style="font-size:13.5px;letter-spacing:.08em;margin-top:6px">手机 · 介绍底部弹层</div></div><div><img src="../../dir-c/low-day-mobile-390.png" style="width:200px;display:block;border-radius:4px"><div style="font-size:13.5px;letter-spacing:.08em;margin-top:6px">手机 · 低日</div></div><div><img src="../../dir-c/tour-mobile-390.png" style="width:200px;display:block;border-radius:4px"><div style="font-size:13.5px;letter-spacing:.08em;margin-top:6px">手机 · 导览 1</div></div></div></div></div></body></html>
