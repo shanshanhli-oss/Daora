@@ -23,7 +23,6 @@
  "welcome.birth": "Date and time of birth",
  "welcome.unknownTime": "I don't know the time",
  "welcome.place": "Place of birth",
- "welcome.placeError": "Please choose a valid place of birth",
  "welcome.timeLine": "Local time {local} · Beijing time {beijing}",
  "welcome.pillarsPreview": "Four Pillars preview · for reflection only",
  "welcome.privacy": "Your birthday and birthplace are only used to draw your chart. They are never made public.",

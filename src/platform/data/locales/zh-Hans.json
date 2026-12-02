@@ -23,7 +23,6 @@
  "welcome.birth": "出生日期 · 时辰",
  "welcome.unknownTime": "不清楚时辰",
  "welcome.place": "出生地",
- "welcome.placeError": "请选择一个有效的出生地",
  "welcome.timeLine": "当地时间 {local} · 北京时间 {beijing}",
  "welcome.pillarsPreview": "四柱预览 · 仅供参考",
  "welcome.privacy": "生日与出生地仅用于起盘，不会公开。",

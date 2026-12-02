@@ -415,3 +415,32 @@ html[data-journey-motion='reduce'] #platform *, html[data-journey-motion='reduce
   #platform[data-route='/space'] > .journey-guide[data-pose='idle'] { bottom: 225px; }
   #platform:has(dialog[data-tour]) > .journey-guide[data-pose='idle'] { inset: auto 7.5vw 14vh auto; }
 }
+
+#place-picker { min-width: 0; margin: 0; padding: 0; border: 0; }
+#place-picker legend { padding: 0; margin-block-end: .35rem; }
+.place-fields { display: grid; gap: .4rem; }
+.place-combo { position: relative; min-width: 0; }
+.place-combo[hidden], .place-combo ul[hidden], #place-summary[hidden] { display: none; }
+.place-combo label { display: block; font-size: .8rem; }
+.place-combo input, .exact-place input { width: 100%; }
+.place-combo ul {
+  position: absolute; z-index: 5; inset-inline: 0; top: calc(100% + 2px);
+  overflow: auto; overscroll-behavior: contain; max-height: 13rem;
+  padding: .15rem; margin: 0; list-style: none;
+  border: 1px solid #8e896e; border-radius: 6px;
+  background: #f6f0e1; color: #292b23; box-shadow: 0 .25rem .85rem #24291f35;
+  font-size: .83rem;
+}
+.place-combo [role="option"] { padding: .65rem; cursor: pointer; overflow-wrap: anywhere; }
+.place-combo [role="option"]:hover, .place-combo [aria-selected="true"] { background: #dbe6d8; }
+.place-status, #place-exact-status { display: block; font-size: .75rem; }
+#place-summary { display: block; margin-block: .45rem; padding: .45rem .6rem; border-radius: 6px; background: #4695771f; font-size: .8rem; }
+.exact-place { margin-block-start: .4rem; font-size: .78rem; }
+.exact-place .place-fields { margin-block: .45rem; }
+#place-error, #place-hint { margin-block: .4rem 0; font-size: .85rem; }
+#birth-clock > div + div { margin-block-start: .25rem; }
+#place-picker > .place-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+#place-picker > .place-fields > :last-child,
+#place-picker > .place-fields:not(:has(> .place-combo:nth-child(2):not([hidden]))) > :first-child { grid-column: 1 / -1; }
+#place-picker > .place-fields:has(> .place-combo:nth-child(2):not([hidden])) .place-combo:nth-child(-n + 2) ul { min-inline-size: 100%; inline-size: min(19rem, 76vw); }
+#place-picker > .place-fields .place-combo:nth-child(2) ul { inset-inline: auto 0; }

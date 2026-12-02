@@ -16,6 +16,8 @@ import { readingRules } from '../divination/reading-rules.js';
 import { HEXAGRAMS, TRIGRAMS } from '../divination/core.js';
 import { chartPage } from './chart.js';
 import { chartTerms, english, ganzhi, html, setLanguage, sharedTerms, t, tr } from './format.js';
+import { bindPlacePicker, pickedPlace, placePicker, promptForPlace, updatePlaceSummary } from './place-picker.js';
+import { placeTime } from './place-time.js';
 import { linSample } from './data/lin-sample.js';
 import { masters } from './data/masters-placeholder.json';
 import morning from './assets/s3-shanju-morning.png';
@@ -139,8 +141,6 @@ const presets = {
   },
 };
 let draft = state.input ?? {};
-let cityOptions = [];
-let geo;
 let timer;
 let cast;
 let castMeta;
@@ -188,16 +188,17 @@ function inputFor(data) {
 
 function capture(form) {
   const fields = new FormData(form);
-  const city = cityOptions.find((option) => String(option.id) === fields.get('city'));
+  const selection = pickedPlace(form);
   return {
     name: fields.get('name'),
     preset: draft.preset,
     date: fields.get('date'),
-    time: fields.get('time') || draft.time,
-    place: city?.name ?? fields.get('place'),
-    placeZh: city?.zh || fields.get('placeZh'),
-    timeZone: city?.tz || fields.get('timeZone'),
-    longitude: city?.lon ?? (fields.get('longitude') === '' ? null : Number(fields.get('longitude'))),
+    time: form.elements.time.value,
+    place: fields.get('place'),
+    placeZh: fields.get('placeZh'),
+    birthPlace: selection,
+    timeZone: fields.get('timeZone').trim() || selection?.tz || '',
+    longitude: fields.get('longitude') === '' ? null : Number(fields.get('longitude')),
     dstChoice: fields.get('dstChoice'),
     gender: fields.get('gender'),
     xinjiangClock: fields.get('xinjiangClock') || draft.xinjiangClock,
@@ -207,28 +208,46 @@ function capture(form) {
   };
 }
 
+function samplePlace(data) {
+  const beijing = data.preset === 'lin';
+  return {
+    mode: 'city', cityId: beijing ? '1816670' : '1796236',
+    name: data.place, zh: data.placeZh, tz: data.timeZone, lon: data.longitude,
+    lat: beijing ? 39.9042 : 31.2304, countryCode: 'CN', countryName: 'China', countryZh: '中国',
+    regionCode: beijing ? '22' : '23', regionName: data.place, regionZh: data.placeZh,
+  };
+}
+
+function welcomeFormData() {
+  const review = query().get('state');
+  const sample = { ...linSample, birthPlace: samplePlace(linSample), name: tr('示例·林小姐', 'Example · Ms Lin') };
+  if (review === 'empty') return {};
+  if (['filled', 'error', 'unknown'].includes(review) && !state.statement) {
+    return { ...sample, ...(review === 'error' ? { birthPlace: null, place: '', placeZh: '', timeZone: '' } : {}), unknownTime: review === 'unknown' };
+  }
+  return draft;
+}
+
 function welcome() {
   const review = query().get('state');
   const showStatement = review === 'statement' || (!review && !state.result && !state.statement && !reduced() && query().get('instant') !== '1');
   if (showStatement) return `<main id="main" class="scene welcome" style="--scene:url('${morning}')">${statement(review === 'statement')}</main>`;
-  const sample = { ...linSample, name: tr('示例·林小姐', 'Example · Ms Lin') };
-  const formData = review === 'empty' ? {} : ['filled', 'error', 'unknown'].includes(review) && !state.statement
-    ? { ...sample, ...(review === 'error' ? { place: '—', placeZh: '—', timeZone: 'Invalid' } : {}), unknownTime: review === 'unknown' }
-    : draft;
+  const formData = welcomeFormData();
   const { date, time, place, placeZh, timeZone, longitude, gender, unknownTime, useTrueSolar, ziRule } = formData;
   return `<main id="main" class="scene welcome" style="--scene:url('${morning}')">
     <section class="paper welcome-card"><p class="eyebrow">WELCOME</p><h1>${tr('树洞 · 清静空间 · 真人咨询', 'Reflection · Quiet space · Consultation')}</h1>
     <div class="welcome-hairline" aria-hidden="true"></div><p class="welcome-helper">${tr('先留下生日与昵称，开启属于你的空间。', 'Enter a birthday and nickname to open your space.')}</p>
-    <form id="birth-form" class="form-grid">
+    <form id="birth-form" class="form-grid" novalidate>
       <label class="wide">${t('welcome.nickname')}<input name="name" maxlength="60" value="${html(formData.name)}"></label>
       <fieldset class="birth-date-time wide"><legend>${tr('出生日期 · 时辰', 'Birth date · Time')}</legend>
       <span class="birth-display"><input name="date" type="date" aria-label="${tr('出生日期', 'Birth date')}" min="1800-01-01" max="2099-12-31" required value="${html(date)}"><span aria-hidden="true"></span></span>
       <span class="birth-display"><input name="time" type="time" aria-label="${tr('出生时间', 'Birth time')}" value="${html(time)}" ${unknownTime ? 'disabled' : 'required'}><span aria-hidden="true"></span></span></fieldset>
       <div id="xinjiang" class="wide"></div>
       <label class="wide check"><input name="unknownTime" type="checkbox" ${checked(unknownTime)}> ${t('welcome.unknownTime')}</label>
-      <label class="wide">${t('welcome.place')}<input id="city-search" type="search" placeholder="${tr('搜索城市', 'Find a city')}" value="${html(tr(placeZh || place, place))}" autocomplete="off"></label>
-      <div id="cities" class="wide"></div><input type="hidden" name="place" value="${html(place)}"><input type="hidden" name="placeZh" value="${html(placeZh)}">
-      <details class="wide welcome-settings"><!-- Engine controls are available for unusual birth times. --><summary>${tr('排盘设置', 'Chart settings')}</summary><div class="form-grid"><label class="wide">${tr('时区（IANA）', 'Time zone (IANA)')}<input name="timeZone" required value="${html(timeZone)}" placeholder="Europe/London"></label>
+      ${placePicker(formData.birthPlace, tr(placeZh || place, place))}
+      <input type="hidden" name="place" value="${html(place)}"><input type="hidden" name="placeZh" value="${html(placeZh)}">
+      <div class="wide" id="birth-clock" hidden aria-live="polite"></div>
+      <details class="wide welcome-settings"><!-- Engine controls are available for unusual birth times. --><summary>${tr('排盘设置', 'Chart settings')}</summary><div class="form-grid"><label class="wide">${tr('时区（IANA）', 'Time zone (IANA)')}<input name="timeZone" value="${html(timeZone)}" placeholder="Europe/London"></label>
       <label>${tr('经度', 'Longitude')}<input name="longitude" type="number" min="-180" max="180" step="any" value="${html(longitude)}"></label>
       <label>${tr('排运资料（选填）', 'Cycle direction (optional)')}<select name="gender">
       <option value="">${tr('暂不选择', 'Prefer not to say')}</option>
@@ -237,7 +256,6 @@ function welcome() {
       <label class="wide">${tr('子时规则', 'Late-night hour rule')}<select name="ziRule"><option value="same_day">${tr('晚子时不换日', 'Day changes at midnight')}</option>
       <option value="next_day" ${selected('next_day', ziRule)}>${tr('子时换日', 'Day changes at 23:00')}</option></select></label>
       </div></details>
-      <div class="wide" id="birth-clock" hidden></div>
       <div class="wide" id="clock-settings"></div>
       <div class="wide" id="birth-preview" aria-live="polite"></div>
       <button class="primary wide" type="submit">${state.result ? tr('保存生辰', 'Save birth details') : tr('进入我的空间', 'Enter My Space')}</button>
@@ -274,17 +292,12 @@ function updateBirth() {
   } else xinjiang.innerHTML = '';
   const preview = document.querySelector('#birth-preview');
   const clock = document.querySelector('#clock-settings');
-  const submit = form.querySelector('[type=submit]');
   const clockLine = document.querySelector('#birth-clock');
   clockLine.hidden = true;
-  submit.disabled = true;
-  if (!data.date || !data.timeZone || (!data.unknownTime && !data.time)) {
+  updatePlaceSummary(form);
+  if (!data.date || !data.place || !data.timeZone || (!data.unknownTime && !data.time)) {
     preview.textContent = '';
     clock.innerHTML = '';
-    return null;
-  }
-  if (document.querySelector('#city-search').value && !data.place) {
-    preview.textContent = t('welcome.placeError');
     return null;
   }
   if (data.useTrueSolar && data.longitude === null) {
@@ -304,15 +317,17 @@ function updateBirth() {
     } else if (result.status === 'nonexistent') {
       clock.innerHTML = `<p>${tr(gapCopy.zh, gapCopy.en)} ${clockReassurance(result, english)}</p>`;
     } else clock.innerHTML = '';
-    clockLine.hidden = false;
-    const offset = result.meridian / 3600;
-    const clockTime = result.solar?.slice(11) || result.standard.slice(11);
-    clockLine.textContent = `${tr('时区', 'Time zone')} UTC${offset >= 0 ? '+' : ''}${offset}${data.unknownTime ? '' : ` · ${data.useTrueSolar ? tr('真太阳时', 'Local solar time') : tr('所用标准时', 'Standard time used')} ${clockTime}`}`;
+    updatePlaceSummary(form, data.unknownTime || result.status === 'nonexistent' ? null : result);
+    const conversion = placeTime({ ...live, place: [live.placeZh || live.place, live.place] }, result);
+    clockLine.innerHTML = `
+      ${conversion ? `<div>${html(tr(conversion.zh, conversion.en))}</div>` : ''}
+      ${conversion && data.useTrueSolar && result.solar ? `<div>${tr('真太阳时', 'Local solar time')} ${result.solar.slice(11)}</div>` : ''}
+      ${conversion?.chinaDst ? `<div>${tr('当时中国实行夏令时，已按标准时 UTC+8 换算。', 'China observed daylight saving time then. Beijing time is shown at UTC+8.')}</div>` : ''}`;
+    clockLine.hidden = !conversion;
     preview.innerHTML = `<small>${t('welcome.pillarsPreview')}</small><div class="welcome-pillars">${Object.values(result.chart.pillars).map((value, index) => `<div><small>${tr(['年','月','日','时'][index], ['Year','Month','Day','Hour'][index])}</small><strong>${ganzhi(value)}</strong></div>`).join('')}</div>`;
-    submit.disabled = !form.checkValidity();
     return result;
   } catch {
-    preview.textContent = t('welcome.placeError');
+    preview.textContent = tr('请检查出生日期、时间和时区。', 'Check the birth date, time and time zone.');
     return null;
   }
 }
@@ -743,7 +758,12 @@ function render() {
   }
   if (path === '/') animateOpening(root.querySelector('#opening'), reduced());
   if (path === '/welcome') {
-    updateBirth();
+    const form = root.querySelector('#birth-form');
+    if (form) {
+      bindPlacePicker(form, welcomeFormData().birthPlace, updateBirth);
+      if (query().get('state') === 'error') promptForPlace(form);
+      updateBirth();
+    }
     const node = root.querySelector('.statement');
     if (node && query().get('state') !== 'statement') typeStatement(node, finishStatement);
   }
@@ -841,7 +861,7 @@ root.addEventListener('click', (event) => {
     });
   }
   if (preset) {
-    draft = { ...presets[preset], ...(preset === 'lin' ? { name: tr('示例·林小姐', 'Example · Ms Lin') } : {}) };
+    draft = { ...presets[preset], birthPlace: samplePlace(presets[preset]), ...(preset === 'lin' ? { name: tr('示例·林小姐', 'Example · Ms Lin') } : {}) };
     render();
   }
   if (tab) {
@@ -1094,25 +1114,9 @@ root.addEventListener('pointerout', (event) => {
   if (event.target.closest('[data-cycle]'))
     root.querySelectorAll('.paired').forEach((node) => node.classList.remove('paired'));
 });
-root.addEventListener('input', async (event) => {
+root.addEventListener('input', (event) => {
   const field = event.target;
-  if (field.id === 'city-search') {
-    field.form.elements.place.value = '';
-    field.form.elements.placeZh.value = '';
-    cityOptions = [];
-    document.querySelector('#cities').innerHTML = '';
-    const entered = field.value.trim().toLowerCase();
-    if (!entered) return;
-    geo ||= await import('../geo.js');
-    if (!field.isConnected || field.value.trim().toLowerCase() !== entered) return;
-    cityOptions = geo.searchWorldCities(entered);
-    document.querySelector('#cities').innerHTML = cityOptions.length
-      ? `<label>${tr('选择城市', 'Choose a city')}<select name="city"><option value="">—</option>
-      ${cityOptions.map((city) => `<option value="${city.id}">${html(tr(city.zh || city.name, city.name))} · ${html(city.tz)}</option>`).join('')}</select></label>`
-      : '';
-    return;
-  }
-  if (field.form?.id === 'birth-form') updateBirth();
+  if (field.form?.id === 'birth-form' && field.name) updateBirth();
   if (field.name === 'question') document.querySelector('#question-count').textContent = `${field.value.length} / 60`;
   if (field.id === 'glossary-search')
     root.querySelectorAll('[data-search]').forEach((item) => {
@@ -1127,17 +1131,6 @@ root.addEventListener('change', (event) => {
     render();
     root.querySelector(`#masters-filters [name="${field.name}"]`).focus();
   }
-  if (field.name === 'city') {
-    const city = cityOptions.find((option) => String(option.id) === field.value);
-    if (city) {
-      draft = capture(field.form);
-      field.form.elements.place.value = city.name;
-      field.form.elements.placeZh.value = city.zh || city.name;
-      field.form.elements.timeZone.value = city.tz;
-      field.form.elements.longitude.value = city.lon;
-      updateBirth();
-    }
-  }
   if (field.dataset.action === 'monochrome') {
     state.monochrome = field.checked;
     document.querySelector('.chart-page').classList.toggle('mono', field.checked);
@@ -1149,6 +1142,12 @@ root.addEventListener('submit', (event) => {
   const form = event.target;
   const fields = new FormData(form);
   if (form.id === 'birth-form') {
+    if (!form.elements.place.value) {
+      form.querySelector(promptForPlace(form)).focus();
+      return;
+    }
+    if (!form.elements.longitude.validity.valid) form.querySelector('.welcome-settings').open = true;
+    if (![form.elements.date, form.elements.time, form.elements.longitude].every((field) => field.reportValidity())) return;
     const result = updateBirth();
     if (!result) return;
     const returning = Boolean(state.result);
