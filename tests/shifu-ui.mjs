@@ -2,42 +2,13 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { chromium } from 'playwright';
+import { approvedWidths, cases, prepareFrame } from './shifu-frames.mjs';
 
 const base = process.env.SHIFU_URL || 'http://127.0.0.1:4173/Daora/shifu.html';
 const shotDir = process.env.SHIFU_SCREENSHOTS;
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: true });
-const cases = [
-  ['hub-client', 'hub'],
-  ['hub-shifu', 'hub', 'role=shifu'],
-  ['precall-1-testing', 'precall', 'demo=testing'],
-  ['precall-2-ready-billing', 'precall', 'demo=billing'],
-  ['precall-3-failed', 'precall', 'demo=failed'],
-  ['room-client', 'room', 'demo=billing&marks=1'],
-  ['room-shifu', 'room', 'role=shifu&demo=billing&marks=1'],
-  ['media-switcher', 'media', 'demo=billing'],
-  ['translation-toggle', 'translation-preview', 'demo=billing'],
-  ['annotation-sync', 'annotation', 'role=shifu&demo=billing&marks=1'],
-  ['translation-mine', 'translation', 'demo=billing&both=0'],
-  ['translation-both', 'translation', 'role=shifu&demo=billing&both=1'],
-  ['feedback-1-form', 'feedback'],
-  ['feedback-2-statuses', 'feedback-status', 'status=under-review'],
-  ['report-1-form-shifu', 'report', 'role=shifu&demo=billing&marks=1'],
-  ['report-2-statuses', 'report-status', 'role=shifu&status=restricted'],
-  ['report-3-user-notice', 'notice', 'status=reminder'],
-  ['consent-settings', 'consent'],
-];
 const forbidden =
   /能量|\benergy\b|[%％]|准确|精准|灵验|accuracy|accurate|guarantee|保证|一定会|厄运|灾|违规|处罚|torii|鸟居|sakura|樱|kimono|和服|shinto|神社|katana|zen garden|枯山水|[\u3040-\u30ff]/iu;
-const approvedWidths = {
-  'media-switcher': [1440],
-  'translation-toggle': [1440],
-  'annotation-sync': [1440],
-  'translation-mine': [390],
-  'translation-both': [390],
-  'feedback-2-statuses': [1440],
-  'report-2-statuses': [1440],
-  'report-3-user-notice': [390],
-};
 const axeTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 const action = (page, name) => page.locator(`[data-action="${name}"]`);
 const stages = (page, stage) => page.locator(`[data-billing="${stage}"]`);
@@ -61,6 +32,9 @@ try {
           if (message.type() === 'error') errors.push(message.text());
         });
         for (const [name, route, query = ''] of cases) {
+          const capture = shotDir && lang === 'zh-Hans' && reducedMotion === 'reduce' &&
+            (approvedWidths[name] ?? [1440, 390]).includes(width);
+          if (capture) await page.clock.setFixedTime(new Date('2026-11-28T19:42:32Z'));
           await page.goto(`${base}?lang=${lang}&${query}#${route}`);
           await page.locator('main:visible').last().waitFor();
           await page.evaluate(() =>
@@ -75,6 +49,23 @@ try {
                 .map((animation) => animation.finished),
             ),
           );
+          if (lang === 'zh-Hans' && reducedMotion === 'reduce') {
+            const typography = await page.evaluate(async () => {
+              await document.fonts.ready;
+              const overWeight = [...document.querySelectorAll('#shifu *')].filter((element) =>
+                element.checkVisibility({ checkVisibilityCSS: true, checkOpacity: true }) &&
+                [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim()) &&
+                Number(getComputedStyle(element).fontWeight) > 500,
+              );
+              const faces = [...document.fonts].filter((face) => face.family === 'Shifu Noto Serif SC');
+              return {
+                overWeight: overWeight.map((element) => element.textContent.trim()),
+                loaded: faces.some((face) => face.status === 'loaded'),
+              };
+            });
+            assert.deepEqual(typography.overWeight, [], name);
+            assert.ok(typography.loaded, `${name} did not load Shifu Noto Serif SC`);
+          }
           assert.equal(await page.locator('html').getAttribute('lang'), lang);
           assert.ok(
             await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
@@ -122,10 +113,11 @@ try {
             `${name} ${lang} ${width}`,
           );
           scans++;
-          if (shotDir && lang === 'zh-Hans' && reducedMotion === 'reduce' && (approvedWidths[name] ?? [1440, 390]).includes(width)) {
-            const frameOnly = ['room', 'translation', 'notice'].includes(route) ||
+          if (capture) {
+            await prepareFrame(page, route, query);
+            const fixedViewport = ['room', 'translation', 'notice'].includes(route) ||
               (width === 1440 && ['precall', 'feedback', 'report'].includes(route));
-            await page.screenshot({ path: `${shotDir}/${name}-${width}.png`, fullPage: !frameOnly });
+            await page.screenshot({ path: `${shotDir}/${name}-${width}.png`, fullPage: !fixedViewport });
           }
         }
         await context.close();

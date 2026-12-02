@@ -1,3 +1,27 @@
+@font-face {
+  font-family: 'Shifu Noto Serif SC';
+  src: url('./fonts/noto-serifsc-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Shifu Noto Serif SC';
+  src: url('./fonts/noto-serifsc-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'EB Garamond';
+  src: url('./fonts/eb-garamond-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'EB Garamond';
+  src: url('./fonts/eb-garamond-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
 :root {
   color-scheme: dark;
   --black: #0a0a0c;
@@ -6,7 +30,7 @@
   --paper: #f2e8d5;
   --muted: #c2b69f;
   --edge: #514738;
-  font-family: 'Noto Serif CJK SC', 'Songti SC', 'EB Garamond', Georgia, serif;
+  font-family: 'Shifu Noto Serif SC', serif;
 }
 * {
   box-sizing: border-box;
@@ -835,18 +859,6 @@ legend {
     font-size: 10px;
   }
 }
-@font-face {
-  font-family: 'DAORA Noto Serif';
-  src: url('../landing/fonts/noto-serif-sc-500.woff2') format('woff2');
-  font-weight: 500;
-  font-display: swap;
-}
-h1,
-h2,
-h3,
-.board strong {
-  font-family: 'DAORA Noto Serif', 'Noto Serif CJK SC', 'Songti SC', Georgia, serif;
-}
 .gold-ink {
   color: var(--gold);
 }
@@ -1082,7 +1094,7 @@ h3,
 .en-label {
   color: var(--muted);
   font-family: 'EB Garamond', Garamond, Georgia, serif;
-  font-size: 0.84em;
+  font-size: 0.86em;
   font-weight: 400;
   letter-spacing: normal;
 }
@@ -2717,4 +2729,272 @@ h3 { font-size: 18px; letter-spacing: .1em; }
   .mark-full { display: none; }
   .mark-short { display: inline; }
   .mark-day-stem .mark-tag { left: calc(100% + 3px); }
+}
+
+/* Approved variant layouts */
+.mobile-current, .privacy-app-bar, .hub-lede-mobile, .mobile-chart-title, .mobile-chat-count {
+  display: none;
+}
+
+.en-label { letter-spacing: .02em; }
+:is(.consent-card, .hub-lede-desktop) .en-label { opacity: .85; }
+.guide { position: static; margin-top: 12px; }
+@media (min-width: 721px) {
+  .privacy-sheet > .guide, .feedback-sheet > .guide, .precall-sheet > .guide { display: none; }
+}
+.hub-sheet { position: relative; }
+.hub-sheet > .guide { position: absolute; left: -118px; top: 694px; bottom: auto; }
+.hub-sheet > .guide span { max-width: 142px; }
+.master-hub > .guide { position: static; }
+.materials .card > small { display: block; }
+
+.consent-card .switch { margin-top: 0; align-items: start; }
+.consent-card .switch > span { font-size: 18px; color: var(--gold); }
+.consent-card section > p { margin: 4px 0 14px; font-size: 14px; line-height: 1.75; }
+.consent-card section h3 { margin: 0; font-size: 15px; }
+.consent-card .privacy-legal { margin-bottom: 0; }
+
+.double-ring, .jade-underline { fill: none; stroke: currentColor; }
+.double-ring { width: 68px; border: 0; box-shadow: none; }
+.jade-underline { width: 70%; inset: auto auto -5px 15%; height: auto; border: 0; transform: none; stroke-width: 2; stroke-linecap: round; }
+.cloud-ring { width: 75px; stroke-width: 2; }
+.annotation-bar button[aria-pressed='true'] { background: #5fb394; color: #0a0a0c; }
+
+.precall-billing .test-ring .ring { width: 220px; height: 220px; border-width: 7px; }
+.precall-billing .test-ring [data-clock] { font-size: 60px; }
+.precall-billing .test-status h2 { margin-top: 4px; }
+.precall-billing .test-video .tile { min-height: 232px; }
+.precall-billing .media-options .en-label { display: none; }
+.precall-billing .billing-line { margin-top: 15px; }
+
+:is(#feedback-form, #report-form) .choice {
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #f2e8d523;
+  border-radius: 10px;
+}
+:is(#feedback-form, #report-form) .choice:has(input:checked) {
+  border-color: var(--gold);
+  background: #d4af6e15;
+}
+:is(#feedback-form, #report-form) .choice input {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin: 3px 0 0;
+  border: 1px solid #f2e8d576;
+  border-radius: 4px;
+}
+:is(#feedback-form, #report-form) .choice input:checked {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #0a0a0c;
+}
+:is(#feedback-form, #report-form) .choice input:checked::after { content: '✓'; line-height: 1; }
+#report-form .evidence-box { background: #0a0a0c9c; }
+#report-form .evidence-box p { margin: 5px 0; font-size: 13px; }
+
+@media (max-width: 1270px) {
+  .hub-sheet > .guide { position: static; }
+}
+
+@media (min-width: 721px) {
+  .precall-sheet:has(.precall-billing) { max-width: 1200px; }
+  .precall-sheet:has(.precall-billing) h1 { font-size: 30px; }
+  .precall-sheet:has(.precall-billing) > .guide { display: none; }
+}
+
+@media (max-width: 720px) {
+  .hub-lede-mobile, .mobile-chart-title { display: block; }
+  .hub-lede-desktop, .desktop-chart-title { display: none; }
+  .platform-top { display: flex; min-height: 55px; gap: 10px; }
+  .platform-top > [data-action='language'] { display: none; }
+  .platform-top .mobile-current {
+    display: inline-flex;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px #d4af6e90;
+    color: var(--gold);
+    padding: 3px 10px;
+    font-size: 12.5px;
+    letter-spacing: .1em;
+  }
+  .platform-top .platform-menu { margin-left: auto; }
+  [data-route='consent'] > .platform-top { display: none; }
+  .privacy-app-bar { display: flex; justify-content: flex-start; gap: 13px; min-height: 54px; }
+  .privacy-app-bar > a { font-size: 24px; text-decoration: none; }
+  .privacy-app-bar > span { font-size: 17px; }
+  .privacy-sheet > :is(h1, .eyebrow) { display: none; }
+  .privacy-sheet .pair { display: block; }
+  .privacy-sheet .consent-card { padding: 16px; }
+  .privacy-sheet .consent-card section > p { font-size: 13px; line-height: 1.55; }
+  .privacy-sheet .consent-card section h3 { font-size: 14px; }
+  .privacy-sheet .consent-card .switch > span { font-size: 15px; }
+
+  .top-room { min-height: 54px; gap: 9px; }
+  .top-room .timer [data-clock] { font-size: 16px; }
+  .mobile-session { font-size: 14.5px; }
+  .mobile-session small { font-size: 11px; }
+  .mobile-sync { font-size: 11px; }
+  .mobile-sync[data-sync='synced']::before { content: '●'; padding-right: 6px; color: var(--jade); }
+  .live .chart { min-height: 300px; }
+  .live .annotation-footer { justify-content: center; }
+  .live .annotation-bar { flex: none; }
+  .double-ring { width: 44px; box-shadow: none; }
+  .cloud-ring { width: 52px; }
+  .live .mark-day-stem .mark-tag { display: none; }
+  .mark-month-branch .mark-tag { left: calc(100% + 1px); top: calc(100% + 1px); bottom: auto; }
+  .mark-current-cycle .mark-tag { bottom: -11px; }
+  .live .controls .round-control > span { width: 40px; height: 40px; }
+  .live .controls .end > span { width: 46px; }
+  .live .controls .media-options button { padding: 5px 6px; }
+  .live .controls .media-options button .en-label { display: none; }
+  .live .room-grid .chat { min-height: 130px; }
+  .live .room-grid .chat > .split { gap: 5px; }
+  .live .room-grid .chat > .split .record-download { display: none; }
+  .live .room-grid .chat > .split h2 > .en-label { display: none; }
+  .mobile-chat-count { display: inline; margin-left: 4px; font-size: 10px; }
+
+  .precall-billing .test-ring .ring { width: 116px; height: 116px; border-width: 5px; }
+  .precall-billing .test-ring [data-clock] { font-size: 32px; }
+  .precall-billing .test-video .tile { min-height: 124px; }
+  .precall-billing :is(.checks, .test-status) > h2 { display: none; }
+  .report-sheet .choice { padding: 7px 10px; }
+  #feedback-form .choice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+button:is(.gold, [aria-pressed="true"]) .en-label { opacity: .85; }
+
+.room-last-message, .mobile-report, .billing-title-mobile,
+.control-menu .round-control svg + svg { display: none; }
+
+@media (min-width: 1280px) {
+  .hub-sheet:not(.master-hub) { margin-left: calc((100vw - 1440px) / 2 + 205px); padding-top: 65px; }
+  .hub-sheet:not(.master-hub) .agenda { margin-top: 32px; }
+  .hub-sheet:not(.master-hub) .hub-section { margin-top: 31px; font-size: 18px; }
+  .hub-sheet:not(.master-hub) .agenda-actions button { min-height: 45px; padding: 9px 23px; font-size: 15px; }
+  .hub-sheet:not(.master-hub) .agenda-actions .gold { min-width: 223px; }
+  .hub-sheet:not(.master-hub) .agenda-actions button:not(.gold) { min-width: 134px; }
+  .hub-sheet > .guide { left: -181px; align-items: flex-start; }
+  .hub-sheet > .guide span { max-width: 216px; }
+  .master-hub > .guide { display: none; }
+}
+@media (min-width: 721px) {
+  .precall-sheet:has(.precall-billing) { max-width: 1188px; padding-top: 24px; }
+  .precall-sheet:has(.precall-billing) h1 { font-size: 24px; }
+  .precall-billing .test-video .tile { min-height: 280px; }
+  .precall-billing .test-actions button { justify-self: center; min-height: 45px; padding-inline: 20px; font-size: 15px; }
+  .precall-billing .test-ring .ring { margin-top: 0; }
+}
+@media (max-width: 720px) {
+  .live .chart { box-sizing: border-box; }
+  .live .chart > header strong { font-size: 13px; font-weight: 400; }
+  .live .board .pillar-gods td { padding-bottom: 19px; }
+  .live .board .pillar-stems td { height: 54px; }
+  .live .pillar-glyph { line-height: 1.2; }
+  .live .room-grid .chat > .split .download,
+  .live .room-grid .chat .bubbles,
+  .live .chat form { display: none; }
+  .live .chat .room-last-message {
+    display: block;
+    grid-column: 1 / -1;
+    margin: 0;
+    font: 13.5px/1.55 'EB Garamond', 'Shifu Noto Serif SC', serif;
+  }
+  .live .room-last-message:empty { display: none; }
+  .room-last-message span { opacity: .65; }
+  .live .controls { justify-content: space-between; gap: 6px; }
+  .live .controls .media-options button { font-size: 12.5px; }
+  .live .controls .control-menu .round-control svg:first-child { display: none; }
+  .live .controls .control-menu .round-control svg + svg { display: block; }
+  .live .controls > [data-action='report'] { display: none; }
+  .live .controls .mobile-report { display: block; }
+  .room-tools .tool-label, .room-tools > small,
+  .room-tools .toolbar .en-label { display: none; }
+  .room-tools .toolbar button { font-size: 12px; }
+
+  [data-route='precall'] .top > .brand { display: none; }
+  [data-route='precall'] .top-title { font-size: 14px; }
+  .precall-sheet:has(.precall-billing) { padding-top: 12px; }
+  .billing-title-desktop { display: none; }
+  .billing-title-mobile { display: block; }
+  .precall-billing .checks .check { min-height: 42px; }
+  .precall-billing .test-actions button { min-height: 45px; font-size: 15px; }
+  .precall-billing .test-actions > small { display: none; }
+  .precall-billing .test-rule .en-label { display: none; }
+
+  [data-route='feedback'] > .top .brand, [data-route='feedback'] > .top .chip,
+  .feedback-sheet > .eyebrow { display: none; }
+  [data-route='feedback'] .feedback-sheet { padding-top: 12px; }
+  .feedback-sheet h1 { font-size: 20px; }
+  .feedback-sheet #feedback-form { padding: 0; border: 0; background: transparent; box-shadow: none; }
+  #feedback-form .choice-grid { grid-template-columns: 1fr; }
+  :is(#report-form, #feedback-form) .choice { min-height: 67px; font-size: 15px; }
+  .report-sheet > h1 { font-size: 19px; }
+  .report-sheet > p { font-size: 13px; }
+  #report-form .evidence-box { padding: 12px; }
+}
+
+@media (max-width: 720px) {
+  .hub-sheet:not(.master-hub) .agenda-actions { flex-direction: column; align-items: flex-start; }
+  .hub-sheet:not(.master-hub) .agenda-actions small { flex-basis: auto; }
+  .privacy-sheet .consent-card { padding: 20px; }
+  .consent-card section { border-top: 1px solid var(--edge); padding-top: 10px; }
+  .consent-card section > p .en-line { margin-top: 7px; }
+  .notice-sheet > h1 .en-line { display: none; }
+}
+@media (max-width: 720px) {
+  .master-hub .master-hub-lede { display: none; }
+  .master-hub .available { position: absolute; right: 18px; top: 1px; margin: 0; font-size: 11px; }
+  .master-hub .available .en-label { display: none; }
+  .master-hub .pair > div > .card:first-child > h2 { display: none; }
+  .master-hub h1 { font-size: 28px; }
+  [data-route='hub']:has(.master-hub) > .tools { padding: 5px 16px; }
+  [data-route='hub']:has(.master-hub) > .tools :is(small, .tool-label, .en-label) { display: none; }
+  [data-route='hub']:has(.master-hub) > .tools .toolbar { flex: 1; justify-content: space-between; }
+}
+
+#shifu .sample-mark svg { height: auto; }
+#shifu .double-ring { width: 68px; }
+#shifu .cloud-ring { width: 75px; }
+#shifu .jade-underline { width: 70%; }
+.room-last-message:empty { display: none; }
+@media (max-width: 720px) {
+  #shifu .double-ring { width: 44px; }
+  #shifu .cloud-ring { width: 52px; }
+}
+
+.reminder-notice h1 { font-size: 20px; }
+.reminder-notice > small { display: block; margin-top: 12px; }
+.notice-understood {
+  display: inline-block;
+  color: #0a0a0c;
+  background: linear-gradient(#f6db9b, #bd8e45);
+  padding: 9px 14px;
+  border-radius: 20px;
+  text-decoration: none;
+}
+.notice-understood .en-label { color: inherit; }
+@media (max-width: 720px) {
+  [data-route='notice'] > .top .actions { display: none; }
+  .notice-sheet { padding-top: 22px; }
+  .reminder-notice { padding: 20px; }
+  .reminder-notice .en-line { margin-top: 9px; }
+  .reminder-notice p { line-height: 1.75; }
+  .reminder-notice button { margin-top: 7px; }
+  .report-sheet > h1 { margin: 0 0 22px; }
+  .report-sheet > p { margin-bottom: 15px; }
+  #report-form { padding-top: 14px; }
+  [data-route='precall'] .top .mobile-back { display: block; font-size: 23px; }
+  [data-route='precall'] .top .mobile-session { display: grid; margin-right: auto; }
+  [data-route='precall'] .top-title { display: none; }
+  [data-route='precall'] .top .timer [data-clock] { font-size: 16px; }
+  [data-route='precall'] .top .timer small { display: none; }
+  .precall-sheet:has(.precall-billing) { padding-top: 18px; }
+}
+
+@media (min-width: 721px) {
+  .failed-privacy .chip { display: none; }
 }

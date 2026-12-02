@@ -7,7 +7,7 @@ import { report, evidence } from './report.js';
 import { rules } from './rules.js';
 import { realtime } from './realtime/index.js';
 import { mockTranslation, samples } from './translation/index.js';
-import { render, chartForDownload, marks, bubbles, syncCopy, clock, stamp, fee, names, mediaNames } from './views.js';
+import { render, chartForDownload, marks, bubbles, roomMessage, syncCopy, clock, stamp, fee, names, mediaNames } from './views.js';
 
 const root = document.querySelector('#shifu');
 const params = new URLSearchParams(location.search);
@@ -239,6 +239,8 @@ function sendMark(mark) {
 function appendChat(line) {
   if (state.messages.some(({ id }) => id === line.id)) return;
   state.messages.push(line);
+  const peek = root.querySelector('.room-last-message');
+  if (peek) peek.innerHTML = roomMessage(state);
   const list = root.querySelector('.bubbles');
   if (list) {
     list.innerHTML = bubbles(state);
