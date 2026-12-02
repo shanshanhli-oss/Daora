@@ -19,8 +19,8 @@ export const PLACE_DATASET = {
   note: raw.note,
 };
 
-const countries = raw.countries.map((row) => ({ code: row.c, name: row.n, zh: row.z || row.n }));
-const regions = raw.regions.map((row) => ({ country: row.c, code: row.r, name: row.n, zh: row.z || '' }));
+const countries = raw.countries.map((row) => ({ code: row.c, name: row.n, zh: row.z || row.n, pinyin: row.p }));
+const regions = raw.regions.map((row) => ({ country: row.c, code: row.r, name: row.n, zh: row.z || '', pinyin: row.p }));
 const cities = raw.cities.map((row) => ({
   id: row[0],
   country: row[1],
@@ -31,10 +31,15 @@ const cities = raw.cities.map((row) => ({
   lat: row[6],
   lon: row[7],
   tz: raw.tz[row[8]],
+  prefectureZh: row[9],
+  prefecture: row[10],
+  population: row[11] || 0,
+  pinyin: row[12],
 }));
 
 const countryByCode = new Map(countries.map((country) => [country.code, country]));
 const regionsByCountry = new Map();
+const regionByCode = new Map(regions.map((region) => [`${region.country}.${region.code}`, region]));
 for (const region of regions) {
   const list = regionsByCountry.get(region.country) || [];
   list.push(region);
@@ -50,7 +55,7 @@ for (const city of cities) {
 }
 
 function fold(value) {
-  return String(value || '').trim().toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+  return String(value || '').trim().toLowerCase().normalize('NFD').replace(/[\p{Diacritic}\s]/gu, '');
 }
 
 function rank(query, fields) {
@@ -74,7 +79,7 @@ function take(items, query, fieldsOf, limit) {
     const score = rank(query, fieldsOf(item));
     if (score < 9) found.push({ item, score });
   }
-  found.sort((a, b) => a.score - b.score || fieldsOf(a.item)[0].localeCompare(fieldsOf(b.item)[0]));
+  found.sort((a, b) => a.score - b.score || (b.item.population || 0) - (a.item.population || 0) || fieldsOf(a.item)[0].localeCompare(fieldsOf(b.item)[0]));
   return found.slice(0, limit).map((entry) => entry.item);
 }
 
@@ -95,23 +100,58 @@ export function shouldSkipRegion(countryCode) {
   return listRegions(countryCode).length <= 1;
 }
 
+const countryAliases = {
+  CN: ['PRC', '中华人民共和国', 'Zhongguo'],
+  GB: ['UK', 'United Kingdom', 'Great Britain', '英国', 'Yingguo'],
+  US: ['USA', 'America', '美国', 'Meiguo'],
+  KR: ['South Korea', '韩国', 'Hanguo'],
+  HK: ['香港', 'Xianggang'],
+  MO: ['澳门', 'Macao', 'Macau', 'Aomen'],
+  TW: ['台湾', '台灣', 'Taiwan'],
+};
+
 export function searchCountries(query, limit = 8) {
-  return take(countries, query, (country) => [country.name, country.zh, country.code], limit);
+  return take(countries, query, (country) => [country.name, country.zh, country.code, country.pinyin, ...(countryAliases[country.code] || [])], limit);
 }
 
 export function searchRegions(countryCode, query, limit = 8) {
-  return take(listRegions(countryCode), query, (region) => [region.name, region.zh, region.code], limit);
+  return take(listRegions(countryCode), query, (region) => [region.name, region.zh, region.code, region.pinyin], limit);
 }
 
 export function searchCities({ countryCode, regionCode = '', query, limit = 8 }) {
   let pool = citiesByCountry.get(countryCode) || [];
   if (regionCode) pool = pool.filter((city) => city.region === regionCode);
-  return take(pool, query, (city) => [city.name, city.ascii, city.zh], limit);
+  if (!query?.trim()) return regionCode ? [...pool].sort((a, b) => b.population - a.population).slice(0, limit) : [];
+  const named = take(pool, query, (city) => [city.name, city.ascii, city.zh, city.pinyin], limit);
+  if (named.length === limit) return named;
+  const seen = new Set(named);
+  const area = take(pool, query, (city) => {
+    const region = regionOf(city);
+    return [city.name, city.prefecture, city.prefectureZh, region?.name, region?.zh];
+  }, limit);
+  return [...named, ...area.filter((city) => !seen.has(city))].slice(0, limit);
 }
 
 export function searchWorldCities(query, limit = 12) {
   if (!query?.trim()) return [];
-  return take(cities, query, (city) => [city.name, city.ascii, city.zh], limit);
+  return take(cities, query, (city) => [city.name, city.ascii, city.zh, city.pinyin], limit);
+}
+
+export const placeTimeZones = raw.tz;
+
+export function nearestCity(lat, lon) {
+  const radians = Math.PI / 180;
+  let nearest;
+  let best = Infinity;
+  for (const city of cities) {
+    const distance = Math.sin((city.lat - lat) * radians / 2) ** 2 +
+      Math.cos(lat * radians) * Math.cos(city.lat * radians) * Math.sin((city.lon - lon) * radians / 2) ** 2;
+    if (distance < best) {
+      nearest = city;
+      best = distance;
+    }
+  }
+  return nearest;
 }
 
 export function getCity(id) {
@@ -128,7 +168,7 @@ export function findExactCity({ countryCode, regionCode = '', query }) {
 
 export function regionOf(city) {
   if (!city?.region) return null;
-  return listRegions(city.country).find((region) => region.code === city.region) || null;
+  return regionByCode.get(`${city.country}.${city.region}`) || null;
 }
 
 export function placeLabel(city, language = 'zh') {

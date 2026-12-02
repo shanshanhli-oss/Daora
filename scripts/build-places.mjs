@@ -2,7 +2,12 @@
  * Build the offline birth-place dataset from a GeoNames dump.
  *
  * Source (CC-BY 4.0, https://www.geonames.org/):
- *   cities15000.txt, admin1CodesASCII.txt, countryInfo.txt
+ *   https://download.geonames.org/export/dump/
+ *   cities15000.zip, CN.zip, admin1CodesASCII.txt, admin2Codes.txt, countryInfo.txt
+ *   Extract alternatenames/CN.zip into alternatenames/CN.txt separately.
+ *   Filter alternateNamesV2.zip's alternateNamesV2.txt to rows with language
+ *   zh, zh-CN or zh-Hans (tab column 3) and save as world-zh.txt.
+ *   On macOS, Swift Foundation supplies Mandarin transliteration for countries and regions.
  * Chinese country names come from i18n-iso-countries (MIT), used only
  * while generating this file. The app ships the JSON, not that package.
  *
@@ -10,6 +15,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import countries from 'i18n-iso-countries';
 import zhLocale from 'i18n-iso-countries/langs/zh.json' with { type: 'json' };
 
@@ -69,6 +75,24 @@ for (const line of read('admin1CodesASCII.txt').split('\n')) {
   regionRows.push({ c: country, r: region, n: name, z: REGION_ZH[code] || '' });
 }
 
+function transformNames(names, transform) {
+  const values = [...new Set(names.filter(Boolean))];
+  const transformed = execFileSync('swift', ['-e', `
+import Foundation
+while let name = readLine() {
+  let transform: StringTransform = CommandLine.arguments[1] == "pinyin" ? .mandarinToLatin : StringTransform(rawValue: "Traditional-Simplified")
+  print(name.applyingTransform(transform, reverse: false) ?? name)
+}
+`, transform], { input: values.join('\n') + '\n', encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 }).split('\n');
+  return new Map(values.map((name, index) => [name, transformed[index]]));
+}
+
+const regionAndCountryRows = [...countryRows, ...regionRows];
+const areaPinyin = transformNames(regionAndCountryRows.map((row) => row.z), 'pinyin');
+for (const row of regionAndCountryRows) {
+  if (row.z && areaPinyin.get(row.z) !== row.z) row.p = areaPinyin.get(row.z);
+}
+
 const tz = [];
 const tzIndex = new Map();
 function timezoneId(name) {
@@ -79,42 +103,76 @@ function timezoneId(name) {
   return tzIndex.get(name);
 }
 
-const cityRows = [];
-for (const line of read('cities15000.txt').split('\n')) {
-  if (!line.trim()) continue;
-  const parts = line.split('\t');
-  const [id, name, ascii, alternates, lat, lon, , , country, , admin1, , , , , , , zone] = parts;
-  if (!id || !name || !country || !zone || !zone.includes('/')) continue;
-  const latitude = Number(lat);
-  const longitude = Number(lon);
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) continue;
-  cityRows.push([
-    id,
-    country,
-    admin1 || '',
-    name,
-    ascii && ascii !== name ? ascii : '',
-    cjkName(alternates),
-    Math.round(latitude * 1e5) / 1e5,
-    Math.round(longitude * 1e5) / 1e5,
-    timezoneId(zone),
-  ]);
+const chineseNames = new Map();
+for (const line of (read('alternatenames/CN.txt') + '\n' + read('world-zh.txt')).split('\n')) {
+  const [, id, language, name, preferred, short, colloquial, historic] = line.split('\t');
+  if (!['zh', 'zh-CN', 'zh-Hans'].includes(language) || !name || historic || colloquial) continue;
+  const score = (language === 'zh-Hans' || language === 'zh-CN' ? 4 : 0) + (preferred ? 2 : 0) + (short ? 1 : 0);
+  if (!chineseNames.has(id) || score > chineseNames.get(id).score) chineseNames.set(id, { name, score });
+}
+
+const prefectures = new Map();
+for (const line of read('admin2Codes.txt').split('\n')) {
+  const [code, name, ascii, id] = line.split('\t');
+  if (code.startsWith('CN.')) prefectures.set(code, [chineseNames.get(id)?.name || '', ascii || name]);
+}
+
+const cityRows = new Map();
+const validZones = new Map();
+for (const file of ['cities15000.txt', 'CN.txt']) {
+  for (const line of read(file).split('\n')) {
+    const [id, name, ascii, alternates, lat, lon, feature, code, country, , admin1, admin2, , , population, , , sourceZone] = line.split('\t');
+    // Retain the picker’s existing Xinjiang-local clock option for Ürümqi.
+    const zone = id === '1529102' ? 'Asia/Urumqi' : sourceZone;
+    if (!id || !name || !country || !zone) continue;
+    if (file === 'CN.txt' && !(
+      (feature === 'P' && (/^(PPLC|PPLA[2-4]?)$/.test(code) || Number(population) >= 5000)) ||
+      (feature === 'A' && /^ADM[23]$/.test(code))
+    )) continue;
+    if (!validZones.has(zone)) {
+      try { new Intl.DateTimeFormat('en', { timeZone: zone }); validZones.set(zone, true); }
+      catch { validZones.set(zone, false); }
+    }
+    if (!validZones.get(zone)) continue;
+    const latitude = Number(lat);
+    const longitude = Number(lon);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) continue;
+    const preferredZh = chineseNames.get(id)?.name;
+    const inlineZh = cjkName(alternates);
+    const zh = (country === 'CN' ? inlineZh || preferredZh : preferredZh || inlineZh) || '';
+    const row = [
+      id, country, admin1 || '', name, ascii && ascii !== name ? ascii : '', zh,
+      Math.round(latitude * 1e5) / 1e5, Math.round(longitude * 1e5) / 1e5, timezoneId(zone),
+    ];
+    row.push(...(prefectures.get(`${country}.${admin1}.${admin2}`) || ['', '']), Number(population) || 0);
+    cityRows.set(id, row);
+  }
+}
+
+const simplified = transformNames([...cityRows.values()].flatMap((row) => [row[5], row[9]]), 'Traditional-Simplified');
+for (const row of cityRows.values()) {
+  if (row[5]) row[5] = simplified.get(row[5]);
+  if (row[9]) row[9] = simplified.get(row[9]);
+}
+const pinyin = transformNames([...cityRows.values()].map((row) => row[5]), 'pinyin');
+for (const row of cityRows.values()) {
+  if (row[5] && pinyin.get(row[5]) !== row[5]) row.push(pinyin.get(row[5]));
 }
 
 const payload = {
-  dataset: 'geonames-cities15000',
-  retrieved: '2026-11-08',
+  dataset: 'geonames-cities15000-cn',
+  retrieved: '2026-12-02',
   license: 'CC-BY-4.0',
   attribution: 'GeoNames',
   url: 'https://www.geonames.org/',
   accuracy: 'city-centroid',
-  note: 'Populated places with population above about 15,000, plus capitals recorded by GeoNames. Coordinates are the city centroid, not a street address. Timezones are the GeoNames IANA zone for that place, not a longitude guess.',
+  note: 'GeoNames cities15000 worldwide, plus Chinese prefectures, counties, administrative seats, and populated places from about 5,000 people. Coordinates are representative points; time zones are from GeoNames.',
   tz,
   countries: countryRows,
   regions: regionRows,
-  cities: cityRows,
+  cities: [...cityRows.values()],
 };
 
 const out = path.resolve('src/geo/places.json');
 writeFileSync(out, JSON.stringify(payload));
-console.log(`Wrote ${out}: ${countryRows.length} countries, ${regionRows.length} regions, ${cityRows.length} cities, ${tz.length} timezones, ${(Buffer.byteLength(JSON.stringify(payload)) / 1024 / 1024).toFixed(2)} MB`);
+console.log(`Wrote ${out}: ${countryRows.length} countries, ${regionRows.length} regions, ${cityRows.size} cities, ${tz.length} timezones, ${(Buffer.byteLength(JSON.stringify(payload)) / 1024 / 1024).toFixed(2)} MB`);
