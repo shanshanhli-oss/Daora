@@ -280,7 +280,8 @@ function download(asPdf) {
 }
 
 root.addEventListener('click', ({ target }) => {
-  const action = target.closest('[data-action]')?.dataset.action;
+  const trigger = target.closest('[data-action]');
+  const action = trigger?.dataset.action;
   if (!action) return;
   if (action.startsWith('media-')) return changeMode(Number(action.at(-1)));
   if (action.startsWith('tool-') && shifu) {
@@ -388,6 +389,21 @@ root.addEventListener('click', ({ target }) => {
     case 'reply':
       state.reply = true;
       draw();
+      break;
+    case 'view-master-section':
+      root.querySelector('#' + trigger.dataset.target)?.scrollIntoView({ block: 'start' });
+      trigger.closest('details')?.removeAttribute('open');
+      break;
+    case 'view-master-schedule':
+      toast(tr('示例 · 陈先生尚未共享资料。', 'Example · Mr Chen hasn’t shared his chart.'));
+      break;
+    case 'withdraw-consent':
+      state.privacy = store.dispatch('withdraw');
+      draw();
+      root.querySelector('[data-field=consent]')?.focus({ preventScroll: true });
+      break;
+    case 'focus-consent':
+      root.querySelector('[data-field=consent]')?.focus();
       break;
     case 'delete-data':
       state.messages = [];

@@ -75,6 +75,31 @@ try {
           if (name === 'consent-settings' || name === 'hub-client' || name === 'precall-1-testing') {
             assert.equal(await page.locator('[data-field=consent]').isChecked(), false);
           }
+          if (route === 'room' || route === 'annotation') {
+            const marks = await page.locator('[data-sample-mark] > svg').evaluateAll((shapes) =>
+              shapes.map((shape) => {
+                const target = shape.closest('li')?.querySelector('b') ??
+                  shape.parentElement.previousElementSibling;
+                const glyph = target.getBoundingClientRect();
+                const box = shape.getBoundingClientRect();
+                const x = glyph.left + glyph.width / 2;
+                const y = glyph.top + glyph.height / 2;
+                return {
+                  width: box.width,
+                  height: box.height,
+                  containsGlyph: box.left <= x && box.right >= x && box.top <= y && box.bottom >= y,
+                  stroke: getComputedStyle(shape).stroke,
+                };
+              }),
+            );
+            assert.equal(marks.length, 3, name);
+            const minimum = width === 390 ? 28 : 40;
+            for (const mark of marks) {
+              assert.ok(mark.width >= minimum && mark.height >= minimum, JSON.stringify({ name, width, mark }));
+              assert.ok(mark.containsGlyph, JSON.stringify({ name, width, mark }));
+              assert.notEqual(mark.stroke, 'none');
+            }
+          }
           if (route === 'room' && width === 390) {
             const layout = await page.locator('.room-pillars').evaluate((table) => {
               const [gutter, ...pillars] = table.rows[0].cells;

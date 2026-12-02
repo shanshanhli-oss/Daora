@@ -29,7 +29,6 @@ import {
   X,
 } from 'lucide';
 import { tr, html, english } from '../platform/format.js';
-import { pillarsTable } from '../platform/chart.js';
 import { linSample } from '../platform/data/lin-sample.js';
 import { computeMingpan } from '../divination/bazi.js';
 import { rules } from './rules.js';
@@ -77,7 +76,7 @@ const disabled = (label) => `<button type="button" disabled>${label} · ${coming
 const card = (title, body, kind = '') => `<section class="card ${kind}"><h2>${title}</h2>${body}</section>`;
 const demo = (content) =>
   `<details class="demo"><summary>${tr('示例 · 演示控制', 'Example · Demo controls')}</summary><div class="actions">${content}</div></details>`;
-const guideRoom = (zh = '慢慢来，按自己的节奏。', en = 'Take it at your own pace.') =>
+const guideRoom = (zh, en) =>
   `<div class="guide"><img src="${guide}" alt=""><span>${tr(zh, en)}</span></div>`;
 const drop = () => tr('平台线路中断', 'Platform line drop');
 const footerCopy = () =>
@@ -146,6 +145,44 @@ function desk(s) {
     ${s.shifu ? disabled(tr('添加镜头', 'Add camera')) : ''}</section>`;
 }
 
+function availability(s) {
+  return `<label class="switch available"><input type="checkbox" role="switch" data-field="available" ${s.available ? 'checked' : ''}><span>${bilingual('接受连线', 'Available')}</span></label>`;
+}
+
+function masterHub(s, question) {
+  const sessions = [
+    ['19:30', sampleName('client'), tr('八字', 'Four Pillars'),
+      tr('30 分钟 · 资料已共享 · 客户说英文，自动翻译 · 测试：未做', '30 min · Chart shared · Client speaks English · Check pending'),
+      primary(tr('进入咨询室', 'Enter consultation room'), 'precall')],
+    ['21:00', tr('示例 · 陈先生', 'Example · Mr Chen'), tr('六爻', 'Liu Yao'),
+      tr('30 分钟 · 资料未共享 · 说中文', '30 min · Chart private · Speaks Chinese'),
+      button(tr('查看资料', 'View brief'), 'view-master-schedule')],
+  ];
+  return `<div class="tools master-tools"><span class="tool-label">${bilingual('工具', 'TOOLS', ' · ')}</span>
+    ${toolbar(toolNames, 'tool-', s.tool)}<small>${tr('在咨询室里切换，客户屏幕同步显示', 'Switching in the room updates the client’s screen too')}</small>${availability(s)}</div>
+  <main class="sheet master-hub">
+    <header class="master-intro"><aside class="title-rail" aria-hidden="true"><small>${tr('工作台', 'Desk')}</small>${tr('师傅连线', 'Master Connect')}<b>${tr('师', 'M')}</b></aside>
+      <h1>${bilingualCopy('今天有 2 场连线', 'Two sessions today')}</h1>
+      <p class="master-hub-lede">${tr('先看看客户带来的资料。进入咨询室前，可做 30 秒免费测试，双方都确认后才开始计费。', 'Review what the client brought. A free 30-second check is available before the session. Billing starts when both sides confirm.')}</p>
+    </header>
+    <div class="master-columns"><div>
+      <section id="today-sessions"><h2>${bilingual('今日连线', 'Today · 28 Nov')}</h2>
+      ${sessions.map(([time, name, tool, detail, action]) => `<div class="session-row"><time>${time}</time><div><div class="session-person">${name}${chip(tool)}</div><small>${detail}</small></div>${action}</div>`).join('')}
+      <small>${tr('时间均为英国时间 · 示例排期', 'All times UK · Example schedule')}</small></section>
+      <section class="card master-safety" id="master-safety"><h2>${bilingual('安全与守则', 'Safety')}</h2><p>${tr('遇到辱骂、人身攻击或不尊重，可在咨询室里一键举报，对话会自动附上。平台审核后处理，不需要你和客户争执。', 'Report abuse, personal attacks or disrespect from the room. The platform will review the attached conversation.')}</p>
+      <div class="actions">${link(s, 'report-status', tr('我的举报', 'My reports'))}</div></section>
+      ${desk(s)}
+    </div><section class="card client-brief" id="client-brief-panel">
+      <p class="eyebrow">${bilingual('客户资料', 'CLIENT BRIEF', ' · ')}</p>
+      <div class="brief-identity"><span class="seal" aria-hidden="true">${initials('client')}</span><div><h2>${sampleName('client')}</h2><small>${tr('女 · 1990-06-15 10:30（钟表）· 北京 · 示例数据', 'Female · 1990-06-15 10:30 (clock time) · Beijing · Example data')}</small></div></div>
+      <section class="brief-chart"><h3>${tr('八字', 'Four Pillars')}</h3><small>${tr('由上方工具切换 · 客户已授权本次查看', 'Use the tools above · Client has shared this chart')}</small>
+      <div class="brief-pillars">${pillarPositions.map(([key, zh, en]) => `<div><small>${tr(zh, en)}</small>${[...result.chart.pillars[key]].map(phaseGlyph).join('')}</div>`).join('')}</div></section>
+      <section class="brief-question"><h3 class="eyebrow">${tr('想聊的事', 'What they’d like to discuss')}</h3><p>${question}</p>${english ? '' : '<small lang="en">“The pace of a job change next year.” · 示例</small>'}</section>
+      <p><small>${tr('语言：客户说英文 · 你说中文 · 字幕与对话自动翻译', 'Client speaks English · You speak Chinese · Automatic translation')}</small></p>
+      <div class="actions">${primary(tr('先做 30 秒测试', 'Start 30-second check'), 'start')}${button(tr('进入咨询室', 'Enter consultation room'), 'precall')}</div>
+    </section></div>${guideRoom('进入前可先做 30 秒测试，不计费。', 'Do a free 30-second check before entering.')}</main>`;
+}
+
 function hub(s) {
   const next = `<section class="card agenda"><div class="split agenda-top"><div class="agenda-identity"><span class="seal" aria-hidden="true">${s.shifu ? tr('林', 'L') : tr('周', 'Z')}</span><div>
     <small class="eyebrow">${bilingual('即将开始', 'UPCOMING', ' · ')}</small><h2>${sampleName(s.shifu ? 'client' : 'shifu')}</h2><small>${tr('八字 · 说中文 · 自动翻译成英文', 'Four Pillars · Speaks Chinese · Automatic English translation')}</small></div></div>
@@ -153,25 +190,7 @@ function hub(s) {
     <div class="actions agenda-actions">${primary(icon(Wifi) + ' ' + tr('先做 30 秒免费测试', 'Start free 30-second test'), 'start')}${button(tr('进入咨询室', 'Enter consultation room'), 'precall')}<small>${bilingual('测试不计费', 'The check is free', ' · ')}</small></div>
     </section>`;
   const question = tr('明年换工作的节奏', 'Finding the right pace for a job change next year');
-  if (s.shifu)
-    return `${tools(s)}<main class="sheet hub-sheet master-hub"><aside class="title-rail" aria-hidden="true">${tr('工作台 · 师傅连线', 'Master desk')}<b>${tr('师', 'M')}</b></aside>
-    <h1>${bilingualCopy('今天有 2 场连线', 'Two sessions today')}</h1>
-    <p class="master-hub-lede">${bilingualCopy('先看看客户带来的资料。进入咨询室前，可做 30 秒免费测试，双方都确认后才开始计费。', 'Review what the client brought. A free 30-second check is available before the session. Billing starts when both sides confirm.')}</p>
-    <label class="switch available"><span>${bilingual('接受连线', 'Available')}</span><input type="checkbox" role="switch" data-field="available" ${s.available ? 'checked' : ''}></label>
-    <div class="pair"><div>${card(
-      bilingual('今日连线', 'Today · 28 Nov', ' · '),
-      `<div class="session-row"><strong>19:30</strong><span>${sampleName('client')}</span>${chip(tr('八字', 'Four Pillars'))}<small>${tr('30 分钟 · 资料已共享 · 客户说英文，自动翻译 · 示例', '30 min · Chart shared · Client speaks English, automatic translation · Example')}</small>${primary(tr('进入咨询室', 'Enter consultation room'), 'precall')}</div>
-    <div class="session-row"><strong>21:00</strong><span>${tr('示例 · 陈先生', 'Example · Mr Chen')}</span>${chip(tr('六爻', 'Liu Yao'))}<small>${tr('30 分钟 · 资料未共享 · 说中文 · 示例', '30 min · Chart private · Speaks Chinese · Example')}</small>${link(s, 'report-status', tr('安全与守则', 'Safety and conduct'))}</div>
-    <small>${tr('时间均为英国时间 · 示例排期', 'All times UK · Example schedule')}</small>`,
-    )}
-    ${card(bilingual('安全与守则', 'Safety'), `<p>${tr('遇到辱骂、人身攻击或不尊重，可在咨询室里举报，对话会自动附上。', 'Report abuse, personal attacks or disrespect from the room. The conversation is attached automatically.')}</p>${link(s, 'report-status', tr('我的举报', 'My reports'))}`)}</div>
-    <aside>${card(
-      bilingual('客户资料', 'Client brief', ' · '),
-      `<p><strong>${sampleName('client')}</strong></p><small>${tr('女 · 1990-06-15 10:30（钟表）· 北京 · 示例数据', 'Female · 1990-06-15 10:30 (clock time) · Beijing · Example data')}</small>
-      <div class="brief-pillars">${pillarsTable(result.chart, { compact: true })}</div><h3>${tr('想聊的事', 'What they’d like to discuss')}</h3><p>${question}</p>
-      <div class="actions">${primary(tr('先做 30 秒测试', 'Start 30-second check'), 'start')}${button(tr('进入咨询室', 'Enter consultation room'), 'precall')}</div>`,
-      'client-brief',
-    )}${desk(s)}</aside></div>${guideRoom('进入前可先做 30 秒测试，不计费。', 'Do a free 30-second check before entering.')}</main>`;
+  if (s.shifu) return masterHub(s, question);
   return `<main class="sheet hub-sheet"><aside class="title-rail" aria-hidden="true"><small>${tr('中枢', 'Connect')}</small>${tr('师傅连线', 'Master Connect')}<b>${tr('连', 'M')}</b></aside><span class="eyebrow">${bilingual('我的 › 师傅连线中枢', 'Me › Master Connect', ' · ')}</span><h1>${tr('师傅连线中枢', 'Master Connect')}</h1>${english ? '' : '<p class="subtitle" lang="en">Master Connect</p>'}<p class="hub-lede-desktop">${bilingualCopy('和一位师傅面对面，慢慢看你的命盘。约好的咨询都在这里；想好了再约，不约也完全没关系。', 'Sit down with a master and look at your chart together, at your own pace. Booked sessions live here; there is never any need to book.')}</p><p class="hub-lede-mobile">${tr('约好的咨询都在这里。想好了再约，不约也没关系。', 'Booked sessions live here. Take your time. It’s fine to leave it there.')}</p>${next}
     <h2 class="hub-section">${bilingual('你带去的资料', 'What you’re bringing')}</h2><div class="three materials">
     ${card(tr('命盘', 'Chart'), `<p>${sampleName('client')}</p><small>庚午 壬午 辛亥 癸巳 · ${tr('示例数据', 'Sample data')}</small><p class="material-share"><span aria-hidden="true"></span>${bilingual('本次与师傅共享', 'Shared for this session', ' · ')}</p>`)}
@@ -197,7 +216,7 @@ function tile(role, mode, own, talking = false, preview = false) {
   <div class="portrait" aria-hidden="true">${mode ? `<span class="avatar">${initials(role)}</span>` : '<i></i>'}</div>
   ${mode === 1 ? `<div class="voice-wave">${icon(AudioLines)}</div>` : ''}
   ${own ? '<video muted autoplay playsinline hidden></video>' : ''}
-  <div class="tile-label">${icon(talking || mode === 1 ? Mic : mediaIcons[mode])} ${title}${mode === 1 ? ' · ' + tr('仅语音', 'Audio only') : mode === 2 ? ' · ' + tr(...mediaNames[mode]) : ''}</div></section>`;
+  <div class="tile-label">${icon(talking || mode === 1 ? Mic : mediaIcons[mode])} ${title}${preview ? chip(tr('我', 'Me')) : ''}${mode === 1 ? ' · ' + tr('仅语音', 'Audio only') : mode === 2 ? ' · ' + tr(...mediaNames[mode]) : ''}</div></section>`;
 }
 
 const prepaid = () => tr('30 分钟 · £45', '30 min · £45') + ' ' + chip(example()) + ' · ' + tr('已预付', 'Prepaid');
@@ -262,11 +281,11 @@ function precall(s) {
   const failed = stage === 'failed' || reason === 'timeout';
   const paying = stage === 'billing';
   const title = failed
-    ? bilingualCopy('这次线路没连稳，不着急', 'The line wasn’t steady this time. No rush')
+    ? english ? 'The line wasn’t steady this time. No rush' : '<span class="precall-title-desktop">这次线路没连稳，不着急</span><span class="precall-title-mobile">这次没连稳，不着急</span><span class="en-label en-line">The line wasn’t steady this time. No rush</span>'
     : paying
       ? (english ? 'You’re both ready. The consultation has begun' : '都准备好了，咨询开始<span class="en-label en-line billing-title-desktop">You’re both ready. The consultation has begun</span><span class="en-label en-line billing-title-mobile">You’re both ready</span>')
-      : bilingualCopy('先花 30 秒，确认彼此听得清、看得见', 'Take 30 seconds to check you can hear and see each other');
-  return `<main class="sheet precall-sheet"><h1>${title}</h1><div class="card precall ${paying ? 'precall-billing' : ''}">
+      : english ? 'Take 30 seconds to check you can hear and see each other' : '<span class="precall-title-desktop">先花 30 秒，确认彼此听得清、看得见</span><span class="precall-title-mobile">花 30 秒，确认彼此听得清</span><span class="en-label en-line">Take 30 seconds to check you can hear and see each other</span>';
+  return `<main class="sheet precall-sheet"><h1>${title}</h1><div class="card precall ${paying ? 'precall-billing' : failed ? 'precall-failed' : 'precall-testing'}">
   <div class="test-video">${tile(s.role, s.mode, true, false, true)}${mediaSwitcher(s)}${button(icon(Mic) + tr('麦克风', 'Microphone'), 'enable')}</div>
   ${paying ? billingTimeline(s) : ''}
   ${checkRows(s, failed, paying)}
@@ -299,7 +318,9 @@ function precall(s) {
       : ''
   }
   <p class="test-rule">${testRule()}</p></div>
-  ${demo(button(tr('结束示例检查', 'Finish sample checks'), 'skip') + button(tr('模拟测试失败', 'Simulate failed test'), 'fail') + button(tr('模拟双方就绪', 'Simulate both ready'), 'both'))}<div class="precall-wayfinding">${link(s, 'hub', tr('返回中枢', 'Back to hub'))} ${languageButton()}</div>${paying ? guideRoom('开始啦，有问题随时问我。', 'We’re starting. Ask me anytime.') : guideRoom()}</main>`;
+  ${demo(button(tr('结束示例检查', 'Finish sample checks'), 'skip') + button(tr('模拟测试失败', 'Simulate failed test'), 'fail') + button(tr('模拟双方就绪', 'Simulate both ready'), 'both'))}<div class="precall-wayfinding">${link(s, 'hub', tr('返回中枢', 'Back to hub'))} ${languageButton()}</div>${paying ? guideRoom('开始啦，有问题随时问我。', 'We’re starting. Ask me anytime.') :
+    failed ? guideRoom('没关系，不收费，再试一次就好。', 'Take your time. You can try again at no charge.') :
+      guideRoom('慢慢来，测试不计费。', 'Take your time. The check is free.')}</main>`;
 }
 
 export function marks(s, includeSamples = false) {
@@ -371,7 +392,7 @@ function cycles(s) {
     .slice(2, 8)
     .map(
       (item) =>
-        `<li class="${item.startYear === 2023 ? 'current' : ''}"><b>${html(item.ganZhi)}</b><span>${html(item.startYear)}</span>${item.startYear === 2023 ? sampleMark(s, 'current-cycle', tr('林小姐 · 文字', 'Ms Lin · Text'), '<svg class="jade-underline" viewBox="0 0 36 8" aria-hidden="true"><path d="M0 3 Q18 8 36 1"/></svg>', tr('我现在是在这步运吗？', 'Am I in this cycle now?'), tr('林小姐 · 文字 1', 'Ms Lin · Text 1')) : ''}</li>`,
+        `<li class="${item.startYear === 2023 ? 'current' : ''}"><b>${html(item.ganZhi)}</b><span>${html(item.startYear)}</span>${item.startYear === 2023 ? sampleMark(s, 'current-cycle', tr('林小姐 · 文字', 'Ms Lin · Text'), '<svg class="jade-underline" viewBox="0 0 60 48" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M7 43 Q29 48 53 41"/></svg>', tr('我现在是在这步运吗？', 'Am I in this cycle now?'), tr('林小姐 · 文字 1', 'Ms Lin · Text 1')) : ''}</li>`,
     )
     .join('')}</ol></div>`;
 }
@@ -441,21 +462,22 @@ export function roomMessage(s) {
 }
 
 function chat(s) {
+  const inTranslation = s.route === 'translation';
   const peek =
     s.route === 'room' ? `<a class="chat-peek" href="#translation">${tr('查看完整对话', 'Open full chat')}</a>` : '';
   const mode = s.both ? 'Both languages' : 'Only my language';
   const placeholder = s.shifu
     ? tr('输入消息 · 自动译成英文', 'Type a message · Translates to English')
     : tr('Type a message · 自动翻译成中文', 'Type a message · Translates to Chinese');
-  return `<section class="chat card"><div class="split"><h2>${icon(MessageCircle) + ' ' + bilingual('对话', 'Chat · ' + mode)}${s.route === 'room' && s.sampleBillingAt && s.messages.length > 1 ? `<span class="mobile-chat-count chip">${tr('2 条新', '2 new')}</span>` : ''}</h2>${download(s, true)}</div>
-  ${toolbar(
+  return `<section class="chat card"><div class="split chat-heading"><h2>${icon(MessageCircle) + ' ' + bilingual('对话', 'Chat · ' + mode)}${s.route === 'room' && s.sampleBillingAt && s.messages.length > 1 ? `<span class="mobile-chat-count chip">${tr('2 条新', '2 new')}</span>` : ''}</h2>${download(s, true)}</div>
+  <div class="chat-language">${toolbar(
     [
-      ['我的语言', 'My language only'],
-      ['双语', 'Both languages'],
+      [s.route === 'room' ? '我的语言' : '只看我的语言', 'My language only'],
+      [s.route === 'room' ? '双语' : '双语对照', 'Both languages'],
     ],
     'lang-',
     Number(s.both),
-  )}
+  )}${inTranslation ? `<small>${s.both ? 'Both' : 'Only mine'}</small>` : ''}</div>
   <p class="chat-system">${icon(Lock)} ${
     s.billing.startedAt
       ? tr(
@@ -481,6 +503,7 @@ function controls(s) {
     ${mediaSwitcher(s, true)}
     <a class="round-control desktop-control" href="#translation"><span>${icon(MessageCircle)}</span><small>${tr('对话', 'Chat')}</small></a>
     <details class="control-menu"><summary class="round-control" aria-label="${tr('设置', 'Settings')}"><span>${icon(Settings)}${icon(Ellipsis)}</span><small>${tr('设置', 'Settings')}</small></summary><div>${link(s, s.shifu ? 'hub' : 'consent', s.shifu ? tr('工作台', 'Master desk') : tr('隐私设置', 'Privacy settings'))}${languageButton()}${s.shifu ? `<a class="mobile-report" href="#report">${tr('安全 · 举报', 'Safety · Report')}</a>` : ''}</div></details>
+    ${s.route === 'translation' ? `<a class="back-to-chart" href="#room">${tr('回到命盘', 'Back to chart')}</a>` : ''}
     ${s.shifu ? control(Shield, tr('安全 · 举报', 'Safety · Report'), 'report') : `<details class="control-menu desktop-control"><summary class="round-control"><span>${icon(CircleHelp)}</span><small>${tr('帮助', 'Help')}</small></summary><div>${link(s, 'precall', tr('咨询前测试', 'Pre-call check'))}</div></details>`}
     ${control(PhoneOff, tr('结束咨询', 'End consultation'), 'end', 'end')}
   </div>`;
@@ -502,20 +525,47 @@ function room(s) {
 }
 
 function mediaPreview(s) {
-  return `<main class="sheet wide"><h1>${bilingualCopy('画面切换', 'Media switcher')}</h1><div class="four">
-    ${mediaNames.map(([zh, en], mode) => card(bilingual(zh, en), tile(s.peer, mode, false))).join('')}
-    ${card(bilingual('3D 数字人咨询', '3D avatar mode', ' · '), disabled(tr('3D 数字人', '3D avatar')), 'desk')}</div>
-    ${controls(s)}<div class="pair">${desk(s)}${card(tr('画面与隐私', 'Media and privacy'), `<p>${tr('你可以在视频、语音和头像之间切换。音频从不保存。', 'Switch between video, audio and photo. Audio is never stored.')}</p>`)} </div></main>`;
+  const modes = [
+    ['视频', 'Live video', '双方都能看到彼此。你随时可以换一种画面。', 'Both sides can see each other. You can switch any time.'],
+    ['仅语音', 'Audio only', '摄像头关闭。对方看到你的字号头像和一条安静的声纹。', 'The other person sees your monogram and a quiet waveform.'],
+    ['头像', 'Profile photo', '只显示你选的头像，声音照常。适合不想露脸的时候。', 'Only your chosen photo appears. Your audio continues.'],
+  ];
+  const caption = (zh, en) => `<h2 class="frame-caption">${bilingualCopy(zh, en)}</h2>`;
+  return `<main class="sheet wide media-preview"><h1>${bilingualCopy('画面切换', 'Media switcher')}</h1>
+    <div class="four media-samples">${modes.map(([zh, en, detail, translation], mode) =>
+      `<section>${caption(zh, en)}${tile('client', mode, false, mode === 1)}<p><small>${tr(detail, translation)}</small></p></section>`,
+    ).join('')}
+    <section>${caption('3D 数字人', '3D avatar')}<div class="card desk media-slot">${icon(Box)}<span>${tr('3D 数字人模式', '3D avatar mode')}</span>${disabled(tr('第二阶段', 'Phase two'))}</div>
+    <p><small>${tr('第二阶段：用 3D 数字人代替真人画面。这一版只占位，不可点。', 'Phase two will offer an avatar in place of the live image.')}</small></p></section></div>
+    <section class="media-control-example">${caption('控制条 · 我的画面', 'Control bar · My media')}${controls(s)}</section>
+    <div class="media-detail"><section>${caption('师傅案头镜头', 'Master desk camera · Phase 2')}${desk(s)}</section>
+    <section>${caption('规则与动效', 'Rules and motion')}<ul>
+      <li>${tr('双方各自切换，随时可换。', 'Either side can switch independently at any time.')}</li>
+      <li>${tr('切换不影响计费和翻译。', 'Billing and translation continue while switching.')}</li>
+      <li>${tr('说话时金边轻轻亮起。减少动态时，金边常亮。', 'A gold rim lights up while speaking and stays steady with reduced motion.')}</li>
+    </ul></section></div></main>`;
 }
 
 function annotationPreview(s) {
-  return `<main class="sheet wide"><h1>${bilingualCopy('共享工具 · 同步标注', 'Shared tool and live annotation')}</h1>
-    <div class="pair">${sharedChart(s)}<aside>${card(
-      tr('同步状态', 'Sync status'),
-      ['synced', 'syncing', 'disconnected'].map((status) => `<p>${chip(syncCopy(status))}</p>`).join(''),
-    )}
-    ${card(tr('双方的笔迹', 'Ink colours'), `<p class="gold-ink">${sampleName('shifu')}</p><p class="jade-ink">${sampleName('client')}</p>`)}
-    ${s.shifu ? tools(s) : ''}</aside></div></main>`;
+  const states = [
+    ['synced', '双方屏幕一致', 'Both screens match.'],
+    ['syncing', '刚画的一笔正在送达，笔迹先显示为半透明', 'The latest stroke is being shared.'],
+    ['disconnected', '你还可以继续标注，恢复后自动补上；不计入额外费用', 'You can keep marking. Changes sync after reconnecting.'],
+  ];
+  return `<main class="sheet wide annotation-preview">
+    <h1>${bilingualCopy('共享工具 · 同步标注', 'Shared tool and live annotation')}</h1>
+    <div class="annotation-layout"><div>
+      <h2 class="frame-caption">${bilingualCopy('共享命盘', 'Shared chart')}</h2>${sharedChart(s)}
+    </div><aside class="annotation-key">
+      <section><h2 class="frame-caption">${bilingualCopy('双方的笔迹', 'Ink colours')}</h2>
+      <p><span class="gold-ink">● ${sampleName('shifu')}</span> <span class="jade-ink">● ${sampleName('client')}</span></p>
+      ${s.shifu ? tools(s) : ''}</section>
+      <section><h2 class="frame-caption">${bilingualCopy('同步状态', 'Sync indicator')}</h2>
+      ${states.map(([status, zh, en]) => `<div class="sync-example"><span class="sync-dot" data-state="${status}" aria-hidden="true"></span>
+        <div>${syncCopy(status)}<small>${tr(zh, en)}</small></div></div>`).join('')}</section>
+      <section><h2 class="frame-caption">${bilingualCopy('动效', 'Motion')}</h2>
+      <small>${tr('笔迹像毛笔一样画出。减少动态时，笔迹直接出现。', 'Strokes draw in like brush marks. With reduced motion they appear immediately.')}</small></section>
+    </aside></div></main>`;
 }
 
 function translationPreview(s) {
@@ -525,8 +575,8 @@ function translationPreview(s) {
     ['shifu', false, bilingual('师傅 · 只看我的语言', 'Practitioner · Only my language')],
     ['shifu', true, bilingual('下载对话记录', 'Download conversation')],
   ];
-  return `<main class="sheet wide"><h1>${bilingualCopy('翻译切换', 'Translation toggle')}</h1><div class="four">
-    ${panels.map(([role, both, label], i) => `<div><h2>${label}</h2>${chat({ ...s, shifu: role === 'shifu', role, both, downloadOpen: i === 3 })}</div>`).join('')}
+  return `<main class="sheet wide translation-preview"><h1>${bilingualCopy('翻译切换', 'Translation toggle')}</h1><div class="four">
+    ${panels.map(([role, both, label], i) => `<div><h2 class="frame-caption">${label}</h2>${chat({ ...s, shifu: role === 'shifu', role, both, downloadOpen: i === 3 })}</div>`).join('')}
     </div></main>`;
 }
 
@@ -558,50 +608,30 @@ function statuses(s, entries, type, title) {
           ['drop', '模拟线路中断', 'Simulate line drop'],
         ]
       : [['advance', '推进示例状态', 'Advance sample status']];
-  return `<main class="sheet wide"><h1>${title}</h1><div class="four">${entries
-    .map(([key, zh, en, copy, englishCopy]) =>
-      card(
-        bilingualCopy(zh, en),
-        `${s[type] === key ? chip(tr('当前状态', 'Current status')) : ''}<ol class="status-steps">${(type === 'refund'
-          ? [
-              ['已提交', 'Submitted'],
-              ['审核中', 'Under review'],
-              ['有结果', 'Outcome'],
-            ]
-          : [
-              ['已收到', 'Received'],
-              ['平台审核', 'Platform review'],
-              ['处理结果', 'Outcome'],
-            ]
-        )
-          .map(
-            ([step, label], i) =>
-              `<li class="${
-                i <=
-                Math.min(
-                  entries.findIndex(([id]) => id === key),
-                  2,
-                )
-                  ? 'reached'
-                  : ''
-              }">${bilingual(step, label, ' · ')}</li>`,
-          )
-          .join('')}</ol>
-    <p>${bilingualCopy(copy, englishCopy)}</p><small>${evidenceCopy()}</small>${type === 'refund' ? button(tr('回复', 'Reply'), 'reply') : ''}`,
-      ),
-    )
-    .join('')}</div>
-  ${
-    type === 'report'
-      ? `<h2>${tr('对方看到的通知', 'Notices shown to the other person')}</h2><div class="three">${entries
-          .slice(1)
-          .map(([key]) => noticeCard(key))
-          .join('')}</div>`
-      : card(
-          tr('我的咨询', 'My consultations'),
-          `<p>${sampleName('shifu')} · ${price()}</p><p>${s.refund ? tr(...feedbackStates.find(([key]) => key === s.refund).slice(1, 3)) : tr('等待提交', 'Awaiting submission')}</p>`,
-        )
-  }
+  const progress = [
+    type === 'refund' ? ['已提交', 'Submitted'] : ['已收到', 'Received'],
+    type === 'refund' ? ['审核中', 'Under review'] : ['平台审核', 'Platform review'],
+  ];
+  return `<main class="sheet wide status-preview"><h1>${title}</h1>
+    ${type === 'report' ? `<h2 class="frame-caption">${bilingualCopy('师傅看到的状态', 'What the master sees')}</h2>` : ''}
+    <div class="four status-grid">${entries.map(([key, zh, en, copy, englishCopy], index) => {
+      const steps = [...progress, index < 2 && (type === 'refund' || index === 0)
+        ? (type === 'refund' ? ['有结果', 'Outcome'] : ['处理结果', 'Outcome'])
+        : [zh, en]];
+      const reached = type === 'report' && index > 0 ? 2 : Math.min(index, 2);
+      return `<section class="card status-card" data-current="${s[type] === key}">
+        <h2>${bilingualCopy(zh, en)}</h2>
+        ${s[type] === key ? `<span class="visually-hidden">${tr('当前状态', 'Current status')}</span>` : ''}
+        <ol class="status-steps">${steps.map(([step, label], i) => `<li class="${i <= reached ? 'reached' : ''}">${bilingualCopy(step, label)}</li>`).join('')}</ol>
+        <div class="status-detail"><p>${bilingualCopy(copy, englishCopy)}</p><small>${evidenceCopy()}</small>
+        ${type === 'refund' ? button(tr('回复', 'Reply'), 'reply') : ''}</div>
+      </section>`;
+    }).join('')}</div>
+    ${type === 'report'
+      ? `<h2 class="frame-caption">${bilingualCopy('被举报的用户看到的通知', 'What the reported user sees · calm notice')}</h2><div class="three">${entries.slice(1).map(([key]) => noticeCard(key)).join('')}</div>`
+      : `<section class="consultation-summary"><h2 class="frame-caption">${bilingualCopy('在「我的咨询」里看到的状态', 'How it shows in Past consultations')}</h2>
+        <div class="card"><div class="split"><small>${tr('今天 19:30', 'Today 19:30')}</small><span>${sampleName('shifu')} · ${price()}</span>
+        ${chip(s.refund ? tr(...feedbackStates.find(([key]) => key === s.refund).slice(1, 3)) : tr('等待提交', 'Awaiting submission'))}</div></div></section>`}
   ${type === 'refund' ? `<p>${tr(`平台线路中断会自动退款。其他反馈在 ${rules.refunds.replyWorkingDays} 个工作日内回复 · 示例。`, `Platform line drops are refunded automatically. Other feedback gets a reply within ${rules.refunds.replyWorkingDays} working days · Example.`)}</p>` : ''}
   ${s.reply ? replyForm() : ''}${demo(events.map(([event, zh, en]) => button(tr(zh, en), type + ':' + event)).join(''))}</main>`;
 }
@@ -620,7 +650,7 @@ function feedback(s) {
     ['未能沟通 / 解决', 'We couldn’t communicate or solve the issue'],
     ['翻译不佳', 'Poor translation'],
   ];
-  return `<main class="sheet feedback-sheet"><span class="eyebrow">${bilingual('咨询结束', 'SESSION ENDED', ' · ')}</span><h1>${bilingualCopy('谢谢你，今天聊得怎么样？', 'Thank you. How was today’s session?')}</h1><div class="pair"><form class="card" id="feedback-form">
+  return `<main class="sheet feedback-sheet"><div class="pair"><form class="card" id="feedback-form"><span class="eyebrow">${bilingual('咨询结束', 'SESSION ENDED', ' · ')}</span><h1>${bilingualCopy('谢谢你，今天聊得怎么样？', 'Thank you. How was today’s session?')}</h1>
   <fieldset><legend>${bilingual('整体感受', 'How did it feel overall?')}</legend><div class="rating">${[1, 2, 3, 4, 5].map((value) => `<label><input type="radio" name="rating" value="${value}" aria-label="${value} / 5"></label>`).join('')}</div></fieldset>
   <fieldset><legend>${bilingualCopy('有哪里不顺利吗？', 'Anything that didn’t go well?')}</legend><small>${bilingual('可多选，也可以都不选', 'Tick any, or none', ' · ')}</small><div class="choice-grid">${choices(reasons)}</div></fieldset>
   <label>${tr('想补充的话（可选）', 'Add a note (optional)')}<textarea name="note" maxlength="500" placeholder="${tr('比如：中间断了两次，后半段听不太清……', 'e.g. the line dropped twice…')}"></textarea></label>
@@ -666,7 +696,16 @@ function noticeCard(key) {
 }
 function notice(s) {
   const key = s.report === 'received' ? 'reminder' : s.report;
-  return `<main class="sheet notice-sheet">${key === 'reminder' ? '' : `<h1>${bilingualCopy('关于你最近一次咨询的提醒', 'A note about your recent consultation')}</h1>`}${noticeCard(key)}${s.reply ? replyForm() : ''}${demo(button(tr('查看下一步示例', 'Show next sample notice'), 'report:advance'))}</main>`;
+  const tabs = [
+    ['space', '空', '我的空间', 'My Space'],
+    ['ask', '问', '一事一问', 'One Question'],
+    ['chart', '盘', '命盘', 'My Chart'],
+    ['divination', '卜', '占卜', 'Divination'],
+    ['me', '⋯', '更多', 'More'],
+  ];
+  return `<main class="sheet notice-sheet">${key === 'reminder' ? '' : `<h1>${bilingualCopy('关于你最近一次咨询的提醒', 'A note about your recent consultation')}</h1>`}${noticeCard(key)}${s.reply ? replyForm() : ''}${demo(button(tr('查看下一步示例', 'Show next sample notice'), 'report:advance'))}
+    <nav class="notice-tabs" aria-label="${tr('主导航', 'Main navigation')}">${tabs.map(([route, symbol, zh, en]) =>
+      `<a href="platform.html?lang=${english ? 'en' : 'zh-Hans'}#/${route}"${route === 'me' ? ' class="nav-current"' : ''}><span aria-hidden="true">${symbol}</span>${tr(zh, en)}</a>`).join('')}</nav></main>`;
 }
 
 const privacySections = [
@@ -686,14 +725,23 @@ const privacySections = [
 
 function privacy(s) {
   return `<main class="sheet privacy-sheet"><span class="eyebrow">${bilingual('我的 › 设置 › 隐私', 'Me › Settings › Privacy', ' · ')}</span><h1>${tr('隐私', 'Privacy')}</h1>
-  <div class="pair"><section class="card consent-card">
+  <div class="privacy-layout"><aside class="settings-rail" aria-label="${tr('设置', 'Settings')}">
+    ${[['账号', 'Account'], ['命盘设置', 'Chart settings'], ['语言', 'Language'], ['隐私', 'Privacy'], ['通知', 'Notifications'], ['付款', 'Payment']].map(([zh, en], i) => `<span${i === 3 ? ' aria-current="page"' : ''}>${tr(zh, en)}</span>`).join('')}
+  </aside><div class="privacy-center"><section class="card consent-card">
   ${consentSwitch(s, false, '用我的对话帮助改进 DAORA')}
   <p>${consentStatus(s)}${s.privacy.enabled || english ? '' : ' <span class="en-label">· Off (default)</span>'}</p>
   ${privacySections.map(([zh, en, copy, translation]) => `<section><h3>${bilingual(zh, en)}</h3><p>${bilingualCopy(copy, translation)}</p></section>`).join('')}
   <p class="privacy-legal">${chip(bilingual('待法务审阅', 'Needs legal review', ' · '))} <small>${tr('措辞为草稿，上线前需法务确认', 'Draft wording for legal review before launch')}</small></p>
   </section>
-  <aside>${card(bilingual('我的对话记录', 'My conversation records'), `<p>${tr('平台保存对话记录 ' + rules.retention.chatDays + ' 天', 'Conversation records are kept for ' + rules.retention.chatDays + ' days')} ${chip(example())}${tr('，用于处理反馈和安全问题，之后删除。（保存期限待定）', ' to handle feedback and safety matters, then deleted. (Retention period pending.)')}</p>
-  ${download(s, false, tr('下载我的数据', 'Download my data'))}${button(tr('删除我的对话记录', 'Delete my conversation records'), 'delete-data')}`)}</aside></div>
+  <div class="conversation-records">${card(bilingual('我的对话记录', 'My conversation records'), `<p>${tr('平台保存对话记录 ' + rules.retention.chatDays + ' 天', 'Conversation records are kept for ' + rules.retention.chatDays + ' days')} ${chip(example())}${tr('，用于处理反馈和安全问题，之后删除。（保存期限待定）', ' to handle feedback and safety matters, then deleted. (Retention period pending.)')}</p>
+  ${download(s, false, tr('下载我的数据', 'Download my data'))}${button(tr('删除我的对话记录', 'Delete my conversation records'), 'delete-data')}`)}</div></div>
+  <aside class="withdraw-preview">
+    <h2>${bilingual('撤回确认', 'Withdraw · when switching off')}</h2>
+    <section class="card"><h3>${tr('关闭后不再使用你的对话', 'Stop using your conversations')}</h3>
+      <p>${bilingualCopy('以后的对话不会用于训练；还没用到的记录会删除。你随时可以再打开。', 'Future conversations won’t be used. Records not yet used are deleted.')}</p>
+      <div class="actions">${primary(tr('确认关闭', 'Confirm'), 'withdraw-consent')}${button(tr('再想想', 'Keep thinking'), 'focus-consent')}</div>
+    </section><p><small>${tr('关闭是一步完成，不挽留、不设门槛。', 'Switching off takes one step.')}</small></p>
+  </aside></div>
   ${guideRoom('开不开都可以，随时能改。', 'Either choice is fine. You can change it at any time.')}</main>`;
 }
 
@@ -736,12 +784,15 @@ export function render(s) {
     headings[s.route] ??
     (s.shifu && s.route === 'hub' ? ['师傅工作台', 'Master desk'] : ['师傅连线中枢', 'Master Connect']);
   const header = `<header class="top ${brief ? 'top-brief' : ''} ${s.route === 'room' ? 'top-room' : ''}">${brand}
+  ${s.route === 'translation' ? `<a class="translation-back" href="#room" aria-label="${tr('返回', 'Back')}">‹</a>` : ''}
+  ${s.route === 'feedback' ? `<a class="feedback-close" href="#hub" aria-label="${tr('关闭', 'Close')}">${icon(X)}</a>` : ''}
   ${isPrecall ? `<a class="mobile-back" href="#hub" aria-label="${tr('返回', 'Back')}">‹</a><div class="mobile-session">${tr('咨询前测试', 'Pre-call check')}<small>${sampleName(s.peer)} · 19:30</small></div>` : ''}
   ${s.route === 'room' ? `<a class="mobile-back" href="#hub" aria-label="${tr('返回', 'Back')}">‹</a><div class="mobile-session">${sampleName(s.peer)}<small>${s.shifu ? tr('客户 · 英中自动翻译', 'Client · EN/ZH auto translation') : tr(...toolNames[s.tool]) + ' · ' + tr('线路良好', 'Good line')}</small></div><span class="mobile-sync sync-chip" data-sync="${s.sync}">${syncCopy(s.sync)}</span>` : ''}
   <span class="top-title">${bilingual(...heading)}</span>
   ${brief ? `<span class="top-session">${sampleName(s.peer)}${s.route === 'room' ? '' : ' · ' + tr('八字', 'Four Pillars') + ' · 19:30'}</span>` : ''}
   ${s.route === 'room' ? (s.shifu ? chip(bilingual('客户', 'Client', ' · ')) + chip(bilingual('英文 ⇄ 中文', 'Auto translation', ' · ')) : chip(s.tool === 0 ? bilingual('八字', 'Four Pillars', ' · ') : bilingual(...toolNames[s.tool]))) : ''}
   <div class="actions">
+  ${s.route === 'translation' ? download(s, true) : ''}
   ${brief && !isPrecall && paying ? `<span class="line-quality">${lineQuality()}</span>` : ''}
   ${
     brief
@@ -761,7 +812,18 @@ export function render(s) {
     ['me', '我的', 'Me'],
   ].map(([path, zh, en]) => `<a href="platform.html?lang=${english ? 'en' : 'zh-Hans'}#/${path}"${path === 'me' ? ' class="nav-current" aria-current="true"' : ''}>${tr(zh, en)}</a>`).join('');
   const platformHeader = `<header class="top platform-top">${brand}<span class="mobile-current">${tr('师傅连线', 'Master Connect')}</span><nav aria-label="${tr('主导航', 'Main navigation')}">${navLinks}</nav><details class="platform-menu"><summary aria-label="${tr('更多选项', 'More options')}">${icon(Sun)}</summary><nav aria-label="${tr('移动导航', 'Mobile navigation')}">${navLinks}${languageButton()}</nav></details>${english && s.route === 'consent' ? link(s, 'hub', 'Back') : ''}${language}</header>`;
+  const masterNav = [
+    ['today-sessions', '今日连线', 'Today'],
+    ['today-sessions', '排期', 'Schedule'],
+    ['client-brief-panel', '资料库', 'Library'],
+    ['master-safety', '安全与守则', 'Safety and conduct'],
+  ].map(([target, zh, en], i) => button(tr(zh, en), 'view-master-section', `data-target="${target}"${i === 0 ? ' class="nav-current" aria-current="page"' : ''}`)).join('');
+  const masterHeader = `<header class="top master-top">${brand}<span class="top-title">${bilingual('师傅工作台', 'Master desk')}</span>
+    <span class="mobile-current">${tr('师傅连线', 'Master Connect')}</span>
+    <nav aria-label="${tr('工作台导航', 'Master desk navigation')}">${masterNav}<span class="master-user">${tr('周师傅', 'Master Zhou')}</span>${language}</nav>
+    <details class="platform-menu"><summary aria-label="${tr('更多选项', 'More options')}">${icon(Sun)}</summary><nav aria-label="${tr('移动导航', 'Mobile navigation')}">${masterNav}${languageButton()}</nav></details></header>`;
+  const noticeHeader = `<header class="top platform-top notice-top">${brand}<span class="mobile-current">${tr('消息', 'Messages')}</span>${link(s, 'hub', tr('返回', 'Back'))}${language}</header>`;
   const privacyHeader = `<header class="top privacy-app-bar"><a href="#hub" aria-label="${tr('返回', 'Back')}">‹</a><span>${bilingual('隐私', 'Privacy')}</span></header>`;
-  return `${['hub', 'consent'].includes(s.route) ? platformHeader : header}${s.route === 'consent' ? privacyHeader : ''}
+  return `${s.route === 'hub' && s.shifu ? masterHeader : s.route === 'notice' ? noticeHeader : ['hub', 'consent'].includes(s.route) ? platformHeader : header}${s.route === 'consent' ? privacyHeader : ''}
   ${(views[s.route] ?? hub)(s)}<div class="toast" role="status" ${s.toast ? '' : 'hidden'}>${html(s.toast)}</div>`;
 }
