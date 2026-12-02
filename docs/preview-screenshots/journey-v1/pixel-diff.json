@@ -1,0 +1,2686 @@
+[
+  {
+    "capture": "01__s1-desktop-zh.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 6.85,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "01__s1-mobile-zh.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 12.48,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      842
+    ]
+  },
+  {
+    "capture": "01__v2d-desktop-en.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 19.13,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "01__v2d-desktop-zh.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 18.52,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "01__v2d-mobile-en.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 24.52,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "01__v2d-mobile-zh.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 22.13,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "02__still-dissolve.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 3.31,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "02__still-idle.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 6.98,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "02__still-light.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 1.11,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "02__still-line.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 16.35,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "02__still-open.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 6.25,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "02__still-settle.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 1.77,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "02__still-welcome.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 49.75,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "03__desktop-en-error.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 22.01,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "03__desktop-en-filled.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 28.15,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "03__desktop-en-statement.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 39.18,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "03__desktop-zh-empty.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 21.59,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "03__desktop-zh-error.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 22.1,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "03__desktop-zh-filled.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 26.72,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "03__desktop-zh-statement.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 32.19,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "03__desktop-zh-unknown-time.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 26.61,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "03__mobile-en-filled.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 16.34,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "03__mobile-zh-empty.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 17.48,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "03__mobile-zh-error.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 19.14,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "03__mobile-zh-filled.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 20.48,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "03__mobile-zh-statement.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 35.79,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "04__scene-butterfly-arrival.png",
+    "referenceSize": [
+      1440,
+      810
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      810
+    ],
+    "meanChannelDifference": 17.61,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      810
+    ]
+  },
+  {
+    "capture": "04__scene-hangu-arrival.png",
+    "referenceSize": [
+      1440,
+      810
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      810
+    ],
+    "meanChannelDifference": 23.2,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      810
+    ]
+  },
+  {
+    "capture": "04__scene-luofu-arrival-mobile.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 39.73,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "04__scene-luofu-arrival.png",
+    "referenceSize": [
+      1440,
+      810
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      810
+    ],
+    "meanChannelDifference": 30.12,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      810
+    ]
+  },
+  {
+    "capture": "05__good-day-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 9.92,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "05__good-day-reduced-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 10.23,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "05__home-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 7.6,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "05__home-mobile-390-intro.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 17.6,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "05__home-mobile-390.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 10.71,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "05__low-day-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 12.26,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "05__low-day-mobile-390.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 25.15,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "05__overview.png",
+    "referenceSize": [
+      1920,
+      1580
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 15.77,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "05__tour-1-features-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 12.59,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "05__tour-2-nav-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 11.96,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "05__tour-3-minimap-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 12.4,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "05__tour-mobile-390.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 18.39,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "05__wuxing-a-tint-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 19.43,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "05__wuxing-b-seals-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 11.35,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "05__wuxing-chip-states.png",
+    "referenceSize": [
+      900,
+      470
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      900,
+      470
+    ],
+    "meanChannelDifference": 15.39,
+    "changedBounds": [
+      0,
+      0,
+      900,
+      470
+    ]
+  },
+  {
+    "capture": "06__entry-1-yishi-yiwen-lake-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 7.11,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06__entry-2-mingpan-stars-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 6.51,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06__entry-3-zhanbu-bamboo-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 6.03,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06__entry-4-tongling-peak-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 6.09,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06__entry-5-jinri-yishi-incense-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 6.91,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06a__cast-keyframe-1.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 14.0,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06a__cast-keyframe-2.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 12.67,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06a__cast-keyframe-3.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 14.19,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06a__cast-keyframe-4.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 14.86,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06a__cast-reduced.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 13.95,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "07__master-card-closeup.png",
+    "referenceSize": [
+      1240,
+      1080
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1240,
+      900
+    ],
+    "meanChannelDifference": 20.79,
+    "changedBounds": [
+      0,
+      0,
+      1240,
+      900
+    ]
+  },
+  {
+    "capture": "07__masters-directory-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 19.35,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "07__masters-directory-mobile-390.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 18.4,
+    "changedBounds": [
+      0,
+      2,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "06a__step-1-question-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 10.61,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06a__step-2-cast-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 14.01,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06a__step-3-hexagram-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 13.62,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06a__step-4-ai-reading-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 10.68,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "07__step-5-masters-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 14.08,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "07__step-5-masters-mobile-390.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 20.01,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "06a__a-step3-moving-line-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 20.62,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06a__b-keyframe-1-ben-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 22.13,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06a__b-keyframe-2-change-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 22.53,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06a__b-keyframe-3-zhi-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 22.71,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06a__b-reduced-motion-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 22.87,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06a__c-side-by-side-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 25.22,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06a__d-mobile-390.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 33.45,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "06a__e-states-rules-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 19.9,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-chart-1440-fold.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 17.95,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-chart-1440.png",
+    "referenceSize": [
+      1440,
+      7812
+    ],
+    "captureSize": [
+      1440,
+      3644
+    ],
+    "comparedSize": [
+      1440,
+      3644
+    ],
+    "meanChannelDifference": 12.78,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      3644
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-chart-390-fold.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 29.73,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-chart-390.png",
+    "referenceSize": [
+      390,
+      3763
+    ],
+    "captureSize": [
+      390,
+      3904
+    ],
+    "comparedSize": [
+      390,
+      3763
+    ],
+    "meanChannelDifference": 20.72,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      3763
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-chart-en-1440.png",
+    "referenceSize": [
+      1440,
+      5260
+    ],
+    "captureSize": [
+      1440,
+      4020
+    ],
+    "comparedSize": [
+      1440,
+      4020
+    ],
+    "meanChannelDifference": 15.56,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      4020
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-chart-params-open-1440.png",
+    "referenceSize": [
+      1440,
+      8572
+    ],
+    "captureSize": [
+      1440,
+      3813
+    ],
+    "comparedSize": [
+      1440,
+      3813
+    ],
+    "meanChannelDifference": 12.95,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      3813
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-clockchange-1440.png",
+    "referenceSize": [
+      1440,
+      1510
+    ],
+    "captureSize": [
+      1440,
+      960
+    ],
+    "comparedSize": [
+      1440,
+      960
+    ],
+    "meanChannelDifference": 39.99,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      960
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-clockchange-390-missing.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 32.95,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-clockchange-390-twice.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 31.84,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-flow-1440.png",
+    "referenceSize": [
+      1440,
+      3390
+    ],
+    "captureSize": [
+      1440,
+      1629
+    ],
+    "comparedSize": [
+      1440,
+      1629
+    ],
+    "meanChannelDifference": 14.97,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      1629
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-flow-390-fold.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 25.89,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-flow-390.png",
+    "referenceSize": [
+      390,
+      2663
+    ],
+    "captureSize": [
+      390,
+      1682
+    ],
+    "comparedSize": [
+      390,
+      1682
+    ],
+    "meanChannelDifference": 24.53,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      1682
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-nearjie-1440-expanded.png",
+    "referenceSize": [
+      1440,
+      2601
+    ],
+    "captureSize": [
+      1440,
+      3904
+    ],
+    "comparedSize": [
+      1440,
+      2601
+    ],
+    "meanChannelDifference": 14.31,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      2601
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-nearjie-1440.png",
+    "referenceSize": [
+      1440,
+      1905
+    ],
+    "captureSize": [
+      1440,
+      3904
+    ],
+    "comparedSize": [
+      1440,
+      1905
+    ],
+    "meanChannelDifference": 14.73,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      1905
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-nearjie-390-expanded.png",
+    "referenceSize": [
+      390,
+      2932
+    ],
+    "captureSize": [
+      390,
+      4369
+    ],
+    "comparedSize": [
+      390,
+      2932
+    ],
+    "meanChannelDifference": 22.48,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      2932
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-nearjie-390.png",
+    "referenceSize": [
+      390,
+      1760
+    ],
+    "captureSize": [
+      390,
+      4424
+    ],
+    "comparedSize": [
+      390,
+      1760
+    ],
+    "meanChannelDifference": 23.23,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      1760
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-nearjie-en-1440-expanded.png",
+    "referenceSize": [
+      1440,
+      2885
+    ],
+    "captureSize": [
+      1440,
+      4248
+    ],
+    "comparedSize": [
+      1440,
+      2885
+    ],
+    "meanChannelDifference": 15.57,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      2885
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-nearjie-en-1440.png",
+    "referenceSize": [
+      1440,
+      2110
+    ],
+    "captureSize": [
+      1440,
+      4251
+    ],
+    "comparedSize": [
+      1440,
+      2110
+    ],
+    "meanChannelDifference": 15.86,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      2110
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-nearjie-en-390-expanded.png",
+    "referenceSize": [
+      390,
+      3403
+    ],
+    "captureSize": [
+      390,
+      5491
+    ],
+    "comparedSize": [
+      390,
+      3403
+    ],
+    "meanChannelDifference": 24.59,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      3403
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-nearjie-en-390.png",
+    "referenceSize": [
+      390,
+      1917
+    ],
+    "captureSize": [
+      390,
+      5593
+    ],
+    "comparedSize": [
+      390,
+      1917
+    ],
+    "meanChannelDifference": 25.35,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      1917
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-nohour-1440.png",
+    "referenceSize": [
+      1440,
+      3855
+    ],
+    "captureSize": [
+      1440,
+      3820
+    ],
+    "comparedSize": [
+      1440,
+      3820
+    ],
+    "meanChannelDifference": 11.65,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      3820
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-nohour-390.png",
+    "referenceSize": [
+      390,
+      2104
+    ],
+    "captureSize": [
+      390,
+      4153
+    ],
+    "comparedSize": [
+      390,
+      2104
+    ],
+    "meanChannelDifference": 20.57,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      2104
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-readings-390-fold.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 29.64,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-readings-390.png",
+    "referenceSize": [
+      390,
+      2292
+    ],
+    "captureSize": [
+      390,
+      1692
+    ],
+    "comparedSize": [
+      390,
+      1692
+    ],
+    "meanChannelDifference": 30.65,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      1692
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-readings-L2-1440.png",
+    "referenceSize": [
+      1440,
+      2967
+    ],
+    "captureSize": [
+      1440,
+      1397
+    ],
+    "comparedSize": [
+      1440,
+      1397
+    ],
+    "meanChannelDifference": 18.94,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      1397
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-readings-L3-1440.png",
+    "referenceSize": [
+      1440,
+      3119
+    ],
+    "captureSize": [
+      1440,
+      1480
+    ],
+    "comparedSize": [
+      1440,
+      1480
+    ],
+    "meanChannelDifference": 18.97,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      1480
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-readings-en-1440.png",
+    "referenceSize": [
+      1440,
+      2488
+    ],
+    "captureSize": [
+      1440,
+      1474
+    ],
+    "comparedSize": [
+      1440,
+      1474
+    ],
+    "meanChannelDifference": 22.24,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      1474
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-ukclock-1440.png",
+    "referenceSize": [
+      1440,
+      766
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      766
+    ],
+    "meanChannelDifference": 15.51,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      766
+    ]
+  },
+  {
+    "capture": "06b__mingpan-v2-ukclock-390.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 19.82,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "06c__2-zhanbu-result-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 9.39,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06c__2-zhanbu-result-mobile-390.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 18.4,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "06c__3-tongling-after-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 7.05,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06c__4-jinri-yishi-done-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 7.79,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06c__5a-home-draw-result-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 8.9,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06c__5b-home-fortune-panel-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 9.83,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06c__6-story-butterfly-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 15.33,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06c__7-wode-history-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 19.09,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06c__7-wode-history-mobile-390.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 24.08,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "06c__8a-nav-home-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 9.92,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06c__8b-nav-inner-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 22.16,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06c__8c-nav-mobile-390.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 19.77,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "06c__directory-prefiltered-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 16.2,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06c__entry-map.png",
+    "referenceSize": [
+      1600,
+      1000
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 16.84,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "06c__overview.png",
+    "referenceSize": [
+      2780,
+      1275
+    ],
+    "captureSize": [
+      1440,
+      1194
+    ],
+    "comparedSize": [
+      1440,
+      1194
+    ],
+    "meanChannelDifference": 19.97,
+    "changedBounds": [
+      30,
+      0,
+      1440,
+      1194
+    ]
+  },
+  {
+    "capture": "08__hub-client-1440.png",
+    "referenceSize": [
+      1440,
+      1546
+    ],
+    "captureSize": [
+      1440,
+      1514
+    ],
+    "comparedSize": [
+      1440,
+      1514
+    ],
+    "meanChannelDifference": 9.85,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      1514
+    ]
+  },
+  {
+    "capture": "08__room-desktop-client-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 16.1,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "08__room-desktop-shifu-1440.png",
+    "referenceSize": [
+      1440,
+      900
+    ],
+    "captureSize": [
+      1440,
+      900
+    ],
+    "comparedSize": [
+      1440,
+      900
+    ],
+    "meanChannelDifference": 17.79,
+    "changedBounds": [
+      0,
+      0,
+      1440,
+      900
+    ]
+  },
+  {
+    "capture": "08__hub-client-390.png",
+    "referenceSize": [
+      390,
+      1966
+    ],
+    "captureSize": [
+      390,
+      1992
+    ],
+    "comparedSize": [
+      390,
+      1966
+    ],
+    "meanChannelDifference": 15.95,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      1966
+    ]
+  },
+  {
+    "capture": "08__room-mobile-client-390.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 18.53,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  },
+  {
+    "capture": "08__room-mobile-shifu-390.png",
+    "referenceSize": [
+      390,
+      844
+    ],
+    "captureSize": [
+      390,
+      844
+    ],
+    "comparedSize": [
+      390,
+      844
+    ],
+    "meanChannelDifference": 21.04,
+    "changedBounds": [
+      0,
+      0,
+      390,
+      844
+    ]
+  }
+]

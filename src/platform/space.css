@@ -133,3 +133,4 @@ html[data-journey-motion='reduce'] .day-note[data-day='good']::before { backgrou
   #platform .space-chips .space-element { min-height: 30px; }
   #platform .space-chips .space-draw, #platform .space-chips .space-rhythm { min-height: 38px; }
 }
+#platform .space-stage .space-features { margin: 0; }
