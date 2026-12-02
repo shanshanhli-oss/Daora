@@ -31,6 +31,7 @@ export const approvedWidths = {
 
 export async function prepareFrame(page, route, query) {
   if (route === 'room' || route === 'annotation') {
+    await page.locator('[data-sync]').first().waitFor({ state: 'attached' });
     await page.evaluate((role) => {
       const channel = new BroadcastChannel('daora-shifu-room-sample');
       channel.postMessage({ type: 'pulse', role });

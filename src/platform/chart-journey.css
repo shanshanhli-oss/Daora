@@ -18,3 +18,12 @@ html[lang='en'] .hero-pillar .pillar-character { font-size: clamp(14px, 3.1vw, 4
   .hero-pillar { padding-block: 9px; }
   .hero-pillar .pillar-character { font-size: 25px; }
 }
+
+.chart-reading-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.chart-reading-cards .paper, .chart-page .paper:has(.table-scroll) { border-radius: 6px; border-top-color: #d4af6e80; }
+.chart-reading-cards .paper { margin: 0; }
+.chart-page .reading-tabs { justify-content: flex-start; }
+.chart-page .reading-tabs button { flex: 0 1 auto; }
+@media (max-width: 700px) {
+  .chart-reading-cards { grid-template-columns: 1fr; }
+}

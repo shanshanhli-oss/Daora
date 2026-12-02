@@ -4,10 +4,26 @@ import sys
 from itertools import groupby
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageStat
 
 design, output = map(Path, sys.argv[1:])
 frames = json.loads((output / "map.json").read_text())
+metrics = []
+for frame in frames:
+    with Image.open(design / frame["approved"]) as reference, Image.open(output / frame["capture"]) as actual:
+        size = [min(a, b) for a, b in zip(reference.size, actual.size)]
+        bounds = (0, 0, *size)
+        diff = ImageChops.difference(reference.convert("RGB").crop(bounds), actual.convert("RGB").crop(bounds))
+        metrics.append({
+            "capture": frame["capture"],
+            "referenceSize": reference.size,
+            "captureSize": actual.size,
+            "comparedSize": size,
+            "meanChannelDifference": round(sum(ImageStat.Stat(diff).mean) / 3, 2),
+            "changedBounds": diff.getbbox(),
+        })
+(output / "pixel-diff.json").write_text(json.dumps(metrics, indent=2) + "\n")
+
 for step, group in groupby(sorted(frames, key=lambda frame: frame["step"]), key=lambda frame: frame["step"]):
     rows = list(group)
     sheet = Image.new("RGB", (1000, 42 + len(rows) * 332), "#101012")

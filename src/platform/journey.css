@@ -116,3 +116,104 @@ html[data-journey-motion='reduce'] #platform *, html[data-journey-motion='reduce
     position: relative; inset: auto; margin: 0 12px 12px;
   }
 }
+
+#platform { position: relative; }
+#platform > .top {
+  position: absolute; inset: 0 0 auto; z-index: 52; height: 64px; padding: 0 40px;
+  background: linear-gradient(180deg, #0a0a0cda, transparent); border: 0;
+}
+#platform > .top .brand { letter-spacing: .32em; white-space: nowrap; }
+#platform > .top .brand i { color: #d4af6e; font-style: normal; font-size: 20px; letter-spacing: 0; }
+#platform > .top .journey-language { background: transparent; border-radius: 50%; min-width: 0; min-height: 28px; padding: 3px 9px; font-size: 12px; }
+#platform > .top .mobile-current { display: none; }
+.nav-shifu > span { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-inline-end: 7px; border-radius: 3px; background: #d4af6e; color: #0a0a0c; }
+#platform > main { position: relative; }
+#platform > main:not(.scene,.space-stage,.journey-opening,.journey-transition,.world-main) { padding-block-start: 106px; }
+#platform > main:is(.tool-page,.flow-step) { padding-block-start: 0; }
+#platform main > .wayfinding { position: absolute; inset: 72px 40px auto; margin: 0; padding: 0; z-index: 8; background: none; border: 0; pointer-events: none; display: flex; justify-content: space-between; }
+#platform main > .wayfinding > * { pointer-events: auto; }
+#platform .realm-trigger { display: grid; justify-items: center; border-radius: 6px; padding: 4px 10px; background: #0c0c0ecc; font-size: 12px; }
+#platform .realm-trigger span { color: #d4af6e; }
+#platform > .journey-guide { position: fixed; inset: auto auto 35px 36px; margin: 0; z-index: 9; }
+#platform > .journey-guide summary { width: 112px; height: 150px; }
+#platform > .journey-guide .guide-message { position: absolute; left: 112px; bottom: 0; }
+#platform[data-route='/world'] > .journey-guide { inset: auto 36px 40px auto; }
+#platform[data-route='/world'] .guide-message { left: auto; right: 112px; }
+#platform[data-route='/space'] > .journey-guide { inset: auto auto 112px 36px; margin: 0; }
+#platform[data-route='/space'] > .journey-guide[data-pose='point'] { inset: auto 8.3% 15.5% auto; }
+#platform[data-route='/space'] > .journey-guide[data-pose='point'] summary { width: 256px; height: 159px; }
+#platform[data-route='/space'] .guide-idle:is([src*='point']) { transform: scaleX(-1); }
+#platform > .journey-guide[data-pose='burst'] summary { width: 150px; height: 240px; }
+#platform[data-route='/transition'] > .journey-guide,
+#platform[data-route='/']:not(:has(.mobile-menu[open])) > .journey-guide { position: fixed; inset: auto auto 35px 36px; }
+@media (max-width: 800px) {
+  #platform > .top { height: 56px; padding: 0 16px; }
+  #platform > .top > nav { display: none; }
+  #platform > .top .mobile-current { display: block; color: #d4af6e; border: 1px solid #d4af6e8c; border-radius: 14px; padding: 4px 12px; font-size: 13px; }
+  #platform > .top .mobile-menu summary { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid #d4af6e80; border-radius: 10px; color: #d4af6e; }
+  #platform[data-route='/space'] > .top .journey-language { display: none; }
+  #platform .bottom-nav { height: 62px; bottom: 14px; }
+  #platform .mobile-more { position: relative; text-align: center; }
+  #platform .mobile-more summary { list-style: none; cursor: pointer; font-size: 12px; }
+  #platform .mobile-more summary span { display: block; font-size: 17px; }
+  #platform .mobile-more > div { position: absolute; bottom: 54px; right: 0; width: 145px; background: #0c0c0e; border: 1px solid #d4af6e80; border-radius: 12px; }
+  #platform main > .wayfinding { inset-inline: 16px; }
+  #platform > .journey-guide { inset-inline-start: 8px; }
+  #platform > .journey-guide summary { width: 65px; height: 104px; }
+  #platform > .journey-guide .guide-message { left: 65px; }
+  #platform[data-route='/space'] > .journey-guide { inset: auto 20px 95px auto; }
+  #platform[data-route='/space'] > .journey-guide .guide-message { right: 70px; left: auto; }
+  #platform[data-route='/space']:not(:has(.space-intro:not([hidden]),.space-note)) .guide-message { display: block; position: absolute; bottom: 12px; }
+  #platform[data-route='/space']:not(:has(.space-intro:not([hidden]),.space-note)) .journey-guide::details-content { content-visibility: visible; }
+  #platform[data-route='/space']:has(.space-intro:not([hidden]),.space-note) > .journey-guide { z-index: 1; }
+}
+
+#platform .welcome {
+  min-height: 100svh; padding: 72px 24px 40px; max-width: none;
+  background: linear-gradient(180deg,#0a0a0c94,#0a0a0c61 32%,#0a0a0c8c 68%,#0a0a0cc7), var(--scene) center / cover;
+}
+#platform .welcome-card { padding: 32px 36px 26px; border-radius: 18px; backdrop-filter: blur(16px); }
+.welcome-card .welcome-helper { margin: 12px 0 20px; }
+.welcome-card #birth-form { gap: 10px; }
+.welcome-card #birth-form > div:empty { display: none; }
+.welcome-card #birth-form input:not([type='checkbox']) { min-height: 44px; background: #f2e8d50f; }
+.welcome-card .birth-date-time { padding: 0; border: 0; margin: 0; min-width: 0; display: grid; grid-template-columns: 1.2fr .8fr; gap: 10px; }
+.welcome-card label, .birth-date-time legend { color: #d4af6e; font-size: 11px; letter-spacing: .15em; }
+.birth-date-time legend { margin-bottom: 6px; }
+#birth-clock { padding: 10px 12px; background: #4695771f; border: 1px solid #46957774; border-radius: 6px; font-size: 12px; }
+#birth-preview:not(:empty) { padding: 12px 14px; border: 1px solid #d4af6e59; border-radius: 10px; background: #d4af6e0f; }
+#birth-preview > small { color: #d4af6e; }
+.welcome-pillars > div { background: none; border: 0; padding: 0; }
+.welcome-pillars strong { font-weight: 500; font-size: 17px; }
+.welcome-card .sample-controls { justify-content: center; margin: 8px 0 0; }
+.welcome-card .sample-controls button { min-height: 24px; padding: 0 4px; border: 0; background: none; text-decoration: underline; }
+@media (max-width: 520px) {
+  #platform .welcome { padding: 72px 14px 24px; align-items: start; }
+  #platform .welcome-card { max-height: 720px; padding: 26px 22px 22px; }
+  .welcome-card .birth-date-time { grid-template-columns: 1fr; }
+  #platform[data-route='/welcome'] > .journey-guide { z-index: 1; bottom: 5px; }
+}
+
+.directory-results { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.directory-results h2 { margin: 0; font-size: 21px; }
+.directory-results h2 small, .master-cards h2 small { color: #c9bfa8; font-size: 12px; font-weight: 400; }
+.directory-results button, .master-methods a { padding: 4px 11px; min-height: 32px; border-radius: 14px; font-size: 13px; }
+.directory-results button[aria-pressed='true'] { border-color: #d4af6e; color: #d4af6e; }
+.master-methods h2 { color: #d4af6e; font-size: 13px; font-weight: 400; letter-spacing: .24em; }
+.master-methods a { margin: 0 5px 6px 0; }
+.master-cards .paper { border-radius: 6px; border-top-color: #d4af6e; }
+.master-cards .master-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.master-tags span { border: 1px solid #d4af6e60; color: #d4af6e; border-radius: 9px; padding: 2px 9px; font-size: 12.5px; }
+.master-price { color: #d4af6e; }
+#platform .realm-trigger svg { display: block; width: 92px; height: 66px; }
+#platform[data-route='/space'] > .journey-guide[data-pose='point'] { pointer-events: none; }
+#platform[data-route='/space'] > .journey-guide[data-pose='point'] summary { pointer-events: auto; }
+@media (max-width: 800px) {
+  #platform .realm-trigger svg { display: none; }
+  #platform[data-route='/space'] > .journey-guide[data-pose='point'] { inset: auto 20px 95px auto; }
+  #platform[data-route='/space'] > .journey-guide[data-pose='point'] summary { width: 74px; height: 104px; }
+  #platform[data-route='/space'] > .journey-guide[data-pose='burst'] { inset: auto auto calc(83px + 48svh) 16px; }
+  #platform[data-route='/space'] > .journey-guide[data-pose='burst'] summary { width: 54px; height: 100px; }
+}
+#platform main > .wayfinding { align-items: flex-start; }
+#platform .wayfinding .quiet { padding: 7px 14px; border: 1px solid #f2e8d529; border-radius: 22px; background: #0a0a0c9e; }

@@ -179,6 +179,39 @@ async function setupFrame(page, frame) {
   }
 }
 
+const mockGeometry = {
+  '05__home-1440.png': [space + '/src/html/c-home-1440.html', [
+    ['.tiba .v', '.tiba .v'], ['.intro', '.space-intro'], ['.intro .btn', '.space-intro .button'],
+  ]],
+  '05__home-mobile-390.png': [space + '/src/html/c-home-mobile-390.html', [
+    ['.tiba .v', '.tiba .v'], ['.chip:has(.wxdot)', '.space-element'],
+    ['.chip:has(svg[width="58"])', '.space-draw'], ['.chip:has(svg[width="56"])', '.space-rhythm'], ['.tabs', '.bottom-nav'],
+  ]],
+  '06__entry-1-yishi-yiwen-lake-1440.png': [space + '/src/html/entry-1-yishi-yiwen-lake.html', [
+    ['.btn', '.entry-cta'], ['.chip', '.wayfinding .quiet'],
+  ]],
+  '06a__step-1-question-1440.png': [space + '/src/html/flow1.html', [
+    ['.panel', '.flow-content'], ['.panel .btn:last-of-type', '#question-form .primary'],
+  ]],
+  '06a__step-2-cast-1440.png': [space + '/src/html/flow2.html', [
+    ['.panel', '.cast-panel'], ['.btn', '.cast-desk .primary'],
+  ]],
+  '06a__step-4-ai-reading-1440.png': [space + '/src/html/flow4.html', [
+    ['.panel', '.ai-card'], ['.panel .btn', '.ai-card .actions > :is(.button,button)'],
+  ]],
+  '06a__step-3-hexagram-1440.png': [space + '/src/html/flow3.html', [
+    ['.steps', '.flow-steps'], ['.panel', '.hexagram-reading'], ['.panel .btn', '.hexagram-reading > .primary'],
+  ]],
+};
+const measured = [];
+async function boxes(page, selectors) {
+  return page.evaluate((selectors) => selectors.map((selector) =>
+    [...document.querySelectorAll(selector)].map((node) => {
+      const { x, y, width, height } = node.getBoundingClientRect();
+      return [x, y, width, height].map((value) => Math.round(value * 10) / 10);
+    })), selectors);
+}
+
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 try {
@@ -194,12 +227,27 @@ try {
       animations: castFrame ? 'allow' : 'disabled',
       fullPage: dimensions[index][1] > frame.viewport.height * 1.2,
     });
+
+    const geometry = mockGeometry[frame.capture];
+    if (geometry) {
+      const [mockPath, pairs] = geometry;
+      const application = await boxes(page, pairs.map(([, selector]) => selector));
+      const mock = await context.newPage();
+      await mock.goto(new URL('/' + join(design, mockPath), base).href);
+      await mock.evaluate(() => document.fonts.ready);
+      const reference = await boxes(mock, pairs.map(([selector]) => selector));
+      measured.push({ capture: frame.capture, mockPath, viewport: frame.viewport, comparisons: pairs.map(([referenceSelector, applicationSelector], i) => ({
+        referenceSelector, applicationSelector, reference: reference[i], application: application[i],
+      })) });
+      await mock.close();
+    }
     console.log(frame.capture);
     await context.close();
   }
   const map = frames.map(({ setup: _setup, ...frame }) => frame);
   assert.equal(new Set(map.map(({ capture }) => capture)).size, map.length);
   await writeFile(join(output, 'map.json'), JSON.stringify(map, null, 2) + '\n');
+  await writeFile(join(output, 'geometry-diff.json'), JSON.stringify(measured, null, 2) + '\n');
   execFileSync('python3', ['tests/journey-contact-sheet.py', design, output]);
   await mkdir(join(output, 'motion'), { recursive: true });
   for (const [name, route, interact] of [

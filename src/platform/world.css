@@ -97,3 +97,15 @@
   #world .p-kan, #world .p-ren { --mobile-top: 95px; }
   #world .p-yang { --mobile-top: 225px; }
 }
+
+#world { min-height: 100svh; }
+#world .today { top: 128px; }
+#world .myspace { bottom: 36px; }
+#world .story .practice .tag { min-height: 30px; }
+#world .story-shifu { display: inline-block; margin-top: 8px; color: var(--gold); font-size: 12px; }
+#world .practice #timer { display: block; }
+@media (max-width: 700px) {
+  #world { padding-top: 245px; padding-bottom: 24px; }
+  #world .today { top: 125px; }
+  #world .myspace { bottom: auto; }
+}

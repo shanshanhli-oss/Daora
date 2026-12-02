@@ -215,7 +215,7 @@ try {
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'zh-Hans');
   assert.equal(await page.evaluate(() => location.hash), '#/ask/masters');
   await page.locator('[data-action="language"]').click();
-  await open(page, '/space');
+  await open(page, '/me');
   await page.locator('[data-action="tour"]').click();
   await page.locator('dialog[open]').waitFor();
   await page.keyboard.press('Escape');

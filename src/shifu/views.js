@@ -825,10 +825,9 @@ export function render(s) {
   ${brief ? `<details class="top-menu"><summary aria-label="${tr('更多选项', 'More options')}">${icon(Ellipsis)}</summary><div>${link(s, 'hub', tr('师傅连线中枢', 'Master Connect'))}${link(s, 'precall', tr('咨询前测试', 'Pre-call check'))}</div></details>` : ''}</div></header>`;
   const visualLanguage = english ? 'en' : 'zh-Hans';
   const platformPath = `platform.html?lang=${visualLanguage}`;
-  const navLinks = journeyNavLinks(journeyNav, '/me', (_key, zh, en) => tr(zh, en), platformPath);
-  const journeyBack = `<div class="journey-wayfinding"><a href="${platformPath}#/space">${tr('回到我的空间', 'Back to My Space')}</a>
-    <a href="${platformPath}#/world">${tr('境界图', 'Realm map')}</a></div>`;
-  const platformHeader = `<header class="top platform-top">${brand}<span class="mobile-current">${tr('师傅连线', 'Master Connect')}</span><nav aria-label="${tr('主导航', 'Main navigation')}">${navLinks}</nav><details class="platform-menu"><summary aria-label="${tr('更多选项', 'More options')}">${icon(Sun)}</summary><nav aria-label="${tr('移动导航', 'Mobile navigation')}">${navLinks}${languageButton()}</nav></details>${english && s.route === 'consent' ? link(s, 'hub', 'Back') : ''}${language}</header>`;
+  const navLinks = journeyNavLinks(journeyNav, '/masters', (_key, zh, en) => tr(zh, en), platformPath);
+  const journeyBack = `<div class="journey-wayfinding"><a href="${platformPath}#/space">${tr('回到我的空间', 'Back to My Space')}</a></div>`;
+  const platformHeader = `<header class="top platform-top journey-platform-top">${brand}<span class="mobile-current">${tr('师傅连线', 'Master Connect')}</span><nav aria-label="${tr('主导航', 'Main navigation')}">${navLinks}</nav><details class="platform-menu"><summary aria-label="${tr('更多选项', 'More options')}">${icon(Sun)}</summary><nav aria-label="${tr('移动导航', 'Mobile navigation')}">${navLinks}${languageButton()}</nav></details>${english && s.route === 'consent' ? link(s, 'hub', 'Back') : ''}${language}</header>`;
   const masterNav = [
     ['today-sessions', '今日连线', 'Today'],
     ['today-sessions', '排期', 'Schedule'],

@@ -392,10 +392,10 @@ export function chartPage(state) {
     ${tab === 'cycles' ? `${comparison}${timeline(chart, approximate, nominal)}${transits(chart, input)}` : ''}
     ${
       tab === 'reading'
-        ? `${overview(chart, approximate)}<div class="tabs">
+        ? `${overview(chart, approximate)}<div class="tabs reading-tabs">
       <button data-reading="2" aria-pressed="${reading === 2}">${tr('八字解读', 'Four Pillars reading')}</button>
       <button data-reading="3" aria-pressed="${reading === 3}">${tr('AI 深度解读', 'In-depth AI reading')}</button></div>
-      ${panel(
+      <div class="chart-reading-cards">${panel(
         tr('性情与所长', 'Temperament & strengths'),
         `<p>${temperament(chart)}</p>
       ${reading === 3 ? `<small>${tr('AI 生成 · 仅作参考 · 不替你做决定', 'AI reading · For reflection · Your decisions are yours')}</small>` : ''}
@@ -404,7 +404,7 @@ export function chartPage(state) {
       )}
       ${panel(tr('生活里的小练习', 'Small practices for daily life'), `<p>${tr('可以挑一件熟悉的小事，留一段时间把它慢慢做完。', 'Pick one familiar task and give yourself time to finish it at an easy pace.')}</p>`)}
       ${panel(tr('行业与工作方式', 'Work and ways of working'), `<p>${tr('把五行当作观察工作方式的线索：留意自己在合作、整理、表达和专注时的感受。', 'Use the five phases as a way to notice how you work. Pay attention to how collaboration, organising, expressing ideas and focusing each feel.')}</p>`)}
-      ${panel(tr('伴侣与相处', 'Partnership and getting along'), `<p>${tr('可以从一次平静的对话开始，说清你希望被怎样听见，也听听对方的想法。', 'Begin with a calm conversation. Say how you would like to be heard, then make room for your partner’s perspective.')}</p>`)}`
+      ${panel(tr('伴侣与相处', 'Partnership and getting along'), `<p>${tr('可以从一次平静的对话开始，说清你希望被怎样听见，也听听对方的想法。', 'Begin with a calm conversation. Say how you would like to be heard, then make room for your partner’s perspective.')}</p>`)}</div>`
         : ''
     }
     <p class="muted">${tr('命盘是传统视角，仅供参考。', 'The birth chart offers a traditional lens for reflection.')}</p>

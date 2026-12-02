@@ -53,3 +53,127 @@
   .flow-step .flow-steps { font-size: .8rem; gap: .25rem; padding-inline: 0; }
 }
 .flow-content:has(.recommended) { width: min(1160px, 95%); }
+
+.tool-entry { min-height: 100svh; background: linear-gradient(90deg,#0a0a0c8c,transparent 45%), linear-gradient(#0a0a0c59,transparent 25%,transparent 75%,#0a0a0c80), var(--scene) center 62% / cover; }
+.tool-entry .entry-copy { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: start; gap: 10px; padding: 0; left: 17.36%; top: 16.67%; bottom: auto; min-height: 0; margin: 0; }
+.tool-entry .entry-line { width: 1px; height: 54px; background: linear-gradient(transparent,#d4af6e); }
+.tool-entry .entry-script { display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 14px; }
+.tool-entry .entry-script > * { writing-mode: vertical-rl; margin: 0; text-shadow: 0 2px 10px #000; }
+.tool-entry .entry-script h1 { font-size: 46px; letter-spacing: .3em; }
+.tool-entry .entry-script > p:not(.eyebrow) { padding-top: 46px; font-size: 17px; letter-spacing: .2em; }
+.tool-entry .entry-script .eyebrow { padding-top: 6px; color: #d4af6e; font-size: 13px; letter-spacing: .4em; }
+.tool-entry .seal, .hexagram-inscription i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 3px; background: #9e2a22; color: #f6e7c4; font-style: normal; }
+.tool-entry .entry-cta { position: absolute; top: 75%; left: 12.5%; }
+#platform .flow-step { min-height: 100svh; padding-top: 78px; }
+.flow-step[data-step='3'] .flow-content { width: min(1120px, 90%); margin-inline: auto 0; padding-top: 74px; }
+.flow-step[data-step='3'] .flow-content > h1 { position: absolute; clip-path: inset(50%); }
+.hexagram-layout { display: grid; grid-template-columns: minmax(235px, 360px) 48px minmax(0, 620px); gap: 14px; align-items: start; }
+.hexagram-diagram { text-align: center; padding-top: 20px; }
+.hexagram-diagram .figure-pair { display: flex; justify-content: center; padding: 30px 26px; background: #0a0a0c8c; border-radius: 6px; box-shadow: inset 0 0 0 1px #d4af6e4d, 0 0 80px #d4af6e20; }
+.hexagram-diagram .figure { width: min(220px, 100%); min-width: 70px; }
+.hexagram-diagram .yao { height: 16px; }
+.trigram-captions { display: flex; justify-content: center; gap: 30px; margin-top: 16px; }
+.hexagram-inscription { display: grid; justify-items: center; gap: 10px; padding-top: 14px; }
+.hexagram-inscription span { writing-mode: vertical-rl; font-size: 21px; letter-spacing: .32em; }
+.hexagram-reading > h2 { font-size: clamp(26px, 4vw, 52px); letter-spacing: .22em; }
+.hexagram-reading blockquote { border-inline-start: 2px solid #d4af6e; margin-inline: 0; padding: 16px 20px; background: #d4af6e12; }
+.hexagram-reading blockquote small { display: block; margin: 4px 0; color: #d4af6e; }
+.hexagram-reading details { margin-top: 16px; }
+@media (max-width: 800px) {
+  .tool-entry .entry-script h1 { font-size: 32px; }
+  .tool-entry .entry-copy { top: 20%; }
+  .flow-step[data-step='3'] .flow-content { width: 100%; padding-top: 0; }
+  .hexagram-layout { grid-template-columns: minmax(0, 1fr); }
+  .hexagram-inscription { display: none; }
+  #platform .flow-step { padding-top: 115px; }
+}
+
+#platform > main.tool-result {
+  width: 100%; max-width: none; min-height: 100svh; padding: 136px 8% 96px 30%;
+  background: linear-gradient(90deg,#0a0a0c8c,transparent 45%), linear-gradient(#0a0a0c59,transparent 25%,transparent 75%,#0a0a0c80), var(--scene) center 62% / cover;
+}
+.result-colophon { position: absolute; top: 150px; left: 17.36%; display: grid; grid-template-columns: auto auto; gap: 10px; align-items: start; }
+.result-colophon::before { content: ''; width: 1px; height: 54px; background: linear-gradient(transparent,#d4af6e); grid-column: 1 / -1; justify-self: center; }
+.result-colophon span { writing-mode: vertical-rl; font-size: 40px; letter-spacing: .3em; grid-column: 2; }
+.result-colophon small { writing-mode: vertical-rl; color: #d4af6e; letter-spacing: .4em; grid-column: 1; grid-row: 2; }
+.result-colophon i, .ritual-seal { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 3px; background: #9e2a22; color: #f6e7c4; font-style: normal; grid-column: 1 / -1; justify-self: center; }
+.result-card { padding: 30px 38px; border-radius: 6px; border-top-color: #d4af6e; background: #0c0c0ed6; backdrop-filter: blur(10px); }
+.tool-result[data-tool='tongling'] .result-card { max-width: 640px; margin-inline-start: 40px; }
+.tool-result[data-tool='ritual'] .result-card { max-width: 520px; margin-inline-start: 70px; }
+.result-card h1 { font-size: clamp(25px, 3vw, 40px); letter-spacing: .22em; }
+.divination-reading { display: grid; grid-template-columns: auto 1fr; gap: 36px; align-items: start; }
+.result-figure { padding: 16px 22px; background: #0a0a0c8c; border: 1px solid #f2e8d535; border-radius: 4px; }
+.result-figure .figure { width: 130px; }
+.result-figure .yao { height: 16px; }
+.result-card blockquote { margin: 8px 0 14px; padding: 12px 16px; border-inline-start: 2px solid #d4af6e; background: #d4af6e12; }
+.result-card blockquote small { display: block; color: #d4af6e; }
+.result-followup, .history-row { display: flex; gap: 10px 18px; align-items: center; flex-wrap: wrap; border-top: 1px solid #f2e8d52e; padding-block: 14px; }
+.result-followup p { flex-basis: 100%; }
+.history-row > div { flex: 1; min-width: 140px; }
+.history-row p { margin: 0; }
+.history-tag { color: #d4af6e; border: 1px solid #d4af6e80; border-radius: 9px; padding: 2px 8px; font-size: 12px; }
+.ritual-checklist { list-style: '✓  '; padding-inline-start: 22px; }
+.ritual-checklist li::marker { color: #d4af6e; }
+@media (max-width: 800px) {
+  #platform > main.tool-result { padding: 125px 16px 82px; }
+  .result-colophon { display: none; }
+  .tool-result .result-card { padding: 16px; margin-inline-start: 0 !important; }
+  .divination-reading { gap: 12px; }
+  .result-figure { padding: 12px; }
+  .result-figure .figure { width: 58px; }
+  .result-figure .yao { height: 10px; }
+}
+.hexagram-diagram .figure { width: 220px; max-width: 100%; }
+.hexagram-diagram .figure-pair:has(> div:nth-child(2)) .figure { width: 95px; }
+.hexagram-diagram .yao.yang { background: linear-gradient(#f0d28c,#d4af6e 60%,#a8864a); border-radius: 2px; box-shadow: 0 0 14px #d4af6e73; }
+.hexagram-diagram .yao.yin { background: linear-gradient(90deg,#d4af6e 43%,transparent 43% 57%,#d4af6e 57%); }
+.flow-colophon::before { content: ''; width: 1px; height: 54px; background: linear-gradient(transparent,#d4af6e); }
+.flow-colophon > div { display: flex; gap: 14px; flex-direction: row-reverse; }
+.flow-colophon small { writing-mode: vertical-rl; color: #d4af6e; letter-spacing: .4em; }
+.flow-step[data-step='1'] .flow-content {
+  width: min(700px, 85%); margin-top: 76px; padding: 36px 44px;
+  border-radius: 6px; background: #0c0c0ed5; border: 1px solid #d4af6e51; border-top-color: #d4af6e;
+}
+.flow-step[data-step='1'] h1 { font-size: clamp(24px, 3vw, 32px); }
+.question-meta { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.question-meta #question-count { white-space: nowrap; }
+.question-categories { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; border: 0; margin: 18px 0 24px; }
+.question-categories label { position: relative; cursor: pointer; }
+.question-categories input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.question-categories span { display: block; padding: 5px 14px; border: 1px solid #f2e8d546; border-radius: 20px; }
+.question-categories input:checked + span { color: #d4af6e; border-color: #d4af6e; }
+.question-categories input:focus-visible + span { outline: 2px solid #d4af6e; outline-offset: 2px; }
+.question-footer, .cast-manual, .ai-card .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.flow-step[data-step='2'] .flow-content { width: min(1100px, 90%); margin-inline: auto 0; }
+.flow-step[data-step='2'] .flow-content > h1, .flow-step[data-step='4'] .flow-content > h1 { position: absolute; clip-path: inset(50%); }
+.cast-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 36px; }
+.cast-desk { text-align: center; }
+.cast-count { font-size: 30px; letter-spacing: .18em; }
+.cast-desk .coins { min-height: 290px; gap: clamp(10px, 3vw, 50px); }
+.cast-desk .coins span { display: block; aspect-ratio: 1; border: 0; background: none; box-shadow: none; }
+.cast-desk .coins span::before { content: none; }
+.coins svg { display: block; filter: drop-shadow(0 16px 18px #000a); }
+.coins svg text { fill: #2a1a08; text-anchor: middle; font-size: 19px; }
+.cast-manual { justify-content: center; margin-top: 12px; }
+.cast-panel { align-self: start; margin-top: 30px; }
+.cast-lines { display: flex; flex-direction: column-reverse; gap: 14px; list-style: none; padding: 0; }
+.cast-lines li { display: grid; grid-template-columns: auto minmax(45px, 1fr) minmax(52px, auto); align-items: center; gap: 12px; font-size: 13px; }
+.cast-lines .yao { height: 16px; color: #d4af6e; }
+.cast-lines .yao.empty { background: transparent; border: 1px solid #f2e8d533; border-radius: 2px; }
+.flow-step[data-step='4'] .flow-content { width: min(940px, 90%); padding-top: 28px; }
+.ai-card header { display: flex; align-items: center; gap: 24px; padding-bottom: 18px; border-bottom: 1px solid #f2e8d530; }
+.ai-card header .figure { flex: 0 0 80px; }
+.ai-card header > div:not(.figure) { flex: 1; }
+.ai-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 40px; margin-top: 20px; }
+.ai-sections h2 { font-size: 16px; color: #d4af6e; letter-spacing: .14em; }
+@media (max-width: 800px) {
+  .flow-step[data-step='1'] .flow-content, .flow-step[data-step='2'] .flow-content, .flow-step[data-step='4'] .flow-content { width: 100%; }
+  .flow-step[data-step='1'] .flow-content { margin-top: 18px; padding: 18px; }
+  .cast-layout, .ai-sections { grid-template-columns: 1fr; gap: 10px; }
+  .cast-desk .coins { min-height: 132px; }
+  .cast-count { font-size: 23px; }
+  .cast-panel { margin-top: 0; }
+  .ai-card header { gap: 12px; }
+  .ai-card header .figure { flex-basis: 43px; }
+}
+#platform .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
