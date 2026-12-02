@@ -13,3 +13,4 @@
 .journey-guide summary { grid-template: 100% / 100%; }
 .journey-guide img { height: 100%; object-fit: contain; pointer-events: none; }
 .journey-guide[open] .guide-message { margin-top: 6px; }
+.journey-guide:not([open]):hover::details-content { content-visibility: visible; }

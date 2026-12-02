@@ -98,3 +98,21 @@ html[data-journey-motion='reduce'] #platform *, html[data-journey-motion='reduce
 .master-cards .paper .master-seal { float: inline-start; margin-inline-end: 12px; }
 .master-cards .paper > p { clear: both; }
 .master-cards button, #masters-filters button { border-radius: 24px; }
+@media (min-width: 801px) {
+  #platform > .top > nav { margin-inline-start: auto; }
+}
+#platform[data-route='/transition'] { position: relative; }
+#platform[data-route='/transition'] > .journey-guide,
+#platform[data-route='/']:not(:has(.mobile-menu[open])) > .journey-guide {
+  position: absolute; left: 18px; top: calc(100svh - 90px); margin: 0; z-index: 7;
+}
+@media (min-width: 701px) and (min-height: 650px) {
+  #platform:has(.tool-entry) > .journey-guide, #platform[data-route='/welcome'] > .journey-guide {
+    position: absolute; left: 18px; top: calc(100svh - 90px); margin: 0;
+  }
+}
+@media (max-width: 700px) {
+  #platform[data-route='/']:not(:has(.mobile-menu[open])) > .journey-guide {
+    position: relative; inset: auto; margin: 0 12px 12px;
+  }
+}
