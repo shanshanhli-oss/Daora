@@ -89,6 +89,7 @@ function draw() {
   state.downloadOpen = root.querySelector('.download')?.open;
   time();
   state.sync = adapter.status;
+  root.dataset.route = state.route;
   root.innerHTML = render(state);
   if (openDemo && root.querySelector('.demo')) root.querySelector('.demo').open = true;
   updateVideo();
@@ -227,6 +228,9 @@ function annotation(mark, side) {
 function updateMarks() {
   const layer = root.querySelector('.ink');
   if (layer) layer.innerHTML = marks(state);
+  root.querySelectorAll('[data-sample-mark]').forEach((node) => {
+    if (!state.annotations.has(node.dataset.sampleMark)) node.remove();
+  });
 }
 function sendMark(mark) {
   annotation(mark, role);
@@ -398,8 +402,11 @@ root.addEventListener('input', ({ target }) => {
   if (target.name === 'private') state.notes = target.value;
 });
 root.addEventListener('change', ({ target }) => {
-  if (target.dataset.field === 'consent' && store)
+  if (target.dataset.field === 'consent' && store) {
     state.privacy = store.dispatch(target.checked ? 'enable' : 'withdraw');
+    draw();
+    root.querySelector('[data-field=consent]')?.focus({ preventScroll: true });
+  }
   if (target.dataset.field === 'available') state.available = target.checked;
 });
 root.addEventListener('submit', (event) => {
@@ -413,6 +420,13 @@ root.addEventListener('submit', (event) => {
     state.refund = refund(state.refund, 'submit');
     go('feedback-status');
   } else if (event.target.id === 'report-form' && shifu) {
+    if (!fields.has('reason')) {
+      const reason = event.target.elements.reason[0];
+      reason.setCustomValidity(tr('请选择一个原因。', 'Choose a reason.'));
+      reason.reportValidity();
+      reason.setCustomValidity('');
+      return;
+    }
     state.report = report(state.report, 'submit');
     if (fields.has('end')) {
       billEvent('end', { now: now(), reason: 'report' });
@@ -501,24 +515,13 @@ if (['received', 'reminder', 'restricted', 'closed'].includes(params.get('status
 if (['submitted', 'under-review', 'refunded', 'not-refunded'].includes(params.get('status')))
   state.refund = params.get('status');
 if (params.get('marks') === '1') {
-  state.annotations.set('sample-gold', {
-    id: 'sample-gold',
-    role: 'shifu',
-    kind: 1,
-    points: [
-      [190, 85],
-      [262, 155],
-    ],
-  });
-  state.annotations.set('sample-jade', {
-    id: 'sample-jade',
-    role: 'client',
-    kind: 2,
-    points: [
-      [285, 170],
-      [306, 185],
-      [340, 186],
-    ],
-  });
+  for (const [anchor, side, kind, points] of [
+    ['month-branch', 'shifu', 1, [[190, 85], [262, 155]]],
+    ['day-stem', 'client', 0, [[330, 92]]],
+    ['current-cycle', 'client', 2, [[210, 345], [250, 343]]],
+  ]) {
+    const id = 'sample-' + anchor;
+    state.annotations.set(id, { id, anchor, role: side, kind, points });
+  }
 }
 enter();

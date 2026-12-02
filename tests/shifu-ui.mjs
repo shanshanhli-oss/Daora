@@ -28,6 +28,16 @@ const cases = [
 ];
 const forbidden =
   /能量|\benergy\b|[%％]|准确|精准|灵验|accuracy|accurate|guarantee|保证|一定会|厄运|灾|违规|处罚|torii|鸟居|sakura|樱|kimono|和服|shinto|神社|katana|zen garden|枯山水|[\u3040-\u30ff]/iu;
+const approvedWidths = {
+  'media-switcher': [1440],
+  'translation-toggle': [1440],
+  'annotation-sync': [1440],
+  'translation-mine': [390],
+  'translation-both': [390],
+  'feedback-2-statuses': [1440],
+  'report-2-statuses': [1440],
+  'report-3-user-notice': [390],
+};
 const axeTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 const action = (page, name) => page.locator(`[data-action="${name}"]`);
 const stages = (page, stage) => page.locator(`[data-billing="${stage}"]`);
@@ -74,6 +84,27 @@ try {
           if (name === 'consent-settings' || name === 'hub-client' || name === 'precall-1-testing') {
             assert.equal(await page.locator('[data-field=consent]').isChecked(), false);
           }
+          if (route === 'room' && width === 390) {
+            const layout = await page.locator('.room-pillars').evaluate((table) => {
+              const [gutter, ...pillars] = table.rows[0].cells;
+              const glyphs = [...table.querySelectorAll('.pillar-glyph > span:first-child')];
+              const tags = table.querySelectorAll('.mark-tag');
+              const intersects = (a, b) =>
+                a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+              return {
+                gutter: gutter.offsetWidth,
+                widths: pillars.map((cell) => cell.offsetWidth),
+                size: getComputedStyle(glyphs[0]).fontSize,
+                overlap: [...tags].some((tag) =>
+                  glyphs.some((glyph) => intersects(tag.getBoundingClientRect(), glyph.getBoundingClientRect())),
+                ),
+              };
+            });
+            assert.equal(layout.gutter, 46);
+            assert.equal(layout.size, '30px');
+            assert.ok(Math.max(...layout.widths) - Math.min(...layout.widths) <= 1);
+            assert.equal(layout.overlap, false, `${name} ${lang} annotation overlaps a pillar character`);
+          }
           if (query.includes('role=shifu')) assert.equal(await page.locator('[data-field=consent]').count(), 0);
           if (route === 'room' || route === 'hub') {
             const slots = page.locator('button', { hasText: /即将推出|Coming later/ });
@@ -91,8 +122,10 @@ try {
             `${name} ${lang} ${width}`,
           );
           scans++;
-          if (shotDir && lang === 'zh-Hans' && reducedMotion === 'reduce') {
-            await page.screenshot({ path: `${shotDir}/${name}-${width}.png`, fullPage: true });
+          if (shotDir && lang === 'zh-Hans' && reducedMotion === 'reduce' && (approvedWidths[name] ?? [1440, 390]).includes(width)) {
+            const frameOnly = ['room', 'translation', 'notice'].includes(route) ||
+              (width === 1440 && ['precall', 'feedback', 'report'].includes(route));
+            await page.screenshot({ path: `${shotDir}/${name}-${width}.png`, fullPage: !frameOnly });
           }
         }
         await context.close();
@@ -105,7 +138,7 @@ try {
   const shifu = await context.newPage();
   const open = (page, query) => page.goto(`${base}?lang=en&room=qa&${query}#precall`);
   await open(client, 'role=client');
-  const sync = (page, status) => page.locator(`[data-sync="${status}"]`);
+  const sync = (page, status) => page.locator(`[data-sync="${status}"]:visible`);
   await client.locator('[data-billing="testing"]').waitFor();
   assert.equal(await sync(client, 'synced').count(), 0);
   await open(shifu, 'role=shifu');
@@ -168,7 +201,7 @@ try {
   assert.equal(download.suggestedFilename(), 'daora-sample-chat.txt');
   functional++;
   await action(shifu, 'report').click();
-  await shifu.getByRole('radio', { name: 'Disrespect' }).check();
+  await shifu.getByRole('checkbox', { name: 'Disrespect' }).check();
   assert.match(await shifu.locator('#report-form').innerText(), /\[Masked\]/);
   await shifu.getByRole('button', { name: 'Submit report' }).click();
   await shifu.waitForURL('**#report-status');
@@ -194,6 +227,21 @@ try {
   await client.getByRole('link', { name: 'Privacy settings' }).click();
   assert.equal(await consent.isChecked(), false);
   functional++;
+  for (const [route, off] of [
+    ['consent', '当前：关闭（默认）'],
+    ['hub', '当前：关闭'],
+    ['precall', '当前：关闭（默认）'],
+  ]) {
+    await client.goto(base + '?lang=zh-Hans&room=consent-qa#' + route);
+    const status = client.getByTestId('consent-status');
+    const toggle = client.locator('[data-field=consent]');
+    assert.equal(await status.textContent(), off);
+    await toggle.check();
+    assert.equal(await status.textContent(), '当前：开启 · On');
+    await toggle.uncheck();
+    assert.equal(await status.textContent(), off);
+    functional++;
+  }
   const platform = base.replace('shifu.html', 'platform.html');
   await client.goto(platform + '?lang=en#/space');
   assert.equal(await client.locator('nav a[href*="shifu"]').count(), 0);
