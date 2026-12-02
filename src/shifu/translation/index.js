@@ -20,7 +20,7 @@ export const samples = [
   {
     role: 'client',
     minute: 34,
-    zh: '所以更多是关于节奏，而不是是或否？',
+    zh: '所以更多是节奏的问题，而不是行或不行？',
     en: "So it's more about pacing than a yes or no?",
   },
   {

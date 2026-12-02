@@ -2,7 +2,8 @@ import {
   AudioLines,
   Camera,
   Box,
-  Flag,
+  ChevronLeft,
+  Eye,
   Lock,
   Check,
   Circle,
@@ -430,27 +431,34 @@ export function syncCopy(sync) {
 
 const translationNote = () =>
   tr(
-    '机器翻译，可能有出入；点任一条可看原文。',
+    '机器翻译，可能有出入；长按可看原文。',
     'Machine translations may vary. Open any message to see the original.',
   );
 const download = (s, compact = false, label = tr('下载记录', 'Download record')) =>
-  `<details class="download" ${s.downloadOpen ? 'open' : ''}><summary aria-label="${label}">${compact ? icon(Download) : label}</summary>
+  `<details class="download" ${s.downloadOpen ? 'open' : ''}><summary aria-label="${label}">${compact ? icon(Download) + (s.route === 'translation-preview' ? ' ' + tr('下载', 'Download') : '') : label}</summary>
   <div class="download-menu"><strong>${bilingual('下载对话记录', 'Download conversation')}</strong>
   <div class="actions">${button('PDF', 'pdf')}${button('TXT', 'txt')}</div><small>${tr('这是你自己的记录', 'This is your own record')}</small></div></details>`;
 export function bubbles(s) {
   return s.messages
     .map(({ role, at, zh, en, source }) => {
-      const original = (source ?? (role === 'client' ? 'en' : 'zh')) === 'en' ? en : zh;
+      const sourceLanguage = source ?? (role === 'client' ? 'en' : 'zh');
+      const original = sourceLanguage === 'en' ? en : zh;
+      const fullChat = s.route === 'translation' || s.route === 'translation-preview';
       const showEnglish = english || !s.shifu;
       const copy = showEnglish ? en : zh;
       const other = showEnglish ? zh : en;
       const alternate = s.both ? other : original;
+      const primaryLanguage = showEnglish ? 'en' : 'zh-Hans';
+      const alternateLanguage = s.both ? (showEnglish ? 'zh-Hans' : 'en') : (sourceLanguage === 'en' ? 'en' : 'zh-Hans');
+      const alternateLabel = alternateLanguage === 'zh-Hans'
+        ? (sourceLanguage === 'zh' ? tr('原文 · 中文', 'Original · Chinese') : tr('中文译文', 'Chinese translation'))
+        : (sourceLanguage === 'en' ? tr('原文 · 英文', 'Original · English') : tr('英文译文', 'English translation'));
       const content =
         alternate === copy
-          ? `<p class="bubble">${html(copy)}</p>`
-          : `<details class="bubble" ${s.both ? 'open' : ''}><summary>${html(copy)}</summary><p lang="${alternate === zh ? 'zh-Hans' : 'en'}">${html(alternate)}</p></details>`;
+          ? `<p class="bubble" lang="${primaryLanguage}">${html(copy)}</p>`
+          : `<details class="bubble" ${s.both ? 'open' : ''}><summary lang="${primaryLanguage}">${html(copy)}</summary><p lang="${alternateLanguage}">${fullChat ? `<span class="bubble-language" lang="${english ? 'en' : 'zh-Hans'}">${alternateLabel}</span>` : ''}${html(alternate)}</p></details>`;
       return `<article class="chat-message ${role === s.role ? 'own' : ''}">
-      <small>${names(role)} · ${stamp(at).slice(0, 5)}${copy === original ? '' : ' · ' + translated()}</small>
+      <small>${names(role)} · ${stamp(at).slice(0, 5)}${(fullChat && s.both) || copy === original ? '' : ' · ' + translated()}</small>
       ${content}</article>`;
     })
     .join('');
@@ -462,22 +470,22 @@ export function roomMessage(s) {
 }
 
 function chat(s) {
-  const inTranslation = s.route === 'translation';
+  const fullChat = s.route === 'translation' || s.route === 'translation-preview';
   const peek =
     s.route === 'room' ? `<a class="chat-peek" href="#translation">${tr('查看完整对话', 'Open full chat')}</a>` : '';
   const mode = s.both ? 'Both languages' : 'Only my language';
   const placeholder = s.shifu
     ? tr('输入消息 · 自动译成英文', 'Type a message · Translates to English')
-    : tr('Type a message · 自动翻译成中文', 'Type a message · Translates to Chinese');
+    : tr('Type a message · 自动译成中文', 'Type a message · Translates to Chinese');
   return `<section class="chat card"><div class="split chat-heading"><h2>${icon(MessageCircle) + ' ' + bilingual('对话', 'Chat · ' + mode)}${s.route === 'room' && s.sampleBillingAt && s.messages.length > 1 ? `<span class="mobile-chat-count chip">${tr('2 条新', '2 new')}</span>` : ''}</h2>${download(s, true)}</div>
-  <div class="chat-language">${toolbar(
+  <div class="chat-language">${fullChat ? icon(Languages) : ''}${toolbar(
     [
       [s.route === 'room' ? '我的语言' : '只看我的语言', 'My language only'],
       [s.route === 'room' ? '双语' : '双语对照', 'Both languages'],
     ],
     'lang-',
     Number(s.both),
-  )}${inTranslation ? `<small>${s.both ? 'Both' : 'Only mine'}</small>` : ''}</div>
+  )}${fullChat ? `<small lang="en">${s.both ? 'Both' : 'Mine'}</small>` : ''}</div>
   <p class="chat-system">${icon(Lock)} ${
     s.billing.startedAt
       ? tr(
@@ -499,6 +507,7 @@ function controls(s) {
     button(`<span>${icon(glyph)}</span><small>${label}</small>`, action, `class="round-control ${extra}" aria-label="${label}"`);
   return `<div class="controls">
     ${control(s.muted ? MicOff : Mic, s.muted ? tr('取消静音', 'Unmute') : tr('麦克风', 'Microphone'), 'mute')}
+    ${s.route === 'translation' ? `<a class="round-control chat-eye" href="#room" aria-label="${tr('查看命盘', 'View chart')}"><span>${icon(Eye)}</span></a>` : ''}
     ${control(Camera, tr('摄像头', 'Camera'), 'enable', 'camera-control')}
     ${mediaSwitcher(s, true)}
     <a class="round-control desktop-control" href="#translation"><span>${icon(MessageCircle)}</span><small>${tr('对话', 'Chat')}</small></a>
@@ -573,7 +582,7 @@ function translationPreview(s) {
     ['client', false, bilingual('客户 · 只看我的语言', 'Client · Only my language')],
     ['client', true, bilingual('客户 · 双语对照', 'Client · Both languages')],
     ['shifu', false, bilingual('师傅 · 只看我的语言', 'Practitioner · Only my language')],
-    ['shifu', true, bilingual('下载对话记录', 'Download conversation')],
+    ['client', true, bilingual('下载对话记录', 'Download conversation')],
   ];
   return `<main class="sheet wide translation-preview"><h1>${bilingualCopy('翻译切换', 'Translation toggle')}</h1><div class="four">
     ${panels.map(([role, both, label], i) => `<div><h2 class="frame-caption">${label}</h2>${chat({ ...s, shifu: role === 'shifu', role, both, downloadOpen: i === 3 })}</div>`).join('')}
@@ -666,11 +675,22 @@ function reportForm(s) {
     ['人身攻击', 'Personal attacks'],
     ['不尊重', 'Disrespect'],
   ];
-  return `<div class="report-scene"><div class="room-back" inert aria-hidden="true">${room(s)}</div><main class="card report-sheet"><a class="report-close" href="#room" aria-label="${tr('关闭', 'Close')}">${icon(X)}</a><h1>${icon(Flag)} ${bilingual('举报这位用户', 'Report this user')}</h1><p>${tr('示例 · 陈先生 · 六爻 · 今天 21:00', 'Example · Mr Chen · Liu Yao · Today 21:00')}</p><p>${tr('平台会单独处理，你不需要和用户争执。', 'DAORA will handle this privately. There’s no need to argue with the user.')}</p><form id="report-form">
-  <fieldset><legend>${bilingual('原因', 'Reason') + ' ' + chip(tr('可多选', 'Select all that apply'))}</legend>${choices(reasons)}</fieldset>
-  <section class="card evidence-box"><h2>${bilingual('已自动附上的对话', 'Chat attached automatically')}</h2><span class="chip jade-ink">${tr('3 条 · 含原文', '3 messages · Includes originals')}</span>${s.evidence.map((line) => `<p>${stamp(line.at).slice(0, 5)} · ${tr('陈先生', 'Mr Chen')} · ${html(english ? line.en : line.zh)}</p>`).join('')}<small>${tr('前后各 2 分钟的对话也一并附上，只有平台审核同事能看到。', 'Two minutes of conversation either side are included for the review team.')}</small></section>
-  <label>${tr('补充说明（可选）', 'Add a note (optional)')}<textarea name="note" maxlength="500" placeholder="${tr('想补充的情况……', 'Anything you’d like to add…')}"></textarea></label>
-  <label class="switch"><span>${bilingualCopy('同时结束本次咨询', 'End this session now · 已进行的时长照常结算')}</span><input type="checkbox" role="switch" name="end" checked></label><p>${tr('示例', 'Time already used will still be paid · Example')}</p><button class="gold">${english ? 'Submit report' : bilingual('提交举报', 'Submit', ' · ')}</button> ${link(s, 'room', tr('取消', 'Cancel'))}</form></main></div>`;
+  return `<div class="report-scene"><div class="room-back" inert aria-hidden="true">${room(s)}</div>
+  <main class="card report-sheet">
+    <header class="report-app-bar"><a class="report-close" href="#room" aria-label="${tr('关闭', 'Close')}">${icon(X)}</a><h1>${bilingual('举报这位用户', 'Report')}</h1></header>
+    <p class="report-meta">${tr('示例 · 陈先生 · 六爻 · 今天 21:00', 'Example · Mr Chen · Liu Yao · Today 21:00')}<br>${tr('平台会单独处理，你不需要和用户争执。', 'DAORA will handle this privately. There’s no need to argue with the user.')}</p>
+    <form id="report-form">
+      <fieldset><legend>${bilingual('原因', 'Reason')}<small>${tr('可多选', 'Select all that apply')}</small></legend>${choices(reasons)}</fieldset>
+      <section class="report-evidence">
+        <div class="evidence-heading"><h2>${tr('已自动附上的对话', 'Chat attached automatically')}</h2><span class="chip jade-ink">${icon(Check)}${tr(s.evidence.length + ' 条 · 含原文', s.evidence.length + ' messages · Includes originals')}</span></div>
+        <div class="card evidence-box">${s.evidence.map((line) => `<p><time>${stamp(line.at).slice(0, 5)}</time><span>${tr('陈先生：', 'Mr Chen: ')}${html(english ? line.en : line.zh)}</span></p>`).join('')}
+        <small>${tr('前后各 2 分钟的对话也一并附上，只有平台审核同事能看到。', 'Two minutes of conversation either side are included for the review team.')}</small></div>
+      </section>
+      <label>${tr('补充说明', 'Add a note')} <small>${tr('（可选）', '(optional)')}</small><textarea name="note" maxlength="500" placeholder="${tr('想补充的情况……', 'Anything you’d like to add…')}"></textarea></label>
+      <label class="switch"><span>${tr('同时结束本次咨询', 'End this session now')}<small>${tr('End this session now · 已进行的时长照常结算', 'Time already used will still be paid')} ${chip(example())}</small></span><input type="checkbox" role="switch" name="end" checked></label>
+      <div class="actions report-actions"><button class="gold">${english ? 'Submit report' : bilingual('提交举报', 'Submit', ' · ')}</button> ${link(s, 'room', tr('取消', 'Cancel'))}</div>
+    </form>
+  </main></div>`;
 }
 
 const replyForm = () =>
@@ -784,7 +804,7 @@ export function render(s) {
     headings[s.route] ??
     (s.shifu && s.route === 'hub' ? ['师傅工作台', 'Master desk'] : ['师傅连线中枢', 'Master Connect']);
   const header = `<header class="top ${brief ? 'top-brief' : ''} ${s.route === 'room' ? 'top-room' : ''}">${brand}
-  ${s.route === 'translation' ? `<a class="translation-back" href="#room" aria-label="${tr('返回', 'Back')}">‹</a>` : ''}
+  ${s.route === 'translation' ? `<a class="translation-back" href="#room" aria-label="${tr('返回', 'Back')}">${icon(ChevronLeft)}</a>` : ''}
   ${s.route === 'feedback' ? `<a class="feedback-close" href="#hub" aria-label="${tr('关闭', 'Close')}">${icon(X)}</a>` : ''}
   ${isPrecall ? `<a class="mobile-back" href="#hub" aria-label="${tr('返回', 'Back')}">‹</a><div class="mobile-session">${tr('咨询前测试', 'Pre-call check')}<small>${sampleName(s.peer)} · 19:30</small></div>` : ''}
   ${s.route === 'room' ? `<a class="mobile-back" href="#hub" aria-label="${tr('返回', 'Back')}">‹</a><div class="mobile-session">${sampleName(s.peer)}<small>${s.shifu ? tr('客户 · 英中自动翻译', 'Client · EN/ZH auto translation') : tr(...toolNames[s.tool]) + ' · ' + tr('线路良好', 'Good line')}</small></div><span class="mobile-sync sync-chip" data-sync="${s.sync}">${syncCopy(s.sync)}</span>` : ''}

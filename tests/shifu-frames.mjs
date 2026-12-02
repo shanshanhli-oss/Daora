@@ -10,7 +10,7 @@ export const cases = [
   ['translation-toggle', 'translation-preview', 'demo=billing'],
   ['annotation-sync', 'annotation', 'role=shifu&demo=billing&marks=1'],
   ['translation-mine', 'translation', 'demo=billing&both=0'],
-  ['translation-both', 'translation', 'role=shifu&demo=billing&both=1'],
+  ['translation-both', 'translation', 'demo=billing&both=1'],
   ['feedback-1-form', 'feedback'],
   ['feedback-2-statuses', 'feedback-status', 'status=under-review'],
   ['report-1-form-shifu', 'report', 'role=shifu&demo=billing&marks=1'],
@@ -39,6 +39,12 @@ export async function prepareFrame(page, route, query) {
     await page.locator('[data-sync="synced"]').first().waitFor({ state: 'attached' });
   }
   if (route === 'room') await page.locator('[data-action="ink-1"]').click();
+  if (route === 'translation') {
+    await page.locator('.bubbles').evaluate((list) => {
+      // Frame the approved excerpt without changing the live conversation history.
+      for (const earlier of [...list.children].slice(0, -3)) earlier.hidden = true;
+    });
+  }
   if (route === 'report') {
     await page.locator('#report-form [name="reason"]').nth(0).check();
     await page.locator('#report-form [name="reason"]').nth(2).check();
