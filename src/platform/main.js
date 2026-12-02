@@ -174,8 +174,8 @@ function chrome(path) {
 }
 
 function wayfinding(path) {
-  if (['/', '/welcome', '/transition', '/space'].includes(path)) return '';
-  return `<div class="wayfinding">${link('/space', `← ${t('nav.back')}`, 'quiet')}
+  if (['/', '/welcome', '/transition'].includes(path)) return '';
+  return `<div class="wayfinding${path === '/space' ? ' space-wayfinding' : ''}">${link('/space', `← ${t('nav.back')}`, 'quiet')}
     <button class="realm-trigger" data-action="realm">${t('nav.realmMap')}<svg aria-hidden="true" width="132" height="96" viewBox="0 0 132 96"><circle cx="66" cy="50" r="5" fill="#F2E8D5" opacity=".8"/><line x1="66" y1="50" x2="66.0" y2="16.0" stroke="#D4AF6E" stroke-opacity="0.7"/><circle cx="66.0" cy="16.0" r="6" fill="#D4AF6E" stroke="#D4AF6E" stroke-opacity=".8"/><line x1="66" y1="50" x2="98.3" y2="39.5" stroke="#D4AF6E" stroke-opacity="0.2"/><circle cx="98.3" cy="39.5" r="3.5" fill="none" stroke="#D4AF6E" stroke-opacity=".8"/><line x1="66" y1="50" x2="86.0" y2="77.5" stroke="#D4AF6E" stroke-opacity="0.2"/><circle cx="86.0" cy="77.5" r="3.5" fill="none" stroke="#D4AF6E" stroke-opacity=".8"/><line x1="66" y1="50" x2="46.0" y2="77.5" stroke="#D4AF6E" stroke-opacity="0.2"/><circle cx="46.0" cy="77.5" r="3.5" fill="none" stroke="#D4AF6E" stroke-opacity=".8"/><line x1="66" y1="50" x2="33.7" y2="39.5" stroke="#D4AF6E" stroke-opacity="0.2"/><circle cx="33.7" cy="39.5" r="3.5" fill="none" stroke="#D4AF6E" stroke-opacity=".8"/></svg></button></div>`;
 
 }
@@ -901,8 +901,8 @@ root.addEventListener('click', (event) => {
       document.querySelector('#panel').close();
       break;
     case 'reset-result':
-      meihua = null;
-      state.listeningDone = false;
+      if (route() === '/divination') meihua = null;
+      if (route() === '/tongling') state.listeningDone = false;
       if (location.hash.includes('?')) location.hash = route();
       else render();
       break;

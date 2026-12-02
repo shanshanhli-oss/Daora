@@ -3537,7 +3537,7 @@ button:is(.gold, [aria-pressed="true"]) .en-label { opacity: .85; }
   border-bottom: 0;
 }
 .journey-platform-top nav a { border-radius: 20px; }
-.journey-platform-top .nav-shifu > span {
+.journey-platform-top .nav-shifu > .nav-symbol {
   display: inline-grid; place-items: center; width: 20px; height: 20px;
   margin-inline-end: 7px; border-radius: 3px; background: #d4af6e; color: #0a0a0c;
 }

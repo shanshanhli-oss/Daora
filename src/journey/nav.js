@@ -1,3 +1,10 @@
+import './nav.css';
+
+const visited = 'daora-shifu-nav-seen';
+document.addEventListener('click', (event) => {
+  if (event.target.closest('a.nav-shifu')) sessionStorage.setItem(visited, 'yes');
+});
+
 export const journeyNav = [
   ['/space', 'nav.mySpace', '我的空间', 'My Space', '空'],
   ['/ask', 'nav.oneQuestion', '一事一问', 'One Question', '问'],
@@ -13,8 +20,12 @@ export function journeyNavLinks(entries, current, localize, prefix = '', symbols
   return entries.map(([path, key, zh, en, symbol]) => {
     const active = current === path || current.startsWith(path + '/');
     const seal = path === '/masters';
-    const hint = seal && !active ? ` title="${localize(null, '一对一咨询 · 查看师傅', 'One-to-one consultations · Browse practitioners')}"` : '';
-    return `<a href="${prefix}#${path}" class="${seal ? 'nav-shifu' : ''}${active ? ' nav-current' : ''}" ${active ? 'aria-current="page"' : ''}${hint}>
-      ${symbols || seal ? `<span aria-hidden="true">${symbol}</span>` : ''}${localize(key, zh, en)}</a>`;
+    const hint = seal && !active && !sessionStorage.getItem(visited)
+      ? `<span class="nav-shifu-hint" aria-hidden="true">${localize(null, '真人师傅一对一', 'One-to-one consultation')}<br>
+      ${localize(null, '30 分钟 · £25–60 · 示例', '30 minutes · £25–60 · Example')}<br>
+      ${localize(null, '先看看介绍，想要时再约', 'Browse profiles and book when ready')}</span>`
+      : '';
+    return `<a href="${prefix}#${path}" class="${seal ? 'nav-shifu' : ''}${active ? ' nav-current' : ''}" ${active ? 'aria-current="page"' : ''}>
+      ${symbols || seal ? `<span class="nav-symbol" aria-hidden="true">${symbol}</span>` : ''}${localize(key, zh, en)}${hint}</a>`;
   }).join('');
 }

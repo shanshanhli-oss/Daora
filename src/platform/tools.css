@@ -177,3 +177,12 @@
   .ai-card header .figure { flex-basis: 43px; }
 }
 #platform .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (min-width: 801px) {
+  #platform > main.flow-step { padding-top: 84px; }
+  .flow-step .flow-steps { margin: 0; padding: 0; gap: 8px; }
+  .flow-step .flow-steps li { font-size: 13px; padding: 4px 14px; }
+  .flow-step[data-step='1'] .flow-content { margin-top: 88px; }
+  .flow-step[data-step='2'] .flow-content { padding-top: 78px; }
+  .flow-step[data-step='3'] .flow-content { padding-top: 88px; }
+  .flow-step[data-step='4'] .flow-content { padding-top: 38px; }
+}
