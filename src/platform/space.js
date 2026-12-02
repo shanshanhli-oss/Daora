@@ -21,9 +21,9 @@ export function featureIntro(path) {
     <a class="button primary" href="#/${id}">${tr('进入' + place, 'Enter ' + placeEn)} →</a>`;
 }
 
-export function space({ query, day, panel, draw, tour }) {
+export function space({ query, suggested, day, panel, draw, tour }) {
   const wuxing = query.get('wuxing');
-  const intro = query.get('intro');
+  const intro = query.get('intro') ?? (panel || tour ? '' : suggested);
   return `<main id="main" class="space-stage" data-day="${day}" data-wuxing="${html(wuxing)}" data-tour="${tour || ''}" style="--mountains:url('${peaks}')">
     <h1 class="space-title">${t('nav.mySpace')}</h1>
     <div class="space-features">${features.map(([id, key, zh, en, seal], index) =>

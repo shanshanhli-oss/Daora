@@ -4,6 +4,7 @@ import './world.css';
 import './tools.css';
 import { featureIntro, space } from './space.js';
 import { journeyGuide } from '../journey/guide.js';
+import { journeyNav, journeyNavLinks } from '../journey/nav.js';
 import { opening, animateOpening } from './opening.js';
 import { statement, transition, typeStatement } from './arrival.js';
 import { read } from '../ai/reader.js';
@@ -33,7 +34,7 @@ let language =
   params.get('lang') || localStorage.getItem('daora-lang') || (navigator.language.startsWith('en') ? 'en' : 'zh-Hans');
 if (!['en', 'zh-Hans', 'ar-XA'].includes(language)) language = 'zh-Hans';
 const connectLink = () =>
-  `<a class="quiet" href="shifu.html?lang=${language}#hub">${tr('师傅连线中枢', 'Master Connect')}</a>`;
+  `<a class="quiet" href="shifu.html?role=client&lang=${language}&room=demo#hub">${tr('师傅连线中枢', 'Master Connect')}</a>`;
 const key = 'daora-platform-v1';
 let saved = {};
 try {
@@ -54,10 +55,13 @@ const state = {
   question: '',
   values: [],
   statement: false,
+  newArrival: false,
   tool: '',
   reduced: localStorage.getItem('daora-motion') === 'reduce',
   tour: 0,
   rhythm: null,
+  ritualDone: false,
+  listeningDone: false,
 };
 const persist = () =>
   localStorage.setItem(key, JSON.stringify({ input: state.input, result: state.result, history: state.history }));
@@ -65,22 +69,14 @@ const route = () => (location.hash.slice(1) || '/').split('?')[0].replace(/\/$/,
 const query = () => new URLSearchParams([...params, ...new URLSearchParams(location.hash.split('?')[1] || '')].reverse());
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const reduced = () => state.reduced || motion.matches || query().get('motion') === 'reduce';
-const nav = [
-  ['/space', 'nav.mySpace'],
-  ['/ask', 'nav.oneQuestion'],
-  ['/chart', 'nav.chart'],
-  ['/divination', 'nav.divination'],
-  ['/tongling', 'nav.tongling'],
-  ['/ritual', 'nav.ritual'],
-  ['/me', 'nav.me'],
-];
 const selected = (value, current) => (value === current ? 'selected' : '');
 const checked = (value) => (value ? 'checked' : '');
 const link = (path, label, style = 'button') => `<a href="#${path}" class="${style}">${label}</a>`;
 const head = (title, content) => {
   const path = route();
   const plate = entryPlates[path];
-  if (plate && query().get('view') !== 'tool') {
+  const resultView = ['result', 'after', 'done'].some((state) => query().get(state) === '1');
+  if (plate && !resultView && query().get('view') !== 'tool') {
     const [image, zh, en, seal, text, textEn, cta, ctaEn] = plate;
     return `<main id="main" class="tool-page"><header class="tool-entry" style="--scene:url('${image}')">
       <div class="entry-colophon" aria-hidden="true"><span>${title}</span><span class="seal">${seal}</span></div>
@@ -105,7 +101,7 @@ const entryPlates = {
 };
 const help = (method, topic = '') =>
   link(
-    `/masters?shushu=${encodeURIComponent(method)}&topic=${encodeURIComponent(topic)}&from=${route().slice(1)}`,
+    mastersLink(method, topic, route().slice(1), route() === '/ask/reading' ? String(cast?.base.no ?? '') : ''),
     tr('找师傅聊聊', 'Talk with a practitioner'),
     'quiet',
   );
@@ -142,25 +138,16 @@ function figures(lines, moving = []) {
 }
 
 function chrome(path) {
-  const bottom = [nav[0], nav[1], nav[2], nav[6]]
-    .map(
-      ([to, key]) =>
-        `<a href="#${to}" ${path === to || path.startsWith(to + '/') ? 'aria-current="page"' : ''}>${t(key)}</a>`,
-    )
-    .join('');
-  const links = nav
-    .map(
-      ([to, key]) =>
-        `<a href="#${to}" ${path === to || path.startsWith(to + '/') ? 'aria-current="page"' : ''}>${t(key)}</a>`,
-    )
-    .join('');
+  const localize = (key, zh, en) => key ? t(key) : tr(zh, en);
+  const bottom = journeyNavLinks(journeyNav.filter((_, index) => [0, 1, 2, 6, 7].includes(index)), path, localize, '', true);
+  const links = journeyNavLinks(journeyNav, path, localize);
   return `<a class="skip-link" href="#main" data-action="main">${tr('跳到内容', 'Skip to content')}</a>
     <header class="top"><a class="brand" href="#/">${tr('道 DAORA', 'DAORA')}</a>
     <nav aria-label="${tr('主导航', 'Main navigation')}">${links}</nav>
     <details class="mobile-menu"><summary>${tr('菜单', 'Menu')}</summary><nav aria-label="${tr('移动导航', 'Mobile navigation')}">${links}</nav></details>
     <button data-action="language">${tr('EN', '中文')}</button></header>
     ${['/', '/transition', '/welcome', '/world'].includes(path) ? '' : `<nav class="bottom-nav" aria-label="${tr('快捷导航', 'Quick navigation')}">${bottom}</nav>`}
-    ${['/', '/welcome', '/transition', '/space'].includes(path) ? '' : `<div class="wayfinding">${link('/space', `← ${t('nav.back')}`, 'quiet')}${link('/space', t('nav.realmMap'), 'quiet')}</div>`}`;
+    ${['/', '/welcome', '/transition', '/space'].includes(path) ? '' : `<div class="wayfinding">${link('/space', `← ${t('nav.back')}`, 'quiet')}<button class="realm-trigger" data-action="realm">${t('nav.realmMap')}</button></div>`}`;
 }
 
 function inputFor(data) {
@@ -177,8 +164,8 @@ function capture(form) {
     preset: draft.preset,
     date: fields.get('date'),
     time: fields.get('time') || draft.time,
-    place: city?.name ?? draft.place,
-    placeZh: city?.zh || draft.placeZh,
+    place: city?.name ?? fields.get('place'),
+    placeZh: city?.zh || fields.get('placeZh'),
     timeZone: city?.tz || fields.get('timeZone'),
     longitude: city?.lon ?? (fields.get('longitude') === '' ? null : Number(fields.get('longitude'))),
     dstChoice: fields.get('dstChoice'),
@@ -192,7 +179,7 @@ function capture(form) {
 
 function welcome() {
   const review = query().get('state');
-  const showStatement = review === 'statement' || (!review && !state.statement && !reduced() && query().get('instant') !== '1');
+  const showStatement = review === 'statement' || (!review && !state.result && !state.statement && !reduced() && query().get('instant') !== '1');
   if (showStatement) return `<main id="main" class="scene welcome" style="--scene:url('${morning}')">${statement(review === 'statement')}</main>`;
   const sample = { ...linSample, name: tr('示例·林小姐', 'Example · Ms Lin') };
   const formData = review === 'empty' ? {} : ['filled', 'error', 'unknown'].includes(review) && !state.statement
@@ -211,7 +198,7 @@ function welcome() {
       <div id="xinjiang" class="wide"></div>
       <label class="wide check"><input name="unknownTime" type="checkbox" ${checked(unknownTime)}> ${t('welcome.unknownTime')}</label>
       <label class="wide">${t('welcome.place')}<input id="city-search" type="search" placeholder="${tr('搜索城市', 'Find a city')}" value="${html(tr(placeZh || place, place))}" autocomplete="off"></label>
-      <div id="cities" class="wide"></div>
+      <div id="cities" class="wide"></div><input type="hidden" name="place" value="${html(place)}"><input type="hidden" name="placeZh" value="${html(placeZh)}">
       <details class="wide welcome-settings"><summary>${tr('排盘设置', 'Chart settings')}</summary><div class="form-grid"><label class="wide">${tr('时区（IANA）', 'Time zone (IANA)')}<input name="timeZone" required value="${html(timeZone)}" placeholder="Europe/London"></label>
       <label>${tr('经度', 'Longitude')}<input name="longitude" type="number" min="-180" max="180" step="any" value="${html(longitude)}"></label>
       <label>${tr('排运资料（选填）', 'Cycle direction (optional)')}<select name="gender">
@@ -257,6 +244,10 @@ function updateBirth() {
     clock.innerHTML = '';
     return null;
   }
+  if (document.querySelector('#city-search').value && !data.place) {
+    preview.textContent = t('welcome.placeError');
+    return null;
+  }
   if (data.useTrueSolar && data.longitude === null) {
     preview.textContent = tr('请填写出生地经度。', 'Please enter the birthplace longitude.');
     return null;
@@ -274,7 +265,7 @@ function updateBirth() {
     } else if (result.status === 'nonexistent') {
       clock.innerHTML = `<p>${tr(gapCopy.zh, gapCopy.en)} ${clockReassurance(result, english)}</p>`;
     } else clock.innerHTML = '';
-    preview.innerHTML = `<small>${t('welcome.pillarsPreview')}</small><p>${Object.values(result.chart.pillars).map(ganzhi).join(' · ')}</p>
+    preview.innerHTML = `<small>${t('welcome.pillarsPreview')}</small><div class="welcome-pillars">${Object.values(result.chart.pillars).map((value, index) => `<div><small>${tr(['年','月','日','时'][index], ['Year','Month','Day','Hour'][index])}</small><span>${ganzhi(value)}</span></div>`).join('')}</div>
       ${data.unknownTime ? '' : `<small>${tr('所用标准时', 'Standard time used')} · ${result.standard.slice(11)} · UTC${result.meridian >= 0 ? '+' : ''}${result.meridian / 3600}</small>`}`;
     submit.disabled = !form.checkValidity();
     return result;
@@ -339,6 +330,9 @@ function world() {
     <span id="timer" role="status"></span></div>${help('周易')}</article>
     <div class="myspace">${link('/space', tr('进入我的空间', 'Enter My Space'), 'door')}</div>
   </div></main>`;
+}
+function mastersLink(method = '', topic = '', from = '', ref = '') {
+  return '/masters?' + new URLSearchParams({ shushu: method, topic, from, ref });
 }
 function spaceDay() {
   const requested = query().get('day');
@@ -500,13 +494,13 @@ function directory(recommended = false) {
     <div class="actions">${link('/masters', tr('查看全部师傅', 'View all practitioners'))}
     ${['八字命盘', '六爻', '梅花易数'].map((method) => link('/masters?shushu=' + encodeURIComponent(method), tr(method, methodLabel(method)))).join('')}</div>
     ${connectLink()}${facets}${rows.length ? '' : `<p>${tr('这组条件暂时没有示例。', 'There are no examples for these filters.')}</p>`}
-    <div class="cards">${rows
+    <div class="cards master-cards">${rows
       .map(
-        (m) => `<article class="paper"><small class="eyebrow">${tr('示例', 'Example')}</small>
+        (m) => `<article class="paper"><span class="master-seal" aria-hidden="true">${m.name_zh[0]}</span><small class="eyebrow">${tr('示例', 'Example')}</small>
       <h2>${tr(m.name_zh, m.name_pinyin)}</h2><p>${html(m.one_line[english ? 'en' : 'zh-Hans'])}</p>
       <p>${m.methods.map((method) => tr(method, methodLabel(method))).join(' · ')}</p>
-      <p>${tr('30 分钟', '30 minutes')} · £${m.session.price_gbp}</p>
-      <small>${tr(m.availability, today(m) ? 'Available today' : m.availability === '本周' ? 'This week' : 'By appointment')} · ${tr('自述从业', 'Self-reported practice')} ${m.years_self_stated} ${tr('年', 'years')}</small><br><button data-action="booking">${tr('预约这位师傅', 'Book a session')}</button>
+      <p>${tr('30 分钟', '30 minutes')} · £${m.session.price_gbp} · ${tr('示例', 'Example')}</p>
+      <small>${tr(m.availability, today(m) ? 'Available today' : m.availability === '本周' ? 'This week' : 'By appointment')} · ${tr('自述从业', 'Self-reported practice')} ${m.years_self_stated} ${tr('年', 'years')}</small><br><button data-action="master-detail" data-master="${m.id}">${tr('看看介绍', 'View profile')}</button> <button class="primary" data-action="booking" data-master="${m.id}">${tr('预约这位师傅', 'Book a session')}</button>
       ${link(recommended ? '/ask/reading' : '/space', tr('先不用', 'Not now'), 'quiet')}</article>`,
       )
       .join('')}</div>`,
@@ -530,7 +524,7 @@ function other(path) {
     <form id="number-form" class="actions"><label>${tr('第一个数', 'First number')}<input type="number" name="first" min="1" required></label>
       <label>${tr('第二个数', 'Second number')}<input type="number" name="second" min="1" required></label>
       <button>${tr('梅花易数 · 数字', 'Plum Blossom · Numbers')}</button></form>
-    ${draw ? `<p>${html(draw)}</p>` : ''}${
+    ${draw || query().get('result') === '1' ? `<article class="paper"><h2>${tr('今日签文', 'Today’s lot')}</h2><p>${html(draw || sampleDraw())}</p>${help('周易', '签文')}</article>` : ''}${
       meihua
         ? `<div class="figure-pair">${[meihua.base, meihua.nuclear, meihua.changed]
             .filter(Boolean)
@@ -548,7 +542,7 @@ function other(path) {
       t('nav.tongling'),
       `<section class="paper"><p>${tr('留一段安静时间，静心感受当下。', 'Take a little quiet time to listen inward. This is a reflective practice without mediumship or prediction.')}</p>
     <form id="interest-form"><label>${tr('邮箱', 'Email')}<input name="email" type="email" required></label><label class="check"><input type="checkbox" required>
-    ${tr('我同意在此浏览器上保存兴趣登记。', 'I agree to save my interest on this browser.')}</label><button>${tr('登记兴趣', 'Register interest')}</button></form>${help('周易')}</section>`,
+    ${tr('我同意在此浏览器上保存兴趣登记。', 'I agree to save my interest on this browser.')}</label><button>${tr('登记兴趣', 'Register interest')}</button></form><button data-action="finish-listening">${tr('结束静心', 'Finish quiet practice')}</button>${state.listeningDone || query().get('after') === '1' ? `<article class="paper"><h2>${tr('听见当下', 'Listen to the present')}</h2><p>${tr('把刚才留意到的感受，轻轻记下一句。', 'Take a moment to note what you noticed.')}</p>${help('周易', '静心')}</article>` : help('周易')}</section>`,
     );
   if (path === '/ritual')
     return head(
@@ -556,7 +550,7 @@ function other(path) {
       `<section class="paper"><p>${tr('坐稳，慢慢呼吸。', 'Sit comfortably and let your breath settle.')}</p>
     <button data-timer="180">${tr('三分钟静息', 'Three minutes of breathing')}</button><p id="timer" role="status"></p>
     <blockquote>${tr('致虚极，守静笃。', 'Make room for quiet and stay with it.')}</blockquote>
-    <p>${tr('此刻有什么可以放一放？', 'What could you set aside for now?')}</p>${help('周易')}</section>`,
+    <p>${tr('此刻有什么可以放一放？', 'What could you set aside for now?')}</p>${state.ritualDone || query().get('done') === '1' ? `<article class="paper"><h2>${tr('今日仪式完成', 'Today’s ritual is complete')}</h2>${help('周易', '今日仪式')}</article>` : help('周易')}</section>`,
     );
   if (path === '/me')
     return head(
@@ -564,6 +558,7 @@ function other(path) {
       `<section class="paper"><h2>${tr('已保存的解读', 'Saved readings')}</h2>
     ${state.history.map((entry) => `<p>${html(entry.question)} · ${hexName(entry.no)} ${help('六爻')}</p>`).join('')}
     <div class="actions">${link('/glossary', tr('术语', 'Glossary'))} ${link('/masters', tr('找师傅', 'Practitioners'))} ${connectLink()}
+    <button data-action="motion" aria-pressed="${state.reduced}">${tr('减少动态效果', 'Reduce motion')}</button>
     <button data-action="delete">${tr('删除我的资料', 'Delete my data')}</button></div></section>`,
     );
   return glossary(path);
@@ -615,13 +610,13 @@ function render() {
     path === '/'
       ? opening(state.tool)
       : path === '/transition'
-        ? transition()
+        ? transition(query().get('frame'))
         : path === '/welcome'
           ? welcome()
           : path === '/world'
             ? world()
             : path === '/space'
-              ? space({ query: query(), day: spaceDay(), panel: rhythmOpen(), draw, tour: state.tour })
+              ? space({ query: query(), suggested: state.tool, day: spaceDay(), panel: rhythmOpen(), draw: query().get('draw') === '1' ? sampleDraw() : draw, tour: state.tour })
               : path.startsWith('/ask')
                 ? ask(path)
                 : path === '/masters'
@@ -643,8 +638,10 @@ function render() {
   }
   document.querySelector('#panel').setAttribute('aria-label', tr('资料卡', 'Information panel'));
   const tour = Number(query().get('tour'));
-  if (path === '/space' && [1, 2, 3].includes(tour)) {
-    state.tour = tour - 1;
+  if (path === '/space' && ([1, 2, 3].includes(tour) || state.newArrival)) {
+    state.tour = Math.max(0, tour - 1);
+    state.newArrival = false;
+    if (!tour) localStorage.setItem('daora-tour-seen', 'yes');
     showTour();
   }
   document.title = path === '/' ? 'DAORA' : `${root.querySelector('h1').textContent} · DAORA`;
@@ -658,6 +655,7 @@ function dialog(content) {
   const panel = document.querySelector('#panel');
   document.querySelector('#dialog-content').innerHTML = content;
   panel.showModal();
+  panel.addEventListener('close', () => { delete panel.dataset.tour; }, { once: true });
 }
 function showTour() {
   const steps = [
@@ -666,15 +664,20 @@ function showTour() {
     ['从境界图或返回链接回到我的空间。', 'Use the realm map or back link to return to My Space.'],
   ];
   const [zh, en] = steps[state.tour];
-  const content = `<h2>${tr('空间导览', 'Space tour')}</h2><p>${tr(zh, en)}</p>
-    <button data-action="close">${tr('跳过导览', 'Skip the tour')}</button>
-    ${
-      state.tour < 2
-        ? `<button data-action="tour-next">${tr('继续', 'Continue')}</button>`
-        : `<button data-action="close">${tr('开始吧', 'Begin')}</button>`
-    }`;
-  if (document.querySelector('#panel').open) document.querySelector('#dialog-content').innerHTML = content;
+  const content = `<p class="eyebrow">${tr('空间导览', 'Space tour')} · ${state.tour + 1} / 3</p>
+    <h2>${tr(['看题跋', '认一认菜单', '随时回到我的空间'][state.tour], ['Read the signs', 'Find the menu', 'Return to My Space'][state.tour])}</h2><p>${tr(zh, en)}</p>
+    <div class="actions">${state.tour < 2
+      ? `<button data-action="tour-next" class="primary">${tr('下一步', 'Next')}</button><button data-action="close">${tr('跳过导览', 'Skip the tour')}</button>`
+      : `<button data-action="close" class="primary">${tr('开始吧', 'Begin')}</button><button data-action="tour">${tr('再看一遍', 'Replay')}</button>`}</div>`;
+  const panel = document.querySelector('#panel');
+  panel.dataset.tour = String(state.tour + 1);
+  if (panel.open) document.querySelector('#dialog-content').innerHTML = content;
   else dialog(content);
+  panel.querySelector('.primary')?.focus();
+}
+function sampleDraw() {
+  dailyDraw();
+  return draw;
 }
 
 function nowParts() {
@@ -747,6 +750,11 @@ root.addEventListener('click', (event) => {
         ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
         : tr('静息结束', 'Practice complete');
       if (!seconds || !status.isConnected) clearInterval(timer);
+      if (!seconds && status.isConnected && route() === '/ritual') {
+        state.ritualDone = true;
+        render();
+        root.querySelector('.tool-content')?.scrollIntoView();
+      }
     };
     tick();
     timer = setInterval(tick, 250);
@@ -783,6 +791,10 @@ root.addEventListener('click', (event) => {
       break;
     case 'close':
       document.querySelector('#panel').close();
+      break;
+    case 'finish-listening':
+      state.listeningDone = true;
+      render();
       break;
     case 'open-tool': {
       const target = root.querySelector('#tool-content');
@@ -823,8 +835,22 @@ root.addEventListener('click', (event) => {
       persist();
       location.hash = '/me';
       break;
-    case 'booking':
-      dialog(`<h2>${tr('预约功能筹备中', 'Booking is coming soon')}</h2>`);
+    case 'master-detail':
+    case 'booking': {
+      const entry = masters.find((master) => master.id === button.dataset.master);
+      const name = tr(entry.name_zh, entry.name_pinyin);
+      dialog(`<h2>${tr('示例', 'Example')} · ${name}</h2>
+        <p>${html(entry.one_line[english ? 'en' : 'zh-Hans'])}</p>
+        <p>${tr('30 分钟', '30 minutes')} · £${entry.session.price_gbp} · ${tr('示例价格', 'Example price')}</p>
+        <p>${tr('本次为预约演示，无需付款。', 'This sample booking is free.')}</p>
+        <a class="button primary" href="shifu.html?role=client&amp;lang=${language === 'en' ? 'en' : 'zh-Hans'}&amp;room=demo#hub">${tr('确认示例预约', 'Confirm sample booking')}</a>
+        <button data-action="close">${tr('返回', 'Back')}</button>`);
+      break;
+    }
+    case 'realm':
+      dialog(`<h2>${t('nav.realmMap')}</h2><nav class="realm-links" aria-label="${t('nav.realmMap')}">
+        ${journeyNavLinks(journeyNav, route(), (key, zh, en) => key ? t(key) : tr(zh, en))}
+        ${link('/world', tr('今日之地', 'Today’s place'), 'quiet')}</nav>`);
       break;
     case 'delete':
       dialog(`<h2>${tr('删除保存在此浏览器的资料？', 'Delete your data from this browser?')}</h2>
@@ -888,8 +914,8 @@ root.addEventListener('pointerout', (event) => {
 root.addEventListener('input', async (event) => {
   const field = event.target;
   if (field.id === 'city-search') {
-    draft.place = '';
-    draft.placeZh = '';
+    field.form.elements.place.value = '';
+    field.form.elements.placeZh.value = '';
     cityOptions = [];
     document.querySelector('#cities').innerHTML = '';
     const entered = field.value.trim().toLowerCase();
@@ -916,6 +942,8 @@ root.addEventListener('change', (event) => {
     const city = cityOptions.find((option) => String(option.id) === field.value);
     if (city) {
       draft = capture(field.form);
+      field.form.elements.place.value = city.name;
+      field.form.elements.placeZh.value = city.zh || city.name;
       field.form.elements.timeZone.value = city.tz;
       field.form.elements.longitude.value = city.lon;
       updateBirth();
@@ -935,6 +963,7 @@ root.addEventListener('submit', (event) => {
     const result = updateBirth();
     if (!result) return;
     const returning = Boolean(state.result);
+    state.newArrival = !returning && !localStorage.getItem('daora-tour-seen');
     state.input = draft = capture(form);
     state.result = result;
     state.alternate = false;

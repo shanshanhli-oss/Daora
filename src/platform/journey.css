@@ -48,3 +48,27 @@ html[data-journey-motion='reduce'] .journey-transition img:last-of-type { opacit
 @media (max-width: 640px) {
   .welcome .welcome-card { padding: 20px 16px; }
 }
+#platform .top nav a { padding-inline: .85rem; border-radius: 20px; letter-spacing: .08em; }
+#platform .top nav a[aria-current='page'] { background: #d4af6e16; box-shadow: 0 0 15px #d4af6e29; }
+#platform .bottom-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); border-radius: 20px; inset-inline: 12px; bottom: 8px; }
+#platform .bottom-nav a { display: flex; flex-direction: column; justify-content: center; gap: 0; }
+#platform .bottom-nav a span { font-size: .95rem; }
+.realm-trigger { border-radius: 24px; }
+.realm-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.master-cards .paper { border: 1px solid #d4af6e63; background: radial-gradient(at top, #332c21, #101012 50%); }
+.master-seal { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 12px; color: #d4af6e; border-radius: 50%; border: 1px solid #d4af6e95; font-size: 26px; }
+#platform dialog[data-tour] { max-width: min(430px, calc(100vw - 32px)); inset: auto 6vw 15vh auto; margin: 0; }
+#platform dialog[data-tour]::backdrop { background: #000c; clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 12% 14%, 93% 14%, 93% 47%, 12% 47%, 12% 14%); }
+#platform dialog[data-tour='2']::backdrop { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 1% 0, 99% 0, 99% 9%, 1% 9%, 1% 0); }
+#platform dialog[data-tour='3']::backdrop { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 1% 77%, 48% 77%, 48% 95%, 1% 95%, 1% 77%); }
+@media (max-width: 700px) {
+  #platform dialog[data-tour] { inset: auto 16px 94px; }
+  #platform dialog[data-tour='2']::backdrop { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 2% 91%, 98% 91%, 98% 99%, 2% 99%, 2% 91%); }
+}
+.welcome-pillars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-block: 8px; }
+.welcome-pillars > div { display: grid; place-items: center; min-width: 0; padding: 4px; background: #0a0a0c; border: 1px solid #d4af6e51; border-radius: 8px; text-align: center; }
+.chart-page { background: radial-gradient(ellipse at top, #30271c7a, transparent 520px); }
+.chart-page .paper { border-color: #d4af6e61; }
+.chart-page .chart-hero h1 { letter-spacing: .14em; }
+.transition-still .transition-copy { background: none; position: absolute; right: 1rem; bottom: 1rem; }
+.transition-still .transition-copy h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

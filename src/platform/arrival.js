@@ -2,11 +2,16 @@ import opening from './assets/transition/still-open.jpg';
 import dissolve from './assets/transition/still-dissolve.jpg';
 import light from './assets/transition/still-light.jpg';
 import settle from './assets/transition/still-settle.jpg';
+import line from './assets/transition/still-line.jpg';
+import idle from './assets/transition/still-idle.jpg';
 import { t, tr } from './format.js';
 
-export function transition() {
-  return `<main id="main" class="journey-transition">
-    ${[opening, dissolve, light, settle].map((src, index) => `<img alt="" src="${src}" style="--step:${index}">`).join('')}
+const phases = { open: opening, dissolve, light, settle, line, idle };
+
+export function transition(frame) {
+  const still = Object.hasOwn(phases, frame) ? phases[frame] : null;
+  return `<main id="main" class="journey-transition ${still ? 'transition-still' : ''}">
+    ${(still ? [still] : [opening, dissolve, light, settle]).map((src, index) => `<img alt="" src="${src}" style="--step:${index}">`).join('')}
     <div class="transition-copy"><h1>${t('transition.line')}</h1><a class="button" href="#/welcome">${t('common.skip')}</a></div>
   </main>`;
 }
