@@ -1,6 +1,7 @@
 import './style.css';
 import './journey.css';
 import './world.css';
+import './tools.css';
 import { featureIntro, space } from './space.js';
 import { journeyGuide } from '../journey/guide.js';
 import { opening, animateOpening } from './opening.js';
@@ -77,17 +78,30 @@ const selected = (value, current) => (value === current ? 'selected' : '');
 const checked = (value) => (value ? 'checked' : '');
 const link = (path, label, style = 'button') => `<a href="#${path}" class="${style}">${label}</a>`;
 const head = (title, content) => {
-  const plate = entryPlates[route()];
-  return `<main id="main">${plate ? `<header class="entry" style="--scene:url('${plate[0]}')"><p class="eyebrow">${tr(plate[1], plate[2])}</p><h1>${title}</h1></header>` : `<h1>${title}</h1>`}${content}</main>`;
+  const path = route();
+  const plate = entryPlates[path];
+  if (plate && query().get('view') !== 'tool') {
+    const [image, zh, en, seal, text, textEn, cta, ctaEn] = plate;
+    return `<main id="main" class="tool-page"><header class="tool-entry" style="--scene:url('${image}')">
+      <div class="entry-colophon" aria-hidden="true"><span>${title}</span><span class="seal">${seal}</span></div>
+      <div class="entry-copy"><p class="eyebrow">${tr(zh, en)}</p><h1>${title}</h1><p>${tr(text, textEn)}</p>
+      <button data-action="open-tool">${tr(cta, ctaEn)} →</button></div></header>
+      <div id="tool-content" class="tool-content" tabindex="-1">${path === '/ask' ? flowSteps(0) : ''}${content}</div></main>`;
+  }
+  const index = ['/ask', '/ask/cast', '/ask/hexagram', '/ask/reading', '/ask/masters'].indexOf(path);
+  return `<main id="main" class="${index >= 0 ? 'flow-step' : ''}">${index >= 0 ? flowSteps(index) : ''}<h1>${title}</h1>${content}</main>`;
 };
+const flowSteps = (current) => `<ol class="flow-steps" aria-label="${tr('一事一问步骤', 'One Question steps')}">
+  ${[['写下问题', 'Ask'], ['摇卦', 'Cast'], ['卦象与卦意', 'Hexagram'], ['AI 解卦', 'AI reading'], ['找真人解卦', 'Practitioners']]
+    .map(([zh, en], index) => `<li ${current === index ? 'aria-current="step"' : ''}>${['①','②','③','④','⑤'][index]} ${tr(zh,en)}</li>`).join('')}</ol>`;
 const book = (no) => sharedTerms.hexagrams[no - 1];
 const hexName = (no) => tr(book(no).full_name, book(no).name_en);
 const entryPlates = {
-  '/ask': [lake, '静湖', 'Quiet lake'],
-  '/chart': [stars, '星野', 'Field of stars'],
-  '/divination': [bamboo, '竹林', 'Bamboo grove'],
-  '/tongling': [peak, '云峰', 'Cloud peak'],
-  '/ritual': [incense, '晨香', 'Morning incense'],
+  '/ask': [lake, '静湖', 'Quiet lake', '问', '湖静了，心里的事才照得见。', 'When the lake is still, the question comes into view.', '写下你想问的一件事', 'Write one question'],
+  '/chart': [stars, '星野', 'Field of stars', '盘', '你出生那一刻，头顶的那片星空。', 'The sky above you when you were born.', '输入生辰，排出命盘', 'Enter birth details'],
+  '/divination': [bamboo, '竹林', 'Bamboo grove', '卜', '竹影之间，抽一支签，或起一卦。', 'Draw a lot or cast a hexagram among the bamboo.', '选一种占法', 'Choose a method'],
+  '/tongling': [peak, '云峰', 'Cloud peak', '灵', '云上一峰，静下来，听听心里的声音。', 'Pause above the clouds and listen inward.', '开始一次静心感应', 'Begin a quiet practice'],
+  '/ritual': [incense, '晨香', 'Morning incense', '仪', '一炷香的时间，给今天一个清晨。', 'Take a moment to make space for the morning.', '开始今日仪式', 'Begin today’s ritual'],
 };
 const help = (method, topic = '') =>
   link(
@@ -369,7 +383,8 @@ function ask(path) {
     return head(
       tr('摇卦', 'Cast the hexagram'),
       `<section class="paper"><p>${tr('字为三，背为二 · 由下往上', 'Inscription side counts as three, reverse as two · Bottom first')}</p>
-    <p>${state.values.length} / 6</p><p>${state.values.join(' · ')}</p>
+    <p>${state.values.length} / 6</p><div class="coins" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="cast-lines">${figures(state.values.map((value) => value % 2))}<p>${state.values.join(' · ')}</p></div>
     ${
       state.values.length < 6
         ? `<button data-action="coin">${tr('掷三枚铜钱', 'Toss three coins')}</button>
@@ -402,7 +417,7 @@ function ask(path) {
       `<article class="paper">
       ${response.sections.map((section, index) => `${response.focused ? '' : `<h2>${titles[index]}</h2>`}<p>${html(section)}</p>`).join('')}
       <p class="muted">${t('ask.ai.disclaimer')}</p>
-      ${response.focused ? '' : link('/ask/masters', tr('找真人师傅，再听听', 'Hear from a practitioner'))}
+      ${link('/ask/masters', tr('找真人师傅，再听听', 'Hear from a practitioner'))}
       <button data-action="save-reading">${tr('保存这次解卦', 'Save this reading')}</button>
       ${link('/ask', tr('再问一件事', 'Ask another question'), 'quiet')}</article>`,
     );
@@ -411,7 +426,8 @@ function ask(path) {
     tr('卦象与卦意', 'Hexagram and meaning'),
     `<article class="paper">
     <div class="figure-pair"><div><h2>${hexName(base.no)}</h2>${figures(cast.base.lines, cast.moving)}</div>
-    ${cast.changed ? `<div><h2>${hexName(cast.changed.no)}</h2>${figures(cast.changed.lines)}</div>` : ''}</div>
+    ${cast.changed ? `<div><p class="eyebrow">${tr('之卦', 'Changed hexagram')}</p><h2>${hexName(cast.changed.no)}</h2>${figures(cast.changed.lines)}</div>` : ''}</div>
+    ${cast.moving.length ? `<p>${tr('变爻', 'Changing lines')} · ${cast.moving.join(' · ')}</p>` : ''}
     <blockquote lang="zh-Hans">${html(base.guaci)}<br>${html(base.daxiang)}</blockquote>
     <p>${html(base.plain[languageKey])}</p>
     <h2>${tr('朱熹读法', 'Zhu Xi’s reading method')}</h2>
@@ -768,10 +784,28 @@ root.addEventListener('click', (event) => {
     case 'close':
       document.querySelector('#panel').close();
       break;
-    case 'coin':
-      state.values.push(castCoins().value);
-      render();
+    case 'open-tool': {
+      const target = root.querySelector('#tool-content');
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ behavior: reduced() ? 'instant' : 'smooth' });
       break;
+    }
+    case 'coin': {
+      const reveal = () => {
+        if (!button.isConnected) return;
+        state.values.push(castCoins().value);
+        render();
+        root.querySelector('[data-action="coin"], [data-action="finish-cast"]')?.focus();
+      };
+      if (reduced()) reveal();
+      else {
+        button.disabled = true;
+        root.querySelectorAll('[data-line]').forEach((node) => { node.disabled = true; });
+        root.querySelector('.coins').classList.add('is-casting');
+        setTimeout(reveal, 780);
+      }
+      break;
+    }
     case 'finish-cast': {
       const wall = nowParts();
       castMeta = {
