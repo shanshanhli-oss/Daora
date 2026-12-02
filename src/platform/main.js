@@ -1,5 +1,6 @@
 import './style.css';
 import './journey.css';
+import './world.css';
 import { opening, animateOpening } from './opening.js';
 import { statement, transition, typeStatement } from './arrival.js';
 import { read } from '../ai/reader.js';
@@ -302,11 +303,27 @@ function dailyIndex() {
   return Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
 }
 function world() {
-  const [image, zh, en, quote, source, sourceEn, line] = stories[dailyIndex() % stories.length];
-  return `<main id="main" class="scene" style="--scene:url('${image}')"><section class="paper story">
-    <h1>${tr(zh, en)}</h1><blockquote>${tr(quote, line)}</blockquote><p class="muted">${tr(source, sourceEn)}</p>
-    <button data-timer="60">${tr('静坐一息 · 一分钟', 'Sit quietly · One minute')}</button><p id="timer" role="status"></p>
-    ${link('/space', t('nav.mySpace'))} ${help('周易')}</section></main>`;
+  const scenes = ['hangu', 'butterfly', 'luofu'];
+  const requested = scenes.indexOf(query().get('scene'));
+  const index = requested < 0 ? dailyIndex() % scenes.length : requested;
+  const [image, zh, en, quote, source, sourceEn, line] = stories[index];
+  const places = [
+    ['jing', '静', '静下来', 'Quiet practice', '/ritual'],
+    ['kan', '看', '看见自己', 'See yourself', '/chart'],
+    ['yang', '养', '滋养自己', 'Look inward', '/tongling'],
+    ['ren', '人', '需要人时', 'Practitioners', '/masters?from=world'],
+  ];
+  return `<main id="main" class="world-main"><div id="world" data-scene="${scenes[index]}">
+    <img class="bg" src="${image}" alt=""><div class="vignette"></div>
+    <p class="today">${tr('今日之地', 'Today’s place')} · <strong>${tr(zh, en)}</strong></p>
+    ${places.map(([position, glyph, label, translation, href]) => `<a class="place p-${position}" href="#${href}">
+      <span class="glyph" aria-hidden="true">${glyph}</span><span class="label">${tr(label, translation)}</span></a>`).join('')}
+    <article class="story"><p class="kicker">${tr('今日故事', 'Today’s story')}</p><h1>${tr(zh, en)}</h1>
+    <p class="zh">${tr(quote, line)}</p><p class="quote">${tr(source, sourceEn)}</p>
+    <div class="practice"><button data-timer="60">${tr('静坐一息 · 一分钟', 'Sit quietly · One minute')}</button>
+    <span id="timer" role="status"></span></div>${help('周易')}</article>
+    <div class="myspace">${link('/space', tr('进入我的空间', 'Enter My Space'), 'door')}</div>
+  </div></main>`;
 }
 function space() {
   const quiet = dailyIndex() % 3 === 2;
