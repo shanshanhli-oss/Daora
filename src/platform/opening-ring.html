@@ -1,0 +1,46 @@
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="diskGrad" cx="42%" cy="38%" r="62%">
+                <stop offset="0%" stop-color="#3A3428"/>
+                <stop offset="45%" stop-color="#1A1814"/>
+                <stop offset="100%" stop-color="#0C0B0A"/>
+              </radialGradient>
+              <linearGradient id="goldStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#F0D9A0"/>
+                <stop offset="45%" stop-color="#D4AF6E"/>
+                <stop offset="100%" stop-color="#A8843E"/>
+              </linearGradient>
+              <linearGradient id="goldFill" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#E8C878"/>
+                <stop offset="100%" stop-color="#C49A4A"/>
+              </linearGradient>
+              <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="1.2" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+
+            <!-- Outer rings -->
+            <circle cx="100" cy="100" r="96" fill="none" stroke="url(#goldStroke)" stroke-width="1.2" opacity="0.55"/>
+            <circle cx="100" cy="100" r="90" fill="url(#diskGrad)" stroke="url(#goldStroke)" stroke-width="1.8"/>
+            <circle cx="100" cy="100" r="88.5" fill="none" stroke="#D4AF6E" stroke-width="0.4" opacity="0.35"/>
+
+            <!-- Tick marks -->
+            <g stroke="#D4AF6E" stroke-width="0.7" opacity="0.45">
+              <g id="ticks"></g>
+            </g>
+
+            <!-- Eight trigram sectors: names + lines -->
+            <g id="trigrams" font-family="'Noto Serif CJK SC','Noto Serif SC Local',serif" filter="url(#softGlow)"></g>
+
+            <!-- Inner gold ring -->
+            <circle cx="100" cy="100" r="32" fill="none" stroke="url(#goldStroke)" stroke-width="1.4" opacity="0.7"/>
+
+            <!-- Small taiji (yin-yang) — restored from v2b; supersedes v2c 道 seal -->
+            <g transform="translate(100,100)" filter="url(#softGlow)">
+              <circle r="22" fill="#0A0A0C" stroke="#D4AF6E" stroke-width="1"/>
+              <path d="M0,-22 A22,22 0 0,1 0,22 A11,11 0 0,1 0,0 A11,11 0 0,0 0,-22 Z" fill="#D4AF6E"/>
+              <circle cy="-11" r="3.2" fill="#0A0A0C"/>
+              <circle cy="11" r="3.2" fill="#D4AF6E"/>
+            </g>
+          </svg>

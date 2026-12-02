@@ -1,16 +1,18 @@
 import './style.css';
+import './journey.css';
+import { opening, animateOpening } from './opening.js';
+import { statement, transition, typeStatement } from './arrival.js';
 import { read } from '../ai/reader.js';
 import { computeMingpan } from '../divination/bazi.js';
 import { clockReassurance, gapCopy } from '../divination/clock-copy.js';
 import { castCoins, liuyao } from '../divination/liuyao.js';
 import { meihuaByNumbers, meihuaByTime } from '../divination/meihua.js';
 import { readingRules } from '../divination/reading-rules.js';
-import { HEXAGRAMS, TRIGRAMS, XIANTIAN_RING } from '../divination/core.js';
+import { HEXAGRAMS } from '../divination/core.js';
 import { chartPage, elementRoom } from './chart.js';
 import { chartTerms, english, ganzhi, html, setLanguage, sharedTerms, t, tr } from './format.js';
 import { linSample } from './data/lin-sample.js';
 import { masters } from './data/masters-placeholder.json';
-import dawn from './assets/s1-luofu-dawn.jpg';
 import morning from './assets/s3-shanju-morning.jpg';
 import hangu from './assets/scene-hangu.jpg';
 import butterfly from './assets/scene-butterfly.jpg';
@@ -50,12 +52,16 @@ const state = {
   question: '',
   values: [],
   statement: false,
+  tool: '',
+  reduced: localStorage.getItem('daora-motion') === 'reduce',
   tour: 0,
 };
 const persist = () =>
   localStorage.setItem(key, JSON.stringify({ input: state.input, result: state.result, history: state.history }));
 const route = () => (location.hash.slice(1) || '/').split('?')[0].replace(/\/$/, '') || '/';
-const query = () => new URLSearchParams(location.hash.split('?')[1] || '');
+const query = () => new URLSearchParams([...params, ...new URLSearchParams(location.hash.split('?')[1] || '')].reverse());
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = () => state.reduced || motion.matches || query().get('motion') === 'reduce';
 const nav = [
   ['/space', 'nav.mySpace'],
   ['/ask', 'nav.oneQuestion'],
@@ -141,24 +147,6 @@ function chrome(path) {
     ${['/', '/welcome', '/transition', '/space'].includes(path) ? '' : `<div class="wayfinding">${link('/space', `← ${t('nav.back')}`, 'quiet')}${link('/space', t('nav.realmMap'), 'quiet')}</div>`}`;
 }
 
-function opening() {
-  return `<main id="main" class="scene opening" style="--scene:url('${dawn}')">
-    <section><p class="eyebrow">${tr('罗浮 · 拂晓', 'Mount Luofu · Dawn')}</p><h1>${tr('道', 'DAORA')}</h1>
-    <p>${tr('观天之道，执天之行。', 'Observe the way of heaven. Walk with it.')}</p>
-    ${link('/transition', tr('入境', 'Enter DAORA'))}</section>
-    <div class="ring" role="img" aria-label="${tr('先天八卦：乾巽坎艮坤震离兑', 'Earlier Heaven trigrams: Heaven, Wind, Water, Mountain, Earth, Thunder, Fire, Lake')}">
-      <span class="taiji" aria-hidden="true"></span>${XIANTIAN_RING.map(
-        (name, index) =>
-          `<div class="trigram" style="--angle:${index * 45}deg">${figures(TRIGRAMS[name].lines)}<span>${tr(name, TRIGRAMS[name].en)}</span></div>`,
-      ).join('')}</div>
-  </main>`;
-}
-
-function transition() {
-  return `<main id="main" class="scene transition" style="--scene:url('${morning}')"><section><h1>${t('transition.line')}</h1>
-    ${link('/welcome', t('common.skip'))}</section></main>`;
-}
-
 function inputFor(data) {
   const [year, month, day] = data.date.split('-').map(Number);
   const [hour, minute] = (data.time || '').split(':').map(Number);
@@ -187,22 +175,28 @@ function capture(form) {
 }
 
 function welcome() {
-  const { date, time, place, placeZh, timeZone, longitude, gender, unknownTime, useTrueSolar, ziRule } = draft;
+  const review = query().get('state');
+  const showStatement = review === 'statement' || (!review && !state.statement && !reduced() && query().get('instant') !== '1');
+  if (showStatement) return `<main id="main" class="scene welcome" style="--scene:url('${morning}')">${statement(review === 'statement')}</main>`;
+  const sample = { ...linSample, name: tr('示例·林小姐', 'Example · Ms Lin') };
+  const formData = review === 'empty' ? {} : ['filled', 'error', 'unknown'].includes(review) && !state.statement
+    ? { ...sample, ...(review === 'error' ? { place: '—', placeZh: '—', timeZone: 'Invalid' } : {}), unknownTime: review === 'unknown' }
+    : draft;
+  const { date, time, place, placeZh, timeZone, longitude, gender, unknownTime, useTrueSolar, ziRule } = formData;
   return `<main id="main" class="scene welcome" style="--scene:url('${morning}')">
-    <section class="paper"><h1>${tr('初见', 'Welcome')}</h1>
-    <details ${state.statement ? 'open' : ''}><summary>${tr('启卷', 'Opening statement')}</summary><p>${t('welcome.statement')}</p></details>
-    <p>${t('welcome.lead')}</p>
-    <div class="actions"><button data-preset="lin">${tr('示例 · 林小姐', 'Example · Ms Lin')}</button>
+    <section class="paper welcome-card"><p class="eyebrow">WELCOME</p><h1>${tr('树洞 · 清静空间 · 真人咨询', 'Reflection · Quiet space · Consultation')}</h1>
+    <p>${tr('先留下生日与昵称，开启属于你的空间。', 'Enter a birthday and nickname to open your space.')}</p>
+    <div class="actions sample-controls"><button data-preset="lin">${tr('示例 · 林小姐', 'Example · Ms Lin')}</button>
     <button data-preset="chen">${tr('示例 · 陈先生', 'Example · Mr Chen')}</button></div>
     <form id="birth-form" class="form-grid">
-      <label class="wide">${t('welcome.nickname')}<input name="name" maxlength="60" value="${html(draft.name)}"></label>
+      <label class="wide">${t('welcome.nickname')}<input name="name" maxlength="60" value="${html(formData.name)}"></label>
       <label>${tr('出生日期', 'Birth date')}<input name="date" type="date" min="1800-01-01" max="2099-12-31" required value="${html(date)}"></label>
       <label>${tr('出生时间', 'Birth time')}<input name="time" type="time" value="${html(time)}" ${unknownTime ? 'disabled' : 'required'}></label>
       <div id="xinjiang" class="wide"></div>
       <label class="wide check"><input name="unknownTime" type="checkbox" ${checked(unknownTime)}> ${t('welcome.unknownTime')}</label>
       <label class="wide">${t('welcome.place')}<input id="city-search" type="search" placeholder="${tr('搜索城市', 'Find a city')}" value="${html(tr(placeZh || place, place))}" autocomplete="off"></label>
       <div id="cities" class="wide"></div>
-      <label class="wide">${tr('时区（IANA）', 'Time zone (IANA)')}<input name="timeZone" required value="${html(timeZone)}" placeholder="Europe/London"></label>
+      <details class="wide welcome-settings"><summary>${tr('排盘设置', 'Chart settings')}</summary><div class="form-grid"><label class="wide">${tr('时区（IANA）', 'Time zone (IANA)')}<input name="timeZone" required value="${html(timeZone)}" placeholder="Europe/London"></label>
       <label>${tr('经度', 'Longitude')}<input name="longitude" type="number" min="-180" max="180" step="any" value="${html(longitude)}"></label>
       <label>${tr('排运资料（选填）', 'Cycle direction (optional)')}<select name="gender">
       <option value="">${tr('暂不选择', 'Prefer not to say')}</option>
@@ -210,6 +204,7 @@ function welcome() {
       <label class="wide check"><input name="useTrueSolar" type="checkbox" ${checked(useTrueSolar)}> ${tr('真太阳时', 'Local solar time')}</label>
       <label class="wide">${tr('子时规则', 'Late-night hour rule')}<select name="ziRule"><option value="same_day">${tr('晚子时不换日', 'Day changes at midnight')}</option>
       <option value="next_day" ${selected('next_day', ziRule)}>${tr('子时换日', 'Day changes at 23:00')}</option></select></label>
+      </div></details>
       <div class="wide" id="clock-settings"></div>
       <div class="wide" id="birth-preview" aria-live="polite"></div>
       <small class="muted wide">${t('welcome.privacy')} · ${tr('保存在此浏览器。', 'Stored on this browser.')}</small>
@@ -587,10 +582,11 @@ function glossary(path) {
 function render() {
   clearTimeout(transitionTimer);
   setLanguage(language);
+  document.documentElement.dataset.journeyMotion = reduced() ? 'reduce' : 'full';
   const path = route();
   const content =
     path === '/'
-      ? opening()
+      ? opening(state.tool)
       : path === '/transition'
         ? transition()
         : path === '/welcome'
@@ -607,19 +603,24 @@ function render() {
   root.dataset.route = path;
   root.innerHTML = `${chrome(path)}${content}<dialog id="panel"><article><button class="dismiss" data-action="close" aria-label="${tr('关闭', 'Close')}">×</button><div id="dialog-content"></div></article></dialog>`;
   if (path === '/transition') {
-    const replay = params.get('playTransition') === '1';
-    const full = replay || !localStorage.getItem('daora-enter-seen-v3');
-    localStorage.setItem('daora-enter-seen-v3', 'yes');
-    transitionTimer = setTimeout(
-      () => {
-        if (route() === '/transition') location.hash = '/welcome';
-      },
-      matchMedia('(prefers-reduced-motion: reduce)').matches || !full ? 400 : 3600,
+    if (query().get('frame') === null) transitionTimer = setTimeout(
+      () => { if (route() === '/transition') location.hash = '/welcome'; },
+      reduced() ? 400 : 3600,
     );
   }
-  if (path === '/welcome') updateBirth();
+  if (path === '/') animateOpening(root.querySelector('#opening'), reduced());
+  if (path === '/welcome') {
+    updateBirth();
+    const node = root.querySelector('.statement');
+    if (node && query().get('state') !== 'statement') typeStatement(node, finishStatement);
+  }
   document.querySelector('#panel').setAttribute('aria-label', tr('资料卡', 'Information panel'));
   document.title = path === '/' ? 'DAORA' : `${root.querySelector('h1').textContent} · DAORA`;
+}
+function finishStatement() {
+  state.statement = true;
+  if (query().get('state') === 'statement') location.hash = '/welcome?instant=1';
+  else render();
 }
 function dialog(content) {
   const panel = document.querySelector('#panel');
@@ -668,8 +669,16 @@ root.addEventListener('click', (event) => {
   const button = event.target.closest('button, [data-action]');
   if (!button) return;
   const { action, preset, tab, reading, term, cycle, line } = button.dataset;
+  if (button.dataset.tool) {
+    state.tool = button.dataset.tool;
+    root.querySelectorAll('[data-tool]').forEach((item) => {
+      const active = item === button;
+      item.setAttribute('aria-pressed', String(active));
+      item.parentElement.classList.toggle('selected', active);
+    });
+  }
   if (preset) {
-    draft = { ...presets[preset] };
+    draft = { ...presets[preset], ...(preset === 'lin' ? { name: tr('示例·林小姐', 'Example · Ms Lin') } : {}) };
     render();
   }
   if (tab) {
@@ -715,8 +724,16 @@ root.addEventListener('click', (event) => {
       document.querySelector('#main').setAttribute('tabindex', '-1');
       document.querySelector('#main').focus();
       break;
+    case 'statement-skip':
+      finishStatement();
+      break;
+    case 'motion':
+      state.reduced = !state.reduced;
+      localStorage.setItem('daora-motion', state.reduced ? 'reduce' : 'system');
+      render();
+      break;
     case 'language':
-      if (route() === '/welcome') draft = capture(document.querySelector('#birth-form'));
+      if (root.querySelector('#birth-form')) draft = capture(root.querySelector('#birth-form'));
       language = english ? 'zh-Hans' : 'en';
       state.nominal = language !== 'en';
       localStorage.setItem('daora-lang', language);
@@ -890,6 +907,7 @@ root.addEventListener('submit', (event) => {
     render();
   }
 });
+motion.addEventListener('change', render);
 window.addEventListener('hashchange', () => {
   render();
   window.scrollTo(0, 0);
