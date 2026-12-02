@@ -123,10 +123,6 @@ html[data-journey-motion='reduce'] #platform *, html[data-journey-motion='reduce
 #platform > .journey-guide .guide-message { position: absolute; left: 112px; bottom: 0; }
 #platform[data-route='/world'] > .journey-guide { inset: auto 36px 40px auto; }
 #platform[data-route='/world'] .guide-message { left: auto; right: 112px; }
-#platform[data-route='/space'] > .journey-guide { inset: auto auto 112px 36px; margin: 0; }
-#platform[data-route='/space'] > .journey-guide[data-pose='point'] { inset: auto 8.3% 15.5% auto; }
-#platform[data-route='/space'] > .journey-guide[data-pose='point'] summary { width: 256px; height: 159px; }
-#platform[data-route='/space'] .guide-idle:is([src*='point']) { transform: scaleX(-1); }
 #platform > .journey-guide[data-pose='burst'] summary { width: 150px; height: 240px; }
 @media (max-width: 800px) {
   #platform > .top { height: 56px; padding: 0 16px; }
@@ -143,11 +139,6 @@ html[data-journey-motion='reduce'] #platform *, html[data-journey-motion='reduce
   #platform > .journey-guide { inset-inline-start: 8px; }
   #platform > .journey-guide summary { width: 65px; height: 104px; }
   #platform > .journey-guide .guide-message { left: 65px; }
-  #platform[data-route='/space'] > .journey-guide { inset: auto 20px 95px auto; }
-  #platform[data-route='/space'] > .journey-guide .guide-message { right: 70px; left: auto; }
-  #platform[data-route='/space']:not(:has(.space-intro:not([hidden]),.space-note)) .guide-message { display: block; position: absolute; bottom: 12px; }
-  #platform[data-route='/space']:not(:has(.space-intro:not([hidden]),.space-note)) .journey-guide::details-content { content-visibility: visible; }
-  #platform[data-route='/space']:has(.space-intro:not([hidden]),.space-note) > .journey-guide { z-index: 1; }
 }
 
 #platform .welcome {
@@ -188,14 +179,8 @@ html[data-journey-motion='reduce'] #platform *, html[data-journey-motion='reduce
 .master-tags span { border: 1px solid #d4af6e60; color: #d4af6e; border-radius: 9px; padding: 2px 9px; font-size: 12.5px; }
 .master-price { color: #d4af6e; }
 #platform .realm-trigger svg { display: block; width: 92px; height: 66px; }
-#platform[data-route='/space'] > .journey-guide[data-pose='point'] { pointer-events: none; }
-#platform[data-route='/space'] > .journey-guide[data-pose='point'] summary { pointer-events: auto; }
 @media (max-width: 800px) {
   #platform .realm-trigger svg { display: none; }
-  #platform[data-route='/space'] > .journey-guide[data-pose='point'] { inset: auto 20px 95px auto; }
-  #platform[data-route='/space'] > .journey-guide[data-pose='point'] summary { width: 74px; height: 104px; }
-  #platform[data-route='/space'] > .journey-guide[data-pose='burst'] { inset: auto auto calc(83px + 48svh) 16px; }
-  #platform[data-route='/space'] > .journey-guide[data-pose='burst'] summary { width: 54px; height: 100px; }
 }
 #platform main > .wayfinding { align-items: flex-start; }
 #platform .wayfinding .quiet { padding: 7px 14px; border: 1px solid #f2e8d529; border-radius: 22px; background: #0a0a0c9e; }
@@ -420,11 +405,6 @@ html[data-journey-motion='reduce'] #platform *, html[data-journey-motion='reduce
   }
   .master-filter-rail details[open] summary { position: sticky; top: 0; background: #0f0e0d; z-index: 1; }
   .directory-layout:has(.master-filter-rail details[open]) > div { padding-top: 54px; }
-}
-
-@media (min-width: 801px) {
-  #platform[data-route='/space'] > .journey-guide[data-pose='idle'] { bottom: 225px; }
-  #platform:has(dialog[data-tour]) > .journey-guide[data-pose='idle'] { inset: auto 7.5vw 14vh auto; }
 }
 
 #place-picker { min-width: 0; margin: 0; padding: 0; border: 0; }

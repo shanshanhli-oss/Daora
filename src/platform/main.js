@@ -2,7 +2,9 @@ import './style.css';
 import './journey.css';
 import './world.css';
 import './tools.css';
-import { featureIntro, space } from './space.js';
+import { featureIntro, features, space } from './space.js';
+import { spaceRhythm, willowBloom } from './space-day.js';
+import { moveGuide, spaceGuide, tourSpotlight } from './space-guide.js';
 import { journeyGuide } from '../journey/guide.js';
 import { journeyNav, journeyNavLinks } from '../journey/nav.js';
 import { opening, animateOpening } from './opening.js';
@@ -65,12 +67,9 @@ const state = {
   category: '事业',
   values: [],
   statement: false,
-  newArrival: false,
   tool: '',
   reduced: localStorage.getItem('daora-motion') === 'reduce',
   tour: 0,
-  rhythm: null,
-  wuxing: null,
   ritualDone: false,
   listeningDone: false,
 };
@@ -143,7 +142,7 @@ const presets = {
     gender: '男',
   },
 };
-let draft = state.input ?? {};
+let draft = state.input;
 let timer;
 let cast;
 let castMeta;
@@ -220,7 +219,7 @@ function capture(form) {
   const selection = pickedPlace(form);
   return {
     name: fields.get('name'),
-    preset: draft.preset,
+    preset: form.dataset.birthPreset || undefined,
     date: fields.get('date'),
     time: form.elements.time.value,
     place: fields.get('place'),
@@ -230,7 +229,7 @@ function capture(form) {
     longitude: fields.get('longitude') === '' ? null : Number(fields.get('longitude')),
     dstChoice: fields.get('dstChoice'),
     gender: fields.get('gender'),
-    xinjiangClock: fields.get('xinjiangClock') || draft.xinjiangClock,
+    xinjiangClock: fields.get('xinjiangClock') || draft?.xinjiangClock,
     unknownTime: fields.has('unknownTime'),
     useTrueSolar: fields.has('useTrueSolar'),
     ziRule: fields.get('ziRule'),
@@ -254,19 +253,19 @@ function welcomeFormData() {
   if (['filled', 'error', 'unknown'].includes(review) && !state.statement) {
     return { ...sample, ...(review === 'error' ? { birthPlace: null, place: '', placeZh: '', timeZone: '' } : {}), unknownTime: review === 'unknown' };
   }
-  return draft;
+  return draft ?? sample;
 }
 
 function welcome() {
   const review = query().get('state');
-  const showStatement = review === 'statement' || (!review && !state.result && !state.statement && !reduced() && query().get('instant') !== '1');
+  const showStatement = review === 'statement' || (!review && !state.result && !state.statement && query().get('instant') !== '1');
   if (showStatement) return `<main id="main" class="scene welcome" style="--scene:url('${morning}')">${statement(review === 'statement')}</main>`;
   const formData = welcomeFormData();
   const { date, time, place, placeZh, timeZone, longitude, gender, unknownTime, useTrueSolar, ziRule } = formData;
   return `<main id="main" class="scene welcome" style="--scene:url('${morning}')">
     <section class="paper welcome-card"><p class="eyebrow">WELCOME</p><h1>${tr('树洞 · 清静空间 · 真人咨询', 'Reflection · Quiet space · Consultation')}</h1>
     <div class="welcome-hairline" aria-hidden="true"></div><p class="welcome-helper">${tr('先留下生日与昵称，开启属于你的空间。', 'Enter a birthday and nickname to open your space.')}</p>
-    <form id="birth-form" class="form-grid" novalidate>
+    <form id="birth-form" class="form-grid" data-birth-preset="${html(formData.preset)}" novalidate>
       <label class="wide">${t('welcome.nickname')}<input name="name" maxlength="60" value="${html(formData.name)}"></label>
       <fieldset class="birth-date-time wide"><legend>${tr('出生日期 · 时辰', 'Birth date · Time')}</legend>
       <span class="birth-display"><input name="date" type="date" aria-label="${tr('出生日期', 'Birth date')}" min="1800-01-01" max="2099-12-31" required value="${html(date)}"><span aria-hidden="true"></span></span>
@@ -335,13 +334,13 @@ function updateBirth() {
   }
   try {
     const live = capture(form);
-    const result = computeMingpan(inputFor({ ...live, dstChoice: live.dstChoice || draft.dstChoice }));
+    const result = computeMingpan(inputFor({ ...live, dstChoice: live.dstChoice || draft?.dstChoice }));
     if (result.status === 'ambiguous') {
       if (!clock.querySelector('select'))
         clock.innerHTML = `<label>${tr('这段时钟读数出现过两次。', 'The clock showed this time twice.')}
         <select name="dstChoice"><option value="unknown">${tr('不确定 · 按第一次读法排 · 可改', 'Unsure · Use the first reading for now')}</option>
         <option value="earlier">${tr('第一次', 'First reading')}</option><option value="later">${tr('第二次', 'Second reading')}</option></select></label><p></p>`;
-      if (!data.dstChoice && draft.dstChoice) clock.querySelector('select').value = draft.dstChoice;
+      if (!data.dstChoice && draft?.dstChoice) clock.querySelector('select').value = draft?.dstChoice;
       clock.querySelector('p').textContent = clockReassurance(result, english);
     } else if (result.status === 'nonexistent') {
       clock.innerHTML = `<p>${tr(gapCopy.zh, gapCopy.en)} ${clockReassurance(result, english)}</p>`;
@@ -428,23 +427,60 @@ function world() {
 function mastersLink(method = '', topic = '', from = '', ref = '') {
   return '/masters?' + new URLSearchParams({ shushu: method, topic, from, ref });
 }
-function spaceDay() {
-  const requested = query().get('day');
-  return requested === 'low' || requested === 'good' ? requested : dailyIndex() % 3 === 2 ? 'low' : 'good';
+const demoSpaceChart = computeMingpan(inputFor(linSample)).chart;
+const seenFortunes = new Set();
+let sheetTrigger;
+let guideTimer;
+let tourTimer;
+const guide = () => root.querySelector('.space-guide');
+const sheet = () => root.querySelector('#space-sheet');
+
+function showSpaceSheet(name, trigger) {
+  const container = sheet();
+  if (!container || root.querySelector('dialog[open]')) return;
+  clearTimeout(guideTimer);
+  const previous = sheetTrigger;
+  sheetTrigger = name ? trigger : null;
+  container.hidden = !name;
+  container.dataset.active = name || '';
+  for (const section of container.querySelectorAll('[data-sheet]')) {
+    section.hidden = section.dataset.sheet !== name;
+  }
+  for (const control of root.querySelectorAll('[aria-controls="space-sheet"]')) {
+    control.setAttribute('aria-expanded', String(control === sheetTrigger));
+    control.classList.toggle('on', control === sheetTrigger && Boolean(control.dataset.feature));
+  }
+  if (!name && container.contains(document.activeElement)) previous?.focus();
+  const low = name === 'rhythm' && container.closest('main').dataset.day === 'low';
+  moveGuide(guide(), low ? trigger : name ? trigger : null, '', low ? 'burst' : 'point');
 }
-function rhythmOpen() {
-  return state.rhythm ?? query().get('day') === 'good';
+
+function openFeature(button) {
+  if (root.querySelector('dialog[open]')) return;
+  root.querySelector('#feature-intro').innerHTML = featureIntro(button.dataset.feature);
+  showSpaceSheet('intro', button);
 }
-function openFeature(button, toggle = false) {
-  const panel = root.querySelector('#feature-intro');
-  if (!panel) return;
-  const active = !(toggle && button.getAttribute('aria-expanded') === 'true');
-  root.querySelectorAll('[data-feature]').forEach((feature) => {
-    feature.setAttribute('aria-expanded', String(active && feature === button));
-    feature.classList.toggle('on', active && feature === button);
-  });
-  panel.innerHTML = active ? featureIntro(button.dataset.feature) : '';
-  panel.hidden = !active;
+
+function initialSpace(day, firstFortune) {
+  const review = query();
+  const intro = root.querySelector(`[data-feature="${CSS.escape(review.get('intro') || '')}"]`);
+  const phase = review.get('wuxing');
+  const stage = sheet().closest('main');
+  const show = (name, action) => showSpaceSheet(name, root.querySelector(`[data-action="${action}"]`));
+  if (intro) openFeature(intro);
+  else if (review.get('draw') === '1') show('draw', 'draw');
+  else if (phase === 'a' || phase === 'b') {
+    stage.dataset.wuxing = phase;
+    show('phase', 'element-room');
+  } else if (day !== 'normal' && firstFortune) show('rhythm', 'rhythm');
+  const chapter = Number(review.get('tour'));
+  if ([1, 2, 3].includes(chapter)) {
+    state.tour = [0, 5, 6][chapter - 1];
+    showTour();
+  } else if (!localStorage.getItem('daora-tour-seen') && !['day', 'intro', 'draw', 'wuxing'].some((key) => review.has(key))) {
+    state.tour = 0;
+    tourTimer = setTimeout(showTour, day === 'normal' ? 400 : 2550);
+  }
 }
 
 const readingGuideText = () => tr('读到贴近你的地方，可以停一停。', 'Pause wherever something speaks to your question.');
@@ -752,6 +788,20 @@ function render() {
   setLanguage(language);
   document.documentElement.dataset.journeyMotion = reduced() ? 'reduce' : 'full';
   const path = route();
+  clearTimeout(tourTimer);
+  clearTimeout(guideTimer);
+  sheetTrigger = null;
+  const chart = path === '/space' ? state.result?.chart ?? demoSpaceChart : null;
+  const rhythm = path === '/space' ? spaceRhythm(chart, nowParts()) : null;
+  const override = query().get('day');
+  const day = ['good', 'low', 'normal'].includes(override) ? override : rhythm?.day;
+  const today = `${dailyIndex()}:${override || 'chart'}`;
+  const firstFortune = path === '/space' && !seenFortunes.has(today) && !['tour', 'intro', 'draw', 'wuxing'].some((key) => query().has(key));
+  if (firstFortune) seenFortunes.add(today);
+  const preset = presets[state.input?.preset];
+  const isExample = !state.result || Boolean(preset && ['date', 'time', 'timeZone', 'gender']
+    .every((field) => state.input[field] === preset[field]) &&
+    (state.input.birthPlace?.cityId ?? '') === samplePlace(preset).cityId && !state.input.unknownTime && !state.input.useTrueSolar);
   const content =
     path === '/'
       ? opening(state.tool)
@@ -762,7 +812,7 @@ function render() {
           : path === '/world'
             ? world()
             : path === '/space'
-              ? space({ query: query(), phases: state.wuxing, suggested: state.tool, day: spaceDay(), panel: rhythmOpen(), draw: query().get('draw') === '1' ? sampleDraw() : draw, tour: state.tour })
+              ? space({ element: rhythm.element, isExample, day, draw: dailyCard(), bloom: day === 'good' && firstFortune ? willowBloom() : '' })
               : path.startsWith('/ask')
                 ? ask(path)
                 : path === '/masters'
@@ -776,9 +826,8 @@ function render() {
     : path === '/space'
       ? tr('点一行竖字，看看它通往哪里。', 'Choose a vertical sign to see where it leads.')
       : tr('慢慢来。随时可以回到我的空间。', 'Take your time. You can return to My Space anytime.');
-  const guidePose = path === '/space' && spaceDay() === 'low' && rhythmOpen()
-    ? 'burst' : path === '/space' && (query().get('intro') || state.tool) && !rhythmOpen() ? 'point' : 'idle';
-  root.innerHTML = `${chrome(path)}${path === '/space' ? content.replace(/<main[^>]*>/, (openingTag) => openingTag + wayfinding(path)) : wayfinding(path) + content}${path === '/world' ? '' : journeyGuide(tr('葫芦导引', 'Hulu guide'), guideText, guidePose)}<dialog id="panel"><article><button class="dismiss" data-action="close" aria-label="${tr('关闭', 'Close')}">×</button><div id="dialog-content"></div></article></dialog>`;
+  const guideMarkup = path === '/space' ? spaceGuide() : path === '/world' ? '' : journeyGuide(tr('葫芦导引', 'Hulu guide'), guideText);
+  root.innerHTML = `${chrome(path)}${path === '/space' ? content.replace(/<main[^>]*>/, (openingTag) => openingTag + wayfinding(path)) : wayfinding(path) + content}${guideMarkup}<dialog id="panel"><article><button class="dismiss" data-action="close" aria-label="${tr('关闭', 'Close')}">×</button><div id="dialog-content"></div></article></dialog>`;
   if (path === '/transition') {
     playTransition(root.querySelector('.tx-root'), query().get('frame'), reduced(), () => {
       location.hash = '/welcome';
@@ -796,13 +845,7 @@ function render() {
     if (node && query().get('state') !== 'statement') typeStatement(node, finishStatement);
   }
   document.querySelector('#panel').setAttribute('aria-label', tr('资料卡', 'Information panel'));
-  const tour = Number(query().get('tour'));
-  if (path === '/space' && ([1, 2, 3].includes(tour) || state.newArrival)) {
-    state.tour = Math.max(0, tour - 1);
-    state.newArrival = false;
-    if (!tour) localStorage.setItem('daora-tour-seen', 'yes');
-    showTour();
-  }
+  if (path === '/space') initialSpace(day, firstFortune);
   document.title = path === '/' ? 'DAORA' : `${root.querySelector('h1').textContent} · DAORA`;
 }
 function finishStatement() {
@@ -817,42 +860,53 @@ function dialog(content) {
   panel.addEventListener('close', () => { delete panel.dataset.tour; delete panel.dataset.panel; panel.querySelectorAll('.tour-spotlight').forEach((node) => node.remove()); }, { once: true });
 }
 function showTour() {
-  const steps = [
-    ['一事一问、命盘、占卜、通灵、今日仪式。把鼠标停在一行竖字上，我先给你介绍。', 'Five signs lead to five places. Hover over a sign for an introduction.'],
-    ['你在哪一处，那一项就亮起金边。在手机上，它在底部和右上角的菜单里。', 'A gold edge marks where you are. On mobile, use the bottom tabs or the menu.'],
-    ['用左上角「回到我的空间」一步回家，或打开「境界图」看看现在在哪一境。', 'Return home with Back to My Space, or open the realm map to see where you are.'],
-  ];
-  const [zh, en] = steps[state.tour];
-  const spotlight = (width, height, rectangles, variant) => {
-    const cutouts = rectangles.map(([x, y, w, h, r]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`).join('');
-    return `<svg class="tour-spotlight ${variant}" aria-hidden="true" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
-      <mask id="tour-${variant}"><rect width="${width}" height="${height}" fill="white"/><g fill="black">${cutouts}</g></mask>
-      <rect width="${width}" height="${height}" fill="#0a0a0ccc" mask="url(#tour-${variant})"/>
-      <g fill="none" stroke="#d4af6e" stroke-opacity=".18" stroke-width="10">${cutouts}</g>
-      <g fill="none" stroke="#d4af6e" stroke-opacity=".8" stroke-width="1.2">${cutouts}</g></svg>`;
-  };
-  const desktop = [[[170, 100, 1240, 420, 26]], [[720, 8, 640, 48, 24]], [[30, 76, 190, 46, 23], [1238, 76, 172, 140, 14]]];
-  const mobile = [[[10, 90, 370, 300, 20]], [[12, 768, 366, 62, 20]], [[10, 59, 155, 44, 20], [292, 59, 88, 44, 12]]];
-  const frame = spotlight(1440, 900, desktop[state.tour], 'desktop') + spotlight(390, 844, mobile[state.tour], 'mobile');
-  const content = `<p class="eyebrow tour-heading">${tr('空间导览', 'Space tour')} · ${state.tour + 1} / 3<span class="tour-dots" aria-hidden="true">
-      ${[0, 1, 2].map((index) => `<i class="${index === state.tour ? 'active' : ''}"></i>`).join('')}</span></p>
-    <h2>${tr(['浮着的，是五个去处', '上面这一行，随时换地方', '迷路时，看这两处'][state.tour], ['Read the signs', 'Find the menu', 'Return to My Space'][state.tour])}</h2><p>${tr(zh, en)}</p>
-    <div class="actions">${state.tour < 2
-      ? `<button data-action="tour-next" class="primary">${tr('下一步', 'Next')} →</button><button class="quiet" data-action="close">${tr('跳过导览', 'Skip the tour')}</button>`
-      : `<button data-action="close" class="primary">${tr('开始吧', 'Begin')}</button><button data-action="tour">${tr('再看一遍', 'Replay')}</button>`}</div>`;
-  const panel = document.querySelector('#panel');
-  panel.dataset.tour = String(state.tour + 1);
-  if (panel.open) document.querySelector('#dialog-content').innerHTML = content;
+  if (route() !== '/space' || !sheet()) return;
+  clearTimeout(tourTimer);
+  const panel = root.querySelector('#panel');
+  const hulu = guide();
+  const step = state.tour;
+  const chapter = step < features.length ? 1 : step === features.length ? 2 : 3;
+  const feature = features[step];
+  const previous = step > 0 ? `<button data-action="tour-prev">${tr('上一步', 'Back')}</button>` : '';
+  const finish = chapter === 3;
+  const next = finish ? tr('开始吧', 'Begin') : tr('下一步', 'Next');
+  const detail = chapter === 2
+    ? tr('金边会标出你所在的地方。手机上可以用底部标签或菜单。', 'The gold edge marks your current place. On mobile, use the bottom tabs or the menu.')
+    : tr('用「回到我的空间」一步回家，或打开「境界图」看看现在在哪一境。', 'Return with Back to My Space, or open the realm map to see where you are.');
+  const title = chapter === 2 ? tr('随时换地方', 'Find the menu') : t('nav.realmMap');
+  const intro = document.createElement('div');
+  if (feature) {
+    intro.innerHTML = featureIntro(feature[0]);
+    intro.querySelector('.eyebrow').remove();
+    intro.querySelector('a').remove();
+  }
+  const content = `<p class="eyebrow tour-heading">${tr('空间导览', 'Space tour')} · ${chapter} / 3</p>
+    ${feature ? intro.innerHTML : `<h2>${title}</h2><p>${detail}</p>`}
+    <div class="actions">${previous}<button data-action="${finish ? 'close' : 'tour-next'}" class="primary">${next}</button>
+    ${finish ? `<button data-action="tour">${tr('再看一遍', 'Replay')}</button>` : `<button class="quiet" data-action="close">${tr('跳过导览', 'Skip the tour')}</button>`}</div>`;
+  const updating = panel.open;
+  if (!updating) {
+    showSpaceSheet(null);
+    hulu.querySelector('details').open = false;
+    panel.addEventListener('close', () => {
+      if (panel.parentElement !== root) return;
+      root.insertBefore(hulu, panel);
+      moveGuide(hulu, null);
+      localStorage.setItem('daora-tour-seen', 'yes');
+    }, { once: true });
+  }
+  panel.dataset.tour = String(chapter);
+  if (updating) panel.querySelector('#dialog-content').innerHTML = content;
   else dialog(content);
-  panel.querySelectorAll('.tour-spotlight').forEach((node) => node.remove());
-  panel.insertAdjacentHTML('afterbegin', frame);
-  panel.querySelector('.primary')?.focus();
+  const targets = feature ? [root.querySelector(`[data-feature="${feature[0]}"]`)] : chapter === 2
+    ? [root.querySelector(root.querySelector('.bottom-nav').getClientRects().length ? '.bottom-nav' : '.top > nav')]
+    : [...root.querySelectorAll('.space-wayfinding > *')];
+  panel.querySelector('.tour-spotlight')?.remove();
+  panel.insertAdjacentHTML('afterbegin', tourSpotlight(targets));
+  if (!updating) panel.append(hulu);
+  moveGuide(hulu, targets[0]);
+  panel.querySelector('.primary')?.focus({ preventScroll: true });
 }
-function sampleDraw() {
-  dailyDraw();
-  return draw;
-}
-
 function nowParts() {
   const now = new Date();
   return {
@@ -863,14 +917,14 @@ function nowParts() {
     minute: now.getMinutes(),
   };
 }
-function dailyDraw() {
+function dailyCard() {
   const cards = [
     ['今日气顺，宜开新篇。', 'An easy rhythm for beginning something small.'],
     ['今日平顺，留意手边的小事。', 'A steady day. Notice the small things close at hand.'],
     ['今日宜静，可以把脚步放慢。', 'A quieter day. Give yourself room to slow down.'],
   ];
   const [zh, en] = cards[dailyIndex() % cards.length];
-  draw = tr(zh, en);
+  return tr(zh, en);
 }
 
 root.addEventListener('click', (event) => {
@@ -879,7 +933,7 @@ root.addEventListener('click', (event) => {
   const button = event.target.closest('button, [data-action]');
   if (!button) return;
   const { action, preset, tab, reading, term, cycle, line } = button.dataset;
-  if (button.dataset.feature) openFeature(button, event.detail === 0 || matchMedia('(hover: none)').matches);
+  if (button.dataset.feature) openFeature(button);
   if (button.dataset.tool) {
     state.tool = button.dataset.tool;
     root.querySelectorAll('[data-tool]').forEach((item) => {
@@ -953,7 +1007,10 @@ root.addEventListener('click', (event) => {
       language = english ? 'zh-Hans' : 'en';
       state.nominal = language !== 'en';
       localStorage.setItem('daora-lang', language);
-      if (draw) (setLanguage(language), dailyDraw());
+      if (draw) {
+        setLanguage(language);
+        draw = dailyCard();
+      }
       render();
       break;
     case 'alternate':
@@ -1057,41 +1114,44 @@ root.addEventListener('click', (event) => {
         localStorage.removeItem(item),
       );
       Object.assign(state, { result: null, input: null, history: [], question: '', values: [] });
-      draft = {};
+      draft = null;
       cast = null;
       castMeta = null;
       rememberReading();
       location.hash = '/';
       break;
     case 'draw':
-      dailyDraw();
-      render();
+      if (route() !== '/space') {
+        draw = dailyCard();
+        render();
+        break;
+      }
+      showSpaceSheet('draw', button);
       break;
     case 'rhythm':
-      state.rhythm = true;
-      render();
-      root.querySelector('.day-note button')?.focus();
+    case 'element-room': {
+      const name = action === 'element-room' ? 'phase' : action;
+      if (name === 'phase') sheet().closest('main').dataset.wuxing = 'b';
+      showSpaceSheet(name, button);
       break;
+    }
+    case 'rhythm-detail': {
+      const detail = sheet().querySelector('#daily-detail');
+      detail.hidden = !detail.hidden;
+      button.setAttribute('aria-expanded', String(!detail.hidden));
+      if (!detail.hidden) detail.scrollIntoView({ block: 'nearest' });
+      break;
+    }
+    case 'space-close':
     case 'close-rhythm':
-      state.rhythm = false;
-      render();
-      root.querySelector('[data-action="rhythm"]')?.focus();
-      break;
-    case 'element-room':
-      state.wuxing = (state.wuxing ?? query().get('wuxing')) ? '' : 'b';
-      render();
-      root.querySelector('[data-action="element-room"]')?.focus();
-      break;
-    case 'wuxing-tint':
-      state.wuxing = 'a';
-      render();
-      root.querySelector('[data-action="element-room"]')?.focus();
-      break;
     case 'wuxing-close':
-      state.wuxing = '';
-      render();
-      root.querySelector('[data-action="element-room"]')?.focus();
+      showSpaceSheet(null);
       break;
+    case 'wuxing-tint': {
+      const stage = sheet().closest('main');
+      stage.dataset.wuxing = stage.dataset.wuxing === 'a' ? 'b' : 'a';
+      break;
+    }
     case 'master-filter': {
       const { filter, value } = button.dataset;
       state.masterFilterOpen = true;
@@ -1118,8 +1178,9 @@ root.addEventListener('click', (event) => {
       state.tour = 0;
       showTour();
       break;
+    case 'tour-prev':
     case 'tour-next':
-      state.tour += 1;
+      state.tour += action === 'tour-next' ? 1 : -1;
       showTour();
       break;
     case 'meihua-time':
@@ -1129,9 +1190,50 @@ root.addEventListener('click', (event) => {
   }
 });
 
+const guideTargets = '.tiba, .space-chips button, .top nav a, .bottom-nav a, .bottom-nav summary, .realm-trigger, #space-sheet a, #space-sheet button';
+function explain(target) {
+  if (!target || !guide() || root.querySelector('dialog[open]')) return;
+  clearTimeout(guideTimer);
+  const copy = target.querySelector('.sub')?.textContent || target.textContent.trim();
+  if (sheet().dataset.active === 'rhythm' && sheet().closest('main').dataset.day === 'low') return;
+  moveGuide(guide(), target, copy);
+}
+root.addEventListener('click', (event) => {
+  if (!sheet()) return;
+  const panel = root.querySelector('#panel');
+  if (event.target === panel && panel.dataset.tour) panel.close();
+  if (panel.open) return;
+  const target = event.target.closest(guideTargets);
+  if (event.pointerType === 'touch' && target && !target.closest('#space-sheet')) explain(target);
+  if (!event.target.closest('#space-sheet, [aria-controls="space-sheet"], .space-guide')) showSpaceSheet(null);
+});
 root.addEventListener('pointerover', (event) => {
-  const feature = event.target.closest('[data-feature]');
-  if (event.pointerType === 'mouse' && feature && !feature.contains(event.relatedTarget)) openFeature(feature);
+  if (event.pointerType !== 'mouse') return;
+  const target = event.target.closest(guideTargets);
+  if (!target || target.contains(event.relatedTarget)) return;
+  if (target.matches('.tiba')) openFeature(target);
+  explain(target);
+});
+root.addEventListener('pointerout', (event) => {
+  if (event.pointerType !== 'mouse') return;
+  const target = event.target.closest(guideTargets);
+  if (target && !target.contains(event.relatedTarget)) {
+    guideTimer = setTimeout(() => {
+      if (!guide() || root.querySelector('dialog[open]')) return;
+      const low = sheet()?.dataset.active === 'rhythm' && sheet().closest('main').dataset.day === 'low';
+      moveGuide(guide(), low ? sheetTrigger : null, '', 'burst');
+    }, 550);
+  }
+});
+root.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && sheet() && !sheet().hidden && !root.querySelector('dialog[open]')) {
+    showSpaceSheet(null);
+  }
+});
+window.addEventListener('resize', () => {
+  if (root.querySelector('dialog[data-tour][open]')) showTour();
+});
+root.addEventListener('pointerover', (event) => {
   const cycle = event.target.closest('[data-cycle]')?.dataset.cycle;
   if (cycle !== undefined)
     root
@@ -1179,7 +1281,6 @@ root.addEventListener('submit', (event) => {
     const result = updateBirth();
     if (!result) return;
     const returning = Boolean(state.result);
-    state.newArrival = !returning && !localStorage.getItem('daora-tour-seen');
     state.input = draft = capture(form);
     state.result = result;
     state.alternate = false;
@@ -1208,8 +1309,6 @@ root.addEventListener('submit', (event) => {
 });
 motion.addEventListener('change', render);
 window.addEventListener('hashchange', () => {
-  state.rhythm = null;
-  state.wuxing = null;
   render();
   window.scrollTo(0, 0);
 });

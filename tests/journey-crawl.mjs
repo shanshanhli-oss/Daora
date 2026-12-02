@@ -35,8 +35,7 @@ try {
   await checkRoute('/world');
   await page.locator('#world .door').click();
   await checkRoute('/space');
-  await action('tour-next').click();
-  await action('tour-next').click();
+  for (let step = 0; step < 6; step += 1) await action('tour-next').click();
   await page.getByRole('button', { name: '开始吧' }).click();
   await page.locator('[data-feature="ask"]').click();
   await page.locator('#feature-intro a').click();
