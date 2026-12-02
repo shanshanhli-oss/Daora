@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050505" />
+    <meta name="description" content="DAORA · 观天之道，执天之行。八字、紫微、奇门、风水。六爻以三枚铜钱连掷六次，自下而上成卦。" />
+    <title>DAORA · 观天之道</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050505'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23FBF5B7' stroke-width='1.4'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-size='24' fill='%23FBF5B7'%3E道%3C/text%3E%3C/svg%3E" />
+    <script type="module" crossorigin src="./assets/main-RbnEdFVw.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/core-BmzpEjbv.js">
+    <link rel="modulepreload" crossorigin href="./assets/three-CEVSntpw.js">
+    <link rel="modulepreload" crossorigin href="./assets/reading-Jhj8Zcns.js">
+    <link rel="stylesheet" crossorigin href="./assets/main-wtwVW0kg.css">
+  </head>
+  <body>
+    <a class="skip" href="#content">跳到正文</a>
+    <div class="ambient" aria-hidden="true"></div>
+    <div class="stars" aria-hidden="true"><canvas id="cosmos"></canvas></div>
+    <header class="nav">
+      <a class="logo" href="#top" aria-label="DAORA"><span>道</span><b>DAORA</b></a>
+      <button class="nav-toggle" type="button" data-action="menu" aria-expanded="false" aria-controls="site-nav"><span data-i18n="menu">目录</span></button>
+      <nav id="site-nav" aria-label="DAORA">
+        <a href="#bazi" data-i18n="navBazi">八字</a>
+        <a href="#ziwei" data-i18n="navZiwei">紫微</a>
+        <a href="#qimen" data-i18n="navQimen">奇门</a>
+        <a href="#fengshui" data-i18n="navFeng">风水</a>
+      </nav>
+      <div class="nav-tools">
+        <button class="lang" type="button" data-action="language" aria-label="切换为英文"><span data-lang="zh">中</span><i>/</i><span data-lang="en">EN</span></button>
+        <a class="nav-cta" href="sanctuary.html" data-i18n="begin">开始起盘</a>
+      </div>
+    </header>
+
+    <main id="content">
+      <section class="hero" id="top">
+        <div class="hero-copy">
+          <p class="eyebrow" data-i18n="eyebrow">东方玄学 · ORIENTAL METAPHYSICS</p>
+          <h1>
+            <span class="gold-text">观天之道</span>
+            <span class="gold-text">执天之行</span>
+          </h1>
+          <p class="subline" data-i18n="subline">Observe the way of heaven. Move as heaven moves.</p>
+          <p class="lede" data-i18n="lede">八字、紫微、奇门、风水——以千年典籍为本，为身在远方的你，排一张属于自己的命盘。</p>
+          <div class="hero-actions">
+            <a class="btn gold" href="sanctuary.html" data-i18n="begin">开始起盘</a>
+            <a class="btn ghost" href="#schools" data-i18n="schoolsLink">了解四门学问</a>
+          </div>
+          <p class="scroll-hint"><span data-i18n="scroll">向下探索</span> <b>SCROLL</b></p>
+        </div>
+        <div class="hero-stage">
+          <div id="hero-mount" role="img" aria-label="可随指针轻轻偏移的金色太极与罗盘"></div>
+          <aside class="side-card">
+            <p class="side-cat" data-i18n="sideCat">国学 · 命盘</p>
+            <h2 data-i18n="sideTitle">太极金仪</h2>
+            <button class="heart" type="button" data-action="heart" aria-pressed="false" aria-label="记下这一眼">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.1C5 8 6.8 6.2 9.1 6.2c1.3 0 2.4.6 2.9 1.6.5-1 1.6-1.6 2.9-1.6 2.3 0 4.1 1.8 4.1 4.7C19 15.6 12 20 12 20z"/></svg>
+              <span id="heart-count">0</span>
+            </button>
+            <p class="heart-note" data-i18n="heartNote">只记在这台浏览器</p>
+            <button class="request-toggle" type="button" data-action="request-toggle" aria-expanded="false" aria-controls="request-panel">
+              <span data-i18n="request">预约大师</span>
+              <i aria-hidden="true"></i>
+            </button>
+            <form id="request-panel" hidden>
+              <p data-i18n="requestNote">只留下兴趣。不会建立预约，也不会把内容发送出去。</p>
+              <label>
+                <span data-i18n="requestField">方向</span>
+                <select name="tradition">
+                  <option value="0">八字问询</option>
+                  <option value="1">紫微问询</option>
+                  <option value="2">奇门问询</option>
+                  <option value="3">风水问询</option>
+                  <option value="4">还不确定</option>
+                </select>
+              </label>
+              <label>
+                <span data-i18n="requestNoteLabel">一句想说的话（可选）</span>
+                <textarea name="note" maxlength="400" rows="3"></textarea>
+              </label>
+              <button class="btn gold" type="submit" data-i18n="requestSave">记下意向</button>
+              <p id="request-done" hidden data-i18n="requestDone">已留在这台浏览器里。清除本站数据即可删去。</p>
+            </form>
+            <p class="credits">Design by DAORA</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section" id="schools">
+        <header class="section-head reveal">
+          <p class="eyebrow" data-i18n="schoolsKicker">FOUR SCHOOLS</p>
+          <h2 data-i18n="schoolsTitle">一盘一术，各有其道</h2>
+          <p data-i18n="schoolsLede">四门学问并置。每一门都只作对照，不作判决。</p>
+        </header>
+        <div class="school-grid">
+          <article class="school-card reveal" id="bazi">
+            <span class="seal">八</span>
+            <p class="card-en" data-i18n="baziEn">BaZi · Four Pillars</p>
+            <h3 data-i18n="navBazi">八字</h3>
+            <p data-i18n="baziText">以出生的年月日时，按节气排出年柱、月柱、日柱、时柱。它是一张历法对照。</p>
+            <p class="quiet" data-i18n="baziMore">年柱交立春，月柱交节气。推算在浏览器里完成。</p>
+            <a href="sanctuary.html" data-i18n="more">了解更多</a>
+          </article>
+          <article class="school-card reveal" id="ziwei">
+            <span class="seal">紫</span>
+            <p class="card-en" data-i18n="ziweiEn">Zi Wei · Star chart</p>
+            <h3 data-i18n="navZiwei">紫微</h3>
+            <p data-i18n="ziweiText">以生辰看十二宫与星曜的关系。这里把它与八字放在同一次起盘的门口。</p>
+            <p class="quiet" data-i18n="ziweiMore">当前这一页先排四柱，紫微沿用同一次出生信息。</p>
+            <a href="sanctuary.html" data-i18n="more">了解更多</a>
+          </article>
+          <article class="school-card reveal" id="qimen">
+            <span class="seal">奇</span>
+            <p class="card-en" data-i18n="qimenEn">Qi Men · Time and direction</p>
+            <h3 data-i18n="navQimen">奇门</h3>
+            <p data-i18n="qimenText">以时空与方位观察局势。传统用于择时，这里只作认识。</p>
+            <p class="quiet" data-i18n="qimenMore">不提供实时占断，也不连接排盘服务器。</p>
+            <a href="#zones" data-i18n="more">了解更多</a>
+          </article>
+          <article class="school-card reveal" id="fengshui">
+            <span class="seal">风</span>
+            <p class="card-en" data-i18n="fengEn">Feng Shui · Dwelling</p>
+            <h3 data-i18n="navFeng">风水</h3>
+            <p data-i18n="fengText">看居室、朝向与山水如何安放身心。谈的是环境，不是吉凶商品。</p>
+            <p class="quiet" data-i18n="fengMore">没有上门勘测，也没有器物可买。</p>
+            <a href="#zones" data-i18n="more">了解更多</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="section steps" id="steps">
+        <header class="section-head reveal">
+          <p class="eyebrow" data-i18n="stepsKicker">THREE STEPS</p>
+          <h2 data-i18n="stepsTitle">从生辰，到命盘</h2>
+        </header>
+        <ol class="step-list">
+          <li class="reveal"><span>01</span><h3 data-i18n="step1">生成命盘</h3><p data-i18n="step1Text">写下出生日期、时刻，以及国家、省州与城市。八字与紫微都在本地推算。</p></li>
+          <li class="reveal"><span>02</span><h3 data-i18n="step2">进入命理之室</h3><p data-i18n="step2Text">两张盘并置。你可以读完离开，也可以继续往下走。</p></li>
+          <li class="reveal"><span>03</span><h3 data-i18n="step3">步入夜室</h3><p data-i18n="step3Text">盘面之后，一条通道通向五行房间。也可以先在下面的四境里看一看。</p></li>
+        </ol>
+      </section>
+
+      <section class="section zones" id="zones">
+        <header class="section-head reveal">
+          <p class="eyebrow" data-i18n="zonesKicker">FOUR ZONES</p>
+          <h2 data-i18n="zonesTitle">四境 · 皆在夜色里</h2>
+          <p class="zone-teaser" data-i18n="zoneTeaser">占卜以六爻为准：三枚铜钱连掷六次，从初爻起，自下而上叠成六爻。老阴与老阳是动爻，阴阳互换后得到变卦。也可以摇签，从六十四卦中抽得一卦。</p>
+          <p class="quiet" data-i18n="zoneHint">悬停或点选一境。金色会亮起来。</p>
+        </header>
+        <div id="zone-mount" class="zone-mount"></div>
+        <div class="zone-tabs" role="tablist" aria-label="四境">
+          <button type="button" role="tab" data-zone="divine" aria-selected="false"><b data-i18n="zoneDivine">占卜</b><small data-i18n="zoneDivineEn">Divination</small></button>
+          <button type="button" role="tab" data-zone="natal" aria-selected="false"><b data-i18n="zoneNatal">命盘</b><small data-i18n="zoneNatalEn">Natal chart</small></button>
+          <button type="button" role="tab" data-zone="feng" aria-selected="false"><b data-i18n="zoneFeng">风水</b><small data-i18n="zoneFengEn">Feng shui</small></button>
+          <button type="button" role="tab" data-zone="spirit" aria-selected="false"><b data-i18n="zoneSpirit">通灵</b><small data-i18n="zoneSpiritEn">Stillness</small></button>
+        </div>
+        <div id="zone-panel" class="zone-panel" hidden>
+          <button class="text-back" type="button" data-action="close-zone" data-i18n="backZones">返回四境</button>
+          <div data-zone-panel="divine" hidden><div id="divine-root"></div></div>
+          <div data-zone-panel="natal" hidden>
+            <p class="eyebrow" data-i18n="zoneNatalEn">Natal chart</p>
+            <h3 data-i18n="natalTitle">命盘 · 八字与紫微</h3>
+            <p data-i18n="natalText">八字与紫微从同一次起盘进入。下一页按国家、省州与城市写下出生之地，在这台浏览器里排出两张盘，再经一条通道走入五行房间。</p>
+            <p class="quiet" data-i18n="natalNote">推算不会上传。给师傅的一句备注只留在这台浏览器，不会发出，也不会预约。</p>
+            <a class="btn gold" href="sanctuary.html" data-i18n="natalCta">开始起盘</a>
+          </div>
+          <div data-zone-panel="feng" hidden>
+            <p class="eyebrow" data-i18n="soonKicker">即将开放</p>
+            <h3 data-i18n="fengTitle">风水</h3>
+            <p data-i18n="fengSoon">这一境仍在布置。日后会谈居室、朝向与行走的路径。现在还不能勘测，也不会推荐器物。</p>
+          </div>
+          <div data-zone-panel="spirit" hidden>
+            <p class="eyebrow" data-i18n="soonKicker">即将开放</p>
+            <h3 data-i18n="spiritTitle">通灵</h3>
+            <p data-i18n="spiritSoon">这一境仍在布置。它会是一间安静的连结之所，用来把心神放回经典与呼吸里。这里没有通灵服务，也不会替你召唤什么。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section close">
+        <p class="eyebrow reveal" data-i18n="closeKicker">CLOSING</p>
+        <h2 class="gold-text reveal" data-i18n="closeTitle">知命，而后从容</h2>
+        <p class="reveal" data-i18n="closeText">供参考与自省。不是医疗、心理、法律或财务建议。</p>
+        <a class="btn gold reveal" href="sanctuary.html" data-i18n="begin">开始起盘</a>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <b data-i18n="footerAbout">道 · DAORA</b>
+      <p data-i18n="footerPrivacy">出生信息只在起盘页保存在这台浏览器，不会上传。预约大师只记下意向，不会建立预约，也不会发送。</p>
+      <p class="credits">Design by DAORA</p>
+    </footer>
+    <a class="sticky-cta" href="sanctuary.html" data-i18n="begin">开始起盘</a>
+  </body>
+</html>
