@@ -10,8 +10,7 @@
 .tool-entry .entry-copy h1 { font-size: clamp(2rem, 6vw, 4.5rem); letter-spacing: .22em; }
 .tool-entry .entry-copy p { color: #f2e8d5; }
 .tool-entry .entry-copy button, .flow-step .primary { border-radius: 24px; background: linear-gradient(#e6c68a,#d4af6e); color: #0a0a0c; box-shadow: 0 0 22px #d4af6e5c; }
-.tool-content { width: min(100% - 2rem, 1060px); margin: 1.5rem auto; }
-.tool-content .paper, .flow-step .paper { background: #101012eb; border-color: #d4af6e61; }
+.flow-step .paper { background: #101012eb; border-color: #d4af6e61; }
 .flow-step { min-height: 72svh; }
 .flow-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.1rem; list-style: none; padding: .6rem; color: #c9bfa8; border-block-end: 1px solid #d4af6e55; }
 .flow-steps [aria-current] { color: #d4af6e; }
@@ -210,3 +209,28 @@
   .ai-card .reading-guide summary { width: 42px; height: 58px; }
 }
 @media (min-width: 801px) { .reading-guide { display: none; } }
+
+/* The vertical inscription and its CTA each occupy their own grid row. */
+#platform:has(> .tool-page) .tool-entry:lang(zh-Hans) {
+  grid-template-rows: minmax(min-content, 1fr) auto;
+  place-items: center start;
+  gap: 14px;
+  padding: 18px max(22px, 12.5vw) 32px;
+}
+.tool-entry:lang(zh-Hans) .entry-copy {
+  position: static;
+  align-self: center;
+  margin: 0;
+  max-width: 100%;
+}
+.tool-entry:lang(zh-Hans) .entry-script > p:not(.eyebrow) {
+  max-height: 248px;
+  padding-top: 24px;
+  overflow: auto;
+  font-size: clamp(14px, 1.7vw, 17px);
+}
+.tool-entry:lang(zh-Hans) .entry-line { height: clamp(18px, 4vh, 36px); }
+.tool-entry:lang(zh-Hans) .entry-cta { position: static; }
+@media (max-width: 800px) {
+  #platform:has(> .tool-page) .tool-entry:lang(zh-Hans) { padding-bottom: 94px; }
+}

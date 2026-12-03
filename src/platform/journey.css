@@ -120,7 +120,6 @@ html[data-journey-motion='reduce'] #platform *, html[data-journey-motion='reduce
   width: 100%;
   overflow: hidden;
 }
-#platform:has(> main.tool-page) .tool-content { flex: 0 0 auto; }
 #platform:has(.tool-entry) > .journey-guide { inset: auto 36px 35px auto; }
 #platform:has(.tool-entry) > .journey-guide .guide-message { left: auto; right: 112px; }
 
