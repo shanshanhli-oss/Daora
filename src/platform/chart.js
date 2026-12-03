@@ -220,7 +220,7 @@ function timeline(chart, approximate, nominal) {
   if (!chart.luck)
     return panel(
       tr('大运', 'Ten-year cycles'),
-      `<p>${tr('可在生辰设置中选择排运方向所用资料。', 'Choose an optional birth-detail setting to calculate a starting direction.')}</p>`,
+      `<p>${tr('请在生辰设置中选择性别，即可排列大运。', 'Choose a sex in Birth details to calculate your ten-year cycles.')}</p>`,
     );
   const cycleWidth = 172;
   const width = chart.luck.cycles.length * cycleWidth;

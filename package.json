@@ -37,7 +37,8 @@
     "test:en-type": "node tests/en-type.mjs",
     "test:realm-cta": "node tests/realm-cta.mjs",
     "test:lots-flow": "node tests/lots-flow.mjs",
-    "test:fortune-sheet": "node tests/fortune-sheet.mjs"
+    "test:fortune-sheet": "node tests/fortune-sheet.mjs",
+    "test:birth-gender": "node tests/birth-gender.mjs"
   },
   "dependencies": {
     "iztro": "^2.5.7",

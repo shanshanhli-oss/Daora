@@ -464,3 +464,49 @@ html[data-journey-motion='reduce'] #platform *, html[data-journey-motion='reduce
 
 #platform > .wayfinding + main:not(.world-main, .tool-page) { padding-block-start: clamp(16px, 3vw, 36px); }
 #platform[data-route='/masters'] > main > h1 { position: static; clip-path: none; }
+
+.birth-gender {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.birth-gender legend {
+  margin-bottom: 6px;
+  color: #d4af6e;
+  font-size: 13px;
+}
+.birth-gender-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.birth-gender-options label { position: relative; }
+.welcome-card #birth-form .birth-gender-options input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.birth-gender-options span {
+  display: grid;
+  min-height: 44px;
+  place-items: center;
+  border: 1px solid #d4af6e66;
+  border-radius: 8px;
+  color: #f2e8d5;
+  font-size: 14px;
+  letter-spacing: normal;
+}
+.birth-gender-options input:checked + span {
+  border-color: #d4af6e;
+  background: #d4af6e2b;
+  box-shadow: inset 0 0 0 1px #d4af6e;
+}
+.birth-gender-options input:focus-visible + span { outline: 2px solid #f2e8d5; outline-offset: 2px; }
+.birth-gender p { margin: 5px 0 0; font-size: 12px; line-height: 1.55; }
+#birth-gender-error { color: #ffd0a3; }
+#birth-gender-error:empty { margin: 0; }

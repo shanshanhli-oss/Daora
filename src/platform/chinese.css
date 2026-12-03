@@ -1,0 +1,56 @@
+@font-face {
+  font-family: 'Journey Song';
+  src: url('../fonts/noto-serif-sc-journey.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+html[lang^='zh'] {
+  #platform {
+    --journey-song: 'Journey Song', 'EB Garamond', 'Songti SC', 'Noto Serif SC', serif;
+    font-family: var(--journey-song);
+    line-height: 1.75;
+  }
+
+  #opening, #platform .tx-root {
+    --serif: var(--journey-song);
+    --sans: var(--journey-song);
+  }
+
+  #platform :is(h1, h2, h3, button, input, select, textarea, .chart-colophon i),
+  #world :is(.place .label, .myspace .door, .myspace .hint, .story .kicker, .story .practice .tag, .story .practice .txt, .today) {
+    font-family: var(--journey-song);
+  }
+
+  #platform :is(h1, h2, h3) { font-weight: 600; line-height: 1.32; letter-spacing: .045em; }
+  #platform :is(h1, .seal, .tiba .v, .chart-colophon i, .result-colophon i) { font-weight: 700; }
+  #platform :is(.welcome-helper, .statement, .reading-section p, .result-card p, .story .zh p) {
+    line-height: 1.78;
+    letter-spacing: .015em;
+  }
+
+  #platform :is(.tool-entry .entry-script > *, .flow-colophon span, .flow-colophon small,
+      .hexagram-inscription span, .result-colophon span, .result-colophon small, .chart-colophon, .tiba .v, .tiba .sub) {
+    letter-spacing: .18em;
+    line-height: 1.45;
+  }
+
+  #platform .tool-entry .entry-script h1 {
+    font-size: clamp(2.4rem, 5vw, 3.45rem);
+    letter-spacing: .22em;
+  }
+
+  #platform .tool-entry .entry-script > p:not(.eyebrow) { max-height: 25em; }
+
+  @media (min-width: 701px) {
+    #space-sheet[data-active='rhythm'] {
+      --sheet-bottom: 120px;
+      bottom: var(--sheet-bottom);
+      max-height: min(480px, max(150px, calc(58svh - var(--sheet-bottom))));
+    }
+  }
+
+  #platform :is(.tool-entry .entry-script > p, .hexagram-inscription span, .result-colophon span, .tiba .v) {
+    font-weight: 600;
+  }
+}

@@ -5,6 +5,7 @@ import './tools.css';
 import '../fonts/english.css';
 import './english.css';
 import './lots.css';
+import './chinese.css';
 import { featureIntro, features, space } from './space.js';
 import { spaceRhythm, fortuneMotion } from './space-day.js';
 import { moveGuide, spaceGuide, tourSpotlight } from './space-guide.js';
@@ -286,6 +287,14 @@ function welcome() {
       <fieldset class="birth-date-time wide"><legend>${tr('出生日期 · 时辰', 'Birth date · Time')}</legend>
       <span class="birth-display"><input name="date" type="date" aria-label="${tr('出生日期', 'Birth date')}" min="1800-01-01" max="2099-12-31" required value="${html(date)}"><span aria-hidden="true"></span></span>
       <span class="birth-display"><input name="time" type="time" aria-label="${tr('出生时间', 'Birth time')}" value="${html(time)}" ${unknownTime ? 'disabled' : 'required'}><span aria-hidden="true"></span></span></fieldset>
+      <fieldset class="birth-gender wide" aria-describedby="birth-gender-note birth-gender-error">
+        <legend>${tr('性别', 'Sex (for the chart)')}</legend>
+        <div class="birth-gender-options">${[['男', 'Male'], ['女', 'Female']].map(([value, label]) =>
+          `<label><input type="radio" name="gender" value="${value}" required ${checked(gender === value)}><span>${tr(value, label)}</span></label>`
+        ).join('')}</div>
+        <p class="muted" id="birth-gender-note">${tr('用于大运顺逆和紫微排布，资料只保存在此浏览器。', 'This sets the direction of the traditional luck cycles and the Zi Wei layout. Your details stay in this browser.')}</p>
+        <p id="birth-gender-error" aria-live="polite"></p>
+      </fieldset>
       <div id="xinjiang" class="wide"></div>
       <label class="wide check"><input name="unknownTime" type="checkbox" ${checked(unknownTime)}> ${t('welcome.unknownTime')}</label>
       ${placePicker(formData.birthPlace, tr(placeZh || place, place))}
@@ -293,9 +302,6 @@ function welcome() {
       <div class="wide" id="birth-clock" hidden aria-live="polite"></div>
       <details class="wide welcome-settings"><!-- Engine controls are available for unusual birth times. --><summary>${tr('排盘设置', 'Chart settings')}</summary><div class="form-grid"><label class="wide">${tr('时区（IANA）', 'Time zone (IANA)')}<input name="timeZone" value="${html(timeZone)}" placeholder="Europe/London"></label>
       <label>${tr('经度', 'Longitude')}<input name="longitude" type="number" min="-180" max="180" step="any" value="${html(longitude)}"></label>
-      <label>${tr('排运资料（选填）', 'Cycle direction (optional)')}<select name="gender">
-      <option value="">${tr('暂不选择', 'Prefer not to say')}</option>
-      <option value="女" ${selected('女', gender)}>${tr('女', 'Female')}</option><option value="男" ${selected('男', gender)}>${tr('男', 'Male')}</option></select></label>
       <label class="wide check"><input name="useTrueSolar" type="checkbox" ${checked(useTrueSolar)}> ${tr('真太阳时', 'Local solar time')}</label>
       <label class="wide">${tr('子时规则', 'Late-night hour rule')}<select name="ziRule"><option value="same_day">${tr('晚子时不换日', 'Day changes at midnight')}</option>
       <option value="next_day" ${selected('next_day', ziRule)}>${tr('子时换日', 'Day changes at 23:00')}</option></select></label>
@@ -1341,7 +1347,13 @@ root.addEventListener('pointerout', (event) => {
 });
 root.addEventListener('input', (event) => {
   const field = event.target;
-  if (field.form?.id === 'birth-form' && field.name) updateBirth();
+  if (field.form?.id === 'birth-form' && field.name) {
+    if (field.name === 'gender') {
+      field.closest('fieldset').removeAttribute('aria-invalid');
+      field.form.querySelector('#birth-gender-error').textContent = '';
+    }
+    updateBirth();
+  }
   if (field.form?.id === 'question-form' && field.name === 'question') document.querySelector('#question-count').textContent = `${field.value.length} / 60`;
   if (field.id === 'glossary-search')
     root.querySelectorAll('[data-search]').forEach((item) => {
@@ -1367,8 +1379,20 @@ root.addEventListener('submit', (event) => {
   const form = event.target;
   const fields = new FormData(form);
   if (form.id === 'birth-form') {
+    const missingGender = !['男', '女'].includes(fields.get('gender'));
+    const group = form.querySelector('.birth-gender');
+    if (missingGender) {
+      group.setAttribute('aria-invalid', 'true');
+      group.querySelector('#birth-gender-error').textContent = tr(
+        '请先选择男或女，再继续。', 'Please choose Male or Female to continue.',
+      );
+    }
     if (!form.elements.place.value) {
       form.querySelector(promptForPlace(form)).focus();
+      return;
+    }
+    if (missingGender) {
+      form.elements.gender[0].focus();
       return;
     }
     if (!form.elements.longitude.validity.valid) form.querySelector('.welcome-settings').open = true;

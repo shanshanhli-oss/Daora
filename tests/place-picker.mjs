@@ -81,6 +81,7 @@ try {
       await shot('04-city');
       await city();
       await birthTime(page, '1990-06-15', '10:30');
+      await form.locator('[name=gender][value=女]').check();
       assert.equal(await form.locator('[name="timeZone"]').inputValue(), 'Asia/Shanghai');
       assert.ok(Math.abs(Number(await form.locator('[name="longitude"]').inputValue()) - 121.6) < 0.02);
       assert.match(await page.locator('#place-summary').innerText(), zh ? /辽宁.*大连.*中国/ : /Liaoning.*Dalian.*China/);
@@ -155,6 +156,8 @@ try {
   await legacy.locator('.welcome-settings summary').click();
   await legacy.locator('[name=useTrueSolar]').check();
   assert.match(await legacy.locator('#birth-clock').innerText(), /Local solar time/);
+  assert.equal(await legacy.locator('[name=gender]:checked').count(), 0);
+  await legacy.locator('[name=gender][value=女]').check();
   await legacy.locator('#birth-form button[type=submit]').click();
   await legacy.waitForURL(/#\/world$/);
   await legacy.close();
