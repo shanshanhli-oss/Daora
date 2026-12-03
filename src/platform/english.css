@@ -168,7 +168,7 @@ html:not([lang^='zh']) {
   #platform:has(.tool-entry) > .journey-guide .guide-message { inset: auto 112px 0 auto; }
 
   @media (min-width: 801px) {
-    #platform .top nav a { padding-inline: clamp(6px, .9vw, 14px); letter-spacing: .025em; }
+    #platform .top nav a { padding-inline: clamp(4px, .6vw, 12px); letter-spacing: .025em; }
     #platform .chart-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
