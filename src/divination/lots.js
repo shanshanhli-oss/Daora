@@ -22,9 +22,10 @@ export function todayLot(storage, date = civilDate()) {
   try {
     record = JSON.parse(storage.getItem(lotStorageKey));
   } catch {
-    record = inMemory;
+    // In a restricted browser the record lasts for the life of this tab.
   }
-  if (record?.date !== date || !lots[record.no - 1] || typeof record.question !== 'string') return null;
+  if (record?.date !== date && inMemory?.date === date) record = inMemory;
+  if (record?.date !== date || !Number.isInteger(record.no) || !lots[record.no - 1] || typeof record.question !== 'string') return null;
   return { ...record, lot: lots[record.no - 1] };
 }
 

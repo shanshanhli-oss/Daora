@@ -1,0 +1,82 @@
+#platform > main.divination-tool {
+  width: min(100%, 1160px);
+  max-width: none;
+  padding-inline: clamp(16px, 5vw, 52px);
+}
+
+.method-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+}
+.method-card { margin: 0; min-width: 0; border-top-color: #d4af6e; }
+.method-card h2 { color: #eed49e; }
+.method-card input { max-width: 100%; }
+.method-card .actions { gap: 8px; }
+.method-card form { margin-block: 12px 0; }
+.method-card form[hidden] { display: none; }
+.method-card .method-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.method-card .method-numbers label { min-width: 0; }
+.divination-tool .grove-return { margin-top: 16px; }
+
+.lot-ritual {
+  max-width: 580px;
+  margin-inline: auto;
+  padding: clamp(16px, 4vw, 32px);
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 56%, #3c2a1b, #101012 68%);
+  border-top-color: #d4af6e;
+}
+.lot-ritual textarea { margin-top: 5px; }
+#platform .lot-tube {
+  display: block;
+  width: min(172px, 100%);
+  margin: 4px auto 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 14px;
+  touch-action: manipulation;
+}
+.lot-tube svg { display: block; overflow: visible; width: 100%; }
+.lot-tube:active svg { transform: rotate(-4deg); }
+.lot-tube.is-shaking svg { animation: bamboo-shake .46s ease-in-out; }
+.lot-tube.is-revealing .lot-rising-slip { animation: bamboo-rise .5s ease-out both; }
+@keyframes bamboo-shake {
+  20%, 60% { transform: rotate(-6deg); }
+  40%, 80% { transform: rotate(6deg); }
+}
+@keyframes bamboo-rise { to { transform: translate(41px, -43px) rotate(14deg); } }
+[data-journey-motion='reduce'] .lot-tube :is(svg, .lot-rising-slip) { animation: none; }
+.lot-actions { justify-content: center; }
+.lot-status { min-height: 1.5em; margin-bottom: 0; color: #e6c68a; }
+.lot-reading .lot-number { font-size: 1.1rem; }
+.lot-grade { color: #eed49e; }
+.lot-poem { list-style: none; margin: 0; padding: 0; line-height: 1.8; }
+.lot-reading dl > div { margin-block: 8px; }
+.lot-reading dt { color: #eed49e; font-weight: 600; }
+.lot-reading dd { margin: 0; }
+.lot-question { overflow-wrap: anywhere; }
+
+#platform[data-route='/divination']:has(.divination-tool, .tool-result) > .journey-guide {
+  position: relative;
+  inset: auto;
+  margin: 4px 16px 88px;
+  max-width: calc(100% - 32px);
+  align-items: center;
+  gap: 8px;
+}
+#platform[data-route='/divination']:has(.divination-tool, .tool-result) > .journey-guide[open] { display: flex; }
+#platform[data-route='/divination']:has(.divination-tool, .tool-result) > .journey-guide summary {
+  width: 47px;
+  height: 65px;
+  flex: 0 0 47px;
+}
+#platform[data-route='/divination']:has(.divination-tool, .tool-result) > .journey-guide .guide-message { position: static; }
+.lot-reading > .lot-guide { margin-block: 4px 14px; }
+.lot-guide .journey-guide[open] { display: flex; align-items: center; gap: 8px; }
+.lot-guide .journey-guide summary { width: 42px; height: 58px; flex: 0 0 42px; }
+@media (max-width: 690px) { .method-grid { grid-template-columns: minmax(0, 1fr); } }
+.plum-nuclear { display: grid; grid-template-columns: minmax(64px, 100px) 1fr; gap: 14px; align-items: center; }
+.plum-nuclear .yao { height: 9px; }

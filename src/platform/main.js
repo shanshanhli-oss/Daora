@@ -4,6 +4,7 @@ import './world.css';
 import './tools.css';
 import '../fonts/english.css';
 import './english.css';
+import './lots.css';
 import { featureIntro, features, space } from './space.js';
 import { spaceRhythm, willowBloom } from './space-day.js';
 import { moveGuide, spaceGuide, tourSpotlight } from './space-guide.js';
@@ -13,13 +14,16 @@ import { opening, animateOpening } from './opening.js';
 import { statement, transition, playTransition, typeStatement } from './arrival.js';
 import { read } from '../ai/reader.js';
 import { readingContent } from './ask-reading.js';
+import { dailyLimit, lotReading, lotRitual } from './lots.js';
+import { lotStorageKey, shakeLot, todayLot } from '../divination/lots.js';
+import { methodChooser, plumReading } from './divination.js';
 import { realmDiagram } from '../journey/realm.js';
 import { computeMingpan } from '../divination/bazi.js';
 import { clockReassurance, gapCopy } from '../divination/clock-copy.js';
 import { castCoins, liuyao } from '../divination/liuyao.js';
 import { meihuaByNumbers, meihuaByTime } from '../divination/meihua.js';
 import { readingRules } from '../divination/reading-rules.js';
-import { HEXAGRAMS, TRIGRAMS } from '../divination/core.js';
+import { TRIGRAMS } from '../divination/core.js';
 import { chartPage } from './chart.js';
 import { chartTerms, english, ganzhi, html, setLanguage, sharedTerms, t, tr } from './format.js';
 import { bindPlacePicker, pickedPlace, placePicker, promptForPlace, updatePlaceSummary } from './place-picker.js';
@@ -87,7 +91,7 @@ const link = (path, label, style = 'button') => `<a href="#${path}" class="${sty
 const head = (title, content) => {
   const path = route();
   const plate = entryPlates[path];
-  const resultView = (path === '/divination' && (meihua || query().get('result') === '1')) ||
+  const resultView = (path === '/divination' && ((query().get('view') === 'lot-reading' && todayLot(localStorage)) || (query().get('view') === 'plum-reading' && meihua) || query().get('result') === '1')) ||
     (path === '/tongling' && (state.listeningDone || query().get('after') === '1')) ||
     (path === '/ritual' && (state.ritualDone || query().get('done') === '1'));
   if (plate && resultView) {
@@ -96,16 +100,18 @@ const head = (title, content) => {
     <div class="result-colophon"><span>${title}</span><small>${t(`entry.${place}.name`)}</small><i aria-hidden="true">${seal}</i></div>
     <section class="paper result-card">${content}</section></main>`;
   }
-  if (plate && !resultView && query().get('view') !== 'tool') {
+  if (plate && !resultView && !['tool', 'lots', 'lot-reading', 'plum-reading'].includes(query().get('view'))) {
     const [image, place, seal] = plate;
     const cta = path === '/ritual' && !english ? '开始今日仪式 →' : t(`entry.${place}.cta`);
+    const entryTitle = path === '/ask' && !english ? t('nav.oneQuestion') : title;
     const stamp = `<span class="seal" aria-hidden="true">${seal}</span>`;
     return `<main id="main" class="tool-page">${path === '/ask' ? flowSteps(0) : ''}<header class="tool-entry" style="--scene:url('${image}')">
       <div class="entry-copy"><span class="entry-line" aria-hidden="true"></span><div class="entry-script">
-      <h1>${english ? `<span>${title}</span>${stamp}` : title}</h1><p class="eyebrow">${t(`entry.${place}.name`)}</p><p>${t(`entry.${place}.line`)}</p></div>${english ? '' : stamp}</div>
+      <h1>${english ? `<span>${title}</span>${stamp}` : entryTitle}</h1><p class="eyebrow">${t(`entry.${place}.name`)}</p><p>${t(`entry.${place}.line`)}</p></div>${english ? '' : stamp}</div>
       <button class="entry-cta" data-action="open-tool">${cta}</button></header>
-      <div id="tool-content" class="tool-content" tabindex="-1">${content}</div></main>`;
+      </main>`;
   }
+  if (path === '/divination') return `<main id="main" class="divination-tool" tabindex="-1"><h1>${title}</h1><div id="tool-content">${content}</div></main>`;
   const index = ['/ask', '/ask/cast', '/ask/hexagram', '/ask/reading', '/ask/masters'].indexOf(path);
   if (index >= 0) return `<main id="main" class="flow-step" data-step="${index + 1}" style="--flow-landscape:url('${lake}')">
     ${flowSteps(index)}<div class="flow-colophon" aria-hidden="true"><div><span>${t('nav.oneQuestion')}</span><small>${t('entry.lake.name')}</small></div><i>问</i></div>
@@ -120,6 +126,7 @@ const categories = [['事业', 'Work'], ['感情', 'Relationships'], ['出行', 
 const book = (no) => sharedTerms.hexagrams[no - 1];
 const hexName = (no) => tr(book(no).full_name, book(no).name_en);
 const verse = (value) => html(value?.replaceAll('灾', '…'));
+const gentleVerse = (value) => html(value?.replace(/大凶|[凶灾祸]|破财/g, '…'));
 const entryPlates = {
   '/ask': [lake, 'lake', '问'],
   '/chart': [stars, 'stars', '盘'],
@@ -177,7 +184,11 @@ function readingRecord() {
   return { question: state.question, category: state.category, no: cast.base.no, values: [...state.values], ...castMeta };
 }
 let meihua;
-let draw;
+let meihuaQuestion = '';
+let armedTube;
+let previousMotion;
+let pendingTube;
+let lotHold;
 
 function figures(lines, moving = []) {
   return `<div class="figure" aria-hidden="true">${lines
@@ -547,14 +558,15 @@ function ask(path) {
       lang: languageKey,
       nameFor: (hex) => hexName(hex.no),
     });
+    const fromGrove = query().get('from') === 'grove';
     return head(
       tr('AI 解卦', 'AI reading'),
-      `<article class="paper ai-card">${readingContent(response, state.question, figures, verse)}
+      `<article class="paper ai-card">${readingContent(response, state.question, figures, fromGrove ? gentleVerse : verse, { gentle: fromGrove })}
       <p class="muted">${t('ask.ai.disclaimer')}</p>
-      <div class="actions">${link('/ask/masters', tr('找真人师傅，再听听', 'Hear from a practitioner'))}
+      <div class="actions">${fromGrove ? link(mastersLink('六爻', state.category, 'divination', cast.base.no), tr('找师傅聊聊', 'Talk with a practitioner')) : link('/ask/masters', tr('找真人师傅，再听听', 'Hear from a practitioner'))}
       <button data-action="save-reading">${tr('保存这次解卦', 'Save this reading')}</button>
       ${link('/ask', tr('再问一件事', 'Ask another question'), 'quiet')}
-      ${link('/space', t('nav.back'), 'quiet')}</div>
+      ${fromGrove ? link('/divination', tr('回到竹林', 'Back to the bamboo grove'), 'quiet') : link('/space', t('nav.back'), 'quiet')}</div>
       <div class="reading-guide">${journeyGuide(tr('葫芦导引', 'Hulu guide'), readingGuideText(), 'idle', true)}</div></article>`,
     );
   }
@@ -681,18 +693,24 @@ function other(path) {
           t('nav.chart'),
           `<section class="paper">${link('/welcome', tr('填写生辰资料', 'Enter birth details'))}</section>`,
         );
-  if (path === '/divination' && (meihua || query().get('result') === '1')) {
-    const preview = !meihua;
-    const result = meihua ?? { base: HEXAGRAMS[14] };
-    const reading = book(result.base.no);
-    return head(t('nav.divination'), `<p class="eyebrow">${tr('梅花易数', 'Plum Blossom')}${preview ? tr(' · 以时起卦 · 示例', ' · Time cast · Example') : ''}</p>
-    <div class="divination-reading"><div class="result-figure">${figures(result.base.lines)}</div>
-    <div><h1>${hexName(reading.no)}</h1><blockquote lang="zh-Hans"><small>${tr('卦辞 · 《周易》', 'Judgement · Book of Changes')}</small>${verse(reading.guaci)}</blockquote>
-    <blockquote lang="zh-Hans"><small>${tr('象曰', 'Image')}</small>${verse(reading.daxiang)}</blockquote></div></div>
-    <p class="eyebrow">${tr('白话', 'Plain language')}</p><p>${html(reading.plain[english ? 'en' : 'zh-Hans'])}</p>
-    ${[result.nuclear, result.changed].filter(Boolean).map((item, index) => `<p>${index ? tr('之卦', 'Changed hexagram') : tr('互卦', 'Nuclear hexagram')} · ${hexName(item.no)}</p>`).join('')}
-    <div class="result-followup">${link(mastersLink('梅花易数', '', 'divination', reading.no), tr('看看梅花易数师傅 →', 'Browse Plum Blossom practitioners →'), 'quiet')}
-    <button data-action="reset-result">${tr('回到竹林', 'Back to the bamboo grove')}</button></div>`);
+  if (path === '/divination') {
+    const view = query().get('view');
+    if (view === 'lot-reading') {
+      const record = todayLot(localStorage);
+      if (record) return head(t('nav.divination'), lotReading(record, mastersLink('周易', '', 'divination', record.no)));
+    }
+    if ((view === 'plum-reading' && meihua) || query().get('result') === '1') {
+      const result = query().get('result') === '1'
+        ? meihuaByTime({ year: 2026, month: 11, day: 19, hour: 10, minute: 0 })
+        : meihua;
+      return head(t('nav.divination'), plumReading(result, view === 'plum-reading' ? meihuaQuestion : '', {
+        figures, verse: gentleVerse, hexName, masterHref: mastersLink('梅花易数', '', 'divination', result.base.no),
+      }));
+    }
+    if (view === 'lots' || view === 'lot-reading') {
+      return head(tr('摇签', 'Shake a lot'), lotRitual(todayLot(localStorage)));
+    }
+    return head(t('nav.divination'), view === 'tool' || view === 'plum-reading' ? methodChooser() : '');
   }
   if (path === '/tongling' && (state.listeningDone || query().get('after') === '1'))
     return head(t('nav.tongling'), `<p class="eyebrow">${tr('静心感应 · 已完成', 'Quiet practice · Complete')}</p>
@@ -709,18 +727,6 @@ function other(path) {
     <p>${tr('像水一样：今天遇到卡住的地方，先绕一绕。', 'Like water, gently flow around what stands in your way.')}</p>
     <div class="result-followup">${link('/space', tr('回到我的空间', 'Back to My Space'), 'quiet')}
     ${link(mastersLink('', '', 'ritual', 'today'), tr('看看师傅 →', 'Browse practitioners →'), 'quiet')}</div>`);
-  if (path === '/divination')
-    return head(
-      t('nav.divination'),
-      `<section class="paper actions">
-    <button data-action="draw">${tr('抽签', 'Draw a lot')}</button>${link('/ask/cast', tr('六爻', 'Six Lines'))}
-    <button data-action="meihua-time">${tr('梅花易数 · 时间', 'Plum Blossom · Time')}</button>
-    <form id="number-form" class="actions"><label>${tr('第一个数', 'First number')}<input type="number" name="first" min="1" required></label>
-      <label>${tr('第二个数', 'Second number')}<input type="number" name="second" min="1" required></label>
-      <button>${tr('梅花易数 · 数字', 'Plum Blossom · Numbers')}</button></form>
-    ${draw ? `<article class="paper"><h2>${tr('今日签文', 'Today’s lot')}</h2><p>${html(draw)}</p>${help('周易', '签文')}</article>` : ''}
-    ${help('梅花易数')}</section>`,
-    );
   if (path === '/tongling')
     return head(
       t('nav.tongling'),
@@ -824,6 +830,7 @@ function render() {
                   ? directory()
                   : other(path);
   root.dataset.route = path;
+  const showingLot = path === '/divination' && query().get('view') === 'lot-reading' && todayLot(localStorage);
   const guideText = path === '/ask/reading'
     ? readingGuideText()
     : path === '/ask/hexagram'
@@ -831,7 +838,7 @@ function render() {
     : path === '/space'
       ? tr('点一行竖字，看看它通往哪里。', 'Choose a vertical sign to see where it leads.')
       : tr('慢慢来。随时可以回到我的空间。', 'Take your time. You can return to My Space anytime.');
-  const guideMarkup = path === '/space' ? spaceGuide() : path === '/world' ? '' : journeyGuide(tr('葫芦导引', 'Hulu guide'), guideText);
+  const guideMarkup = path === '/space' ? spaceGuide() : path === '/world' || showingLot ? '' : journeyGuide(tr('葫芦导引', 'Hulu guide'), guideText);
   root.innerHTML = `${chrome(path)}${path === '/space' ? content.replace(/<main[^>]*>/, (openingTag) => openingTag + wayfinding(path)) : wayfinding(path) + content}${guideMarkup}<dialog id="panel"><article><button class="dismiss" data-action="close" aria-label="${tr('关闭', 'Close')}">×</button><div id="dialog-content"></div></article></dialog>`;
   paintedHash = location.hash;
   if (path === '/transition') {
@@ -933,6 +940,67 @@ function dailyCard() {
   return tr(zh, en);
 }
 
+function openLot() {
+  location.hash = '/divination?view=lot-reading';
+}
+
+async function revealLot(tube) {
+  if (pendingTube === tube) return;
+  const status = root.querySelector('.lot-status');
+  const question = root.querySelector('[name="lot-question"]')?.value;
+  pendingTube = tube;
+  try {
+    const result = await shakeLot(localStorage, { question });
+    if (!tube.isConnected) return;
+    if (!result.created) {
+      if (!root.querySelector('[data-action="lot-open"]')) render();
+      root.querySelector('.lot-status').textContent = dailyLimit();
+      root.querySelector('[data-action="lot-open"]').focus();
+      return;
+    }
+    if (!reduced()) {
+      tube.classList.add('is-shaking');
+      await new Promise((resolve) => setTimeout(resolve, 460));
+      if (!tube.isConnected) return;
+      tube.classList.replace('is-shaking', 'is-revealing');
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+    if (tube.isConnected) openLot();
+  } catch {
+    if (status.isConnected) status.textContent = tr('请轻轻再试一次。', 'Please try once more.');
+  } finally {
+    if (pendingTube === tube) pendingTube = null;
+  }
+}
+
+root.addEventListener('pointerdown', (event) => {
+  const tube = event.target.closest('.lot-tube');
+  if (tube && event.button === 0) lotHold = setTimeout(() => { void revealLot(tube); }, 220);
+});
+for (const type of ['pointerup', 'pointercancel']) {
+  window.addEventListener(type, () => clearTimeout(lotHold));
+}
+root.addEventListener('pointerout', (event) => {
+  const tube = event.target.closest('.lot-tube');
+  if (tube && !tube.contains(event.relatedTarget)) clearTimeout(lotHold);
+});
+
+window.addEventListener('devicemotion', ({ acceleration, accelerationIncludingGravity }) => {
+  if (!armedTube?.isConnected) return;
+  const axes = (vector) => vector && [vector.x, vector.y, vector.z];
+  const linear = axes(acceleration);
+  if (linear?.some(Number.isFinite)) {
+    if (Math.hypot(...linear) > 13) void revealLot(armedTube);
+    return;
+  }
+  const sample = axes(accelerationIncludingGravity);
+  if (!sample?.some(Number.isFinite)) return;
+  if (previousMotion && Math.hypot(...sample.map((value, i) => value - previousMotion[i])) > 13) {
+    void revealLot(armedTube);
+  }
+  previousMotion = sample;
+});
+
 root.addEventListener('click', (event) => {
   const filterSummary = event.target.closest('.master-filter-rail summary');
   if (filterSummary) state.masterFilterOpen = !filterSummary.parentElement.open;
@@ -988,7 +1056,7 @@ root.addEventListener('click', (event) => {
       if (!seconds && status.isConnected && route() === '/ritual') {
         state.ritualDone = true;
         render();
-        root.querySelector('.tool-content')?.scrollIntoView();
+        root.querySelector('.tool-result')?.scrollIntoView();
       }
     };
     tick();
@@ -1013,10 +1081,6 @@ root.addEventListener('click', (event) => {
       language = english ? 'zh-Hans' : 'en';
       state.nominal = language !== 'en';
       localStorage.setItem('daora-lang', language);
-      if (draw) {
-        setLanguage(language);
-        draw = dailyCard();
-      }
       render();
       break;
     case 'alternate':
@@ -1042,14 +1106,7 @@ root.addEventListener('click', (event) => {
       break;
     case 'open-tool': {
       const path = route();
-      if (query().get('view') !== 'tool') {
-        location.hash = `${path}?view=tool`;
-        render();
-        break;
-      }
-      const target = root.querySelector('#tool-content, #main');
-      target?.focus({ preventScroll: true });
-      target?.scrollIntoView({ behavior: reduced() ? 'instant' : 'smooth', block: 'start' });
+      location.hash = `${path}?view=tool`;
       break;
     }
     case 'coin': {
@@ -1078,7 +1135,7 @@ root.addEventListener('click', (event) => {
       };
       cast = liuyao(state.values, wall);
       rememberReading(readingRecord());
-      location.hash = '/ask/hexagram';
+      location.hash = query().get('from') === 'grove' ? '/ask/reading?from=grove' : '/ask/hexagram';
       break;
     }
     case 'reopen-reading': {
@@ -1122,7 +1179,7 @@ root.addEventListener('click', (event) => {
       <button data-action="confirm-delete">${tr('确认删除', 'Confirm deletion')}</button>`);
       break;
     case 'confirm-delete':
-      [key, 'daora-platform-interest', 'daora-enter-seen-v3', 'daora-lang'].forEach((item) =>
+      [key, lotStorageKey, 'daora-platform-interest', 'daora-enter-seen-v3', 'daora-lang'].forEach((item) =>
         localStorage.removeItem(item),
       );
       Object.assign(state, { result: null, input: null, history: [], question: '', values: [] });
@@ -1133,11 +1190,6 @@ root.addEventListener('click', (event) => {
       location.hash = '/';
       break;
     case 'draw':
-      if (route() !== '/space') {
-        draw = dailyCard();
-        render();
-        break;
-      }
       showSpaceSheet('draw', button);
       break;
     case 'rhythm':
@@ -1195,9 +1247,28 @@ root.addEventListener('click', (event) => {
       state.tour += action === 'tour-next' ? 1 : -1;
       showTour();
       break;
-    case 'meihua-time':
-      meihua = meihuaByTime(nowParts());
-      render();
+    case 'meihua-numbers': {
+      const form = root.querySelector('#number-form');
+      form.hidden = !form.hidden;
+      button.setAttribute('aria-expanded', String(!form.hidden));
+      if (!form.hidden) form.elements.first.focus();
+      break;
+    }
+    case 'lot-start': {
+      armedTube = root.querySelector('.lot-tube');
+      previousMotion = null;
+      armedTube.focus();
+      button.hidden = true;
+      if (typeof window.DeviceMotionEvent?.requestPermission === 'function') {
+        window.DeviceMotionEvent.requestPermission().catch(() => {});
+      }
+      break;
+    }
+    case 'lot-shake':
+      void revealLot(button);
+      break;
+    case 'lot-open':
+      openLot();
       break;
   }
 });
@@ -1259,7 +1330,7 @@ root.addEventListener('pointerout', (event) => {
 root.addEventListener('input', (event) => {
   const field = event.target;
   if (field.form?.id === 'birth-form' && field.name) updateBirth();
-  if (field.name === 'question') document.querySelector('#question-count').textContent = `${field.value.length} / 60`;
+  if (field.form?.id === 'question-form' && field.name === 'question') document.querySelector('#question-count').textContent = `${field.value.length} / 60`;
   if (field.id === 'glossary-search')
     root.querySelectorAll('[data-search]').forEach((item) => {
       item.hidden = !item.dataset.search.includes(field.value.toLowerCase());
@@ -1314,14 +1385,25 @@ root.addEventListener('submit', (event) => {
     state.masterFilters.language = fields.get('language');
     render();
     root.querySelector('[data-action="clear-masters"]').focus();
-  } else if (form.id === 'number-form') {
-    meihua = meihuaByNumbers(Number(fields.get('first')), Number(fields.get('second')));
-    render();
+  } else if (form.id === 'grove-coins') {
+    state.question = fields.get('question').trim() || tr('今日一事', 'One matter today');
+    state.category = '';
+    state.values = [];
+    cast = null;
+    rememberReading();
+    location.hash = '/ask/cast?from=grove';
+  } else if (form.id === 'number-form' || form.id === 'plum-question') {
+    meihuaQuestion = root.querySelector('#plum-question').elements.question.value.trim();
+    meihua = form.id === 'number-form'
+      ? meihuaByNumbers(Number(fields.get('first')), Number(fields.get('second')))
+      : meihuaByTime(nowParts());
+    location.hash = '/divination?view=plum-reading';
   }
 });
 motion.addEventListener('change', render);
 window.addEventListener('hashchange', () => {
   if (paintedHash !== location.hash) render();
   window.scrollTo(0, 0);
+  root.querySelector('.tool-result[data-tool=divination] h1, .divination-tool')?.focus({ preventScroll: true });
 });
 render();
