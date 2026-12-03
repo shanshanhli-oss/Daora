@@ -45,3 +45,18 @@ test('the first shake keeps its lot and question until the next civil date', asy
   assert.equal((await shakeLot(storage, { date: '2026-12-04' })).created, true);
   assert.equal(map.size, 1);
 });
+
+test('guidance in each lot is distinct from the overall reading and from the other fields', () => {
+  for (const lang of ['zh-Hans', 'en']) {
+    for (const lot of lots) {
+      const fields = [
+        lot.overall[lang],
+        ...Object.values(lot.guidance).map((entry) => entry[lang]),
+      ];
+      assert.equal(new Set(fields).size, fields.length, `lot ${lot.no} ${lang}`);
+      for (const text of Object.values(lot.guidance).map((entry) => entry[lang])) {
+        assert.ok(!text.includes(lot.overall[lang]));
+      }
+    }
+  }
+});

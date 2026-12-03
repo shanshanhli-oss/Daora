@@ -64,7 +64,15 @@ export function readingContent(response, question, figures, verse, { methodDetai
       'rule',
       tr('朱熹读法 · 主读顺序', 'Zhu Xi’s method · Primary reading order'),
       `${template(rule)}<ol class="reading-lines">${primary
-        .map((item) => `<li><h3>${html(item.title)}</h3>${quote(item.text)}${template(item.plain)}</li>`)
+        .map((item) => {
+          const already = item.text === base.judgment || item.plain === base.plain
+            || (changed && (item.text === changed.judgment || item.plain === changed.plain))
+            || moving.some((line) => line.text === item.text || line.plain === item.plain);
+          const body = already
+            ? `<p>${tr('主读已见于上文，可回头再看一眼。', 'This primary reading is already given above; you may look back at it there.')}</p>`
+            : `${quote(item.text)}${template(item.plain)}`;
+          return `<li><h3>${html(item.title)}</h3>${body}</li>`;
+        })
         .join('')}</ol>`,
     )}
     ${section(

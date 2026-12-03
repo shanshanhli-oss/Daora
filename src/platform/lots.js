@@ -76,9 +76,8 @@ export function lotReading(record, masterHref) {
     </section>
     <section class="reading-section"><h2>${tr('逐句白话', 'Line by line')}</h2><ol>${list(local(lot.plain))}</ol></section>
     <section class="reading-section"><h2>${tr('整体解', 'Overall reading')}</h2><p>${html(local(lot.overall))}</p>
-      ${question ? `<p class="lot-question">${tr('想到你的问题', 'For your question')} <q>${html(question)}</q>${tr('，', ',')}
-        ${tr('这一签更像在提醒你，可以先从这里想一想。', 'the lot suggests starting with the image above.')}
-        ${html(local(lot.overall))}</p>` : ''}
+      ${question ? `<p class="lot-question">${tr('想到你的问题', 'For your question')} <q>${html(question)}</q>${tr('，', ', ')}
+        ${tr('可以把签诗里最贴近的一句，放到这个问题旁边看一看。', 'set the line of the verse that feels closest beside this question and look at them together.')}</p>` : ''}
     </section>
     <section class="reading-section"><h2>${tr('可以怎样做', 'Ways to reflect')}</h2><dl>
       ${labels.map(([key, zh, en]) => `<div><dt>${tr(zh, en)}</dt><dd>${html(local(lot.guidance[key]))}</dd></div>`).join('')}

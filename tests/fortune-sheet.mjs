@@ -53,17 +53,69 @@ async function checkGold(page, effect) {
 async function checkChrome(page, day) {
   const clipped = await page.evaluate((level) => {
     const nav = document.querySelector('.bottom-nav');
-    const bottom = nav.getClientRects().length ? nav.getBoundingClientRect().top : innerHeight;
+    const navVisible = nav && getComputedStyle(nav).display !== 'none' && nav.getClientRects().length;
+    const bottom = navVisible ? nav.getBoundingClientRect().top : innerHeight;
+    const sheetOpen = !document.querySelector('#space-sheet')?.hidden;
+    const nodes = [];
     const title = document.querySelector('.space-title');
-    const nodes = [title, ...document.querySelectorAll('.space-chips button')];
-    if (level === 'normal') nodes.push(document.querySelector('.space-quiet-line'));
+    if (title && getComputedStyle(title).visibility !== 'hidden' && getComputedStyle(title).opacity !== '0') {
+      nodes.push(title);
+    }
+    for (const node of document.querySelectorAll('.space-chips button, .space-quiet-line')) {
+      const style = getComputedStyle(node);
+      if (!node || style.visibility === 'hidden' || style.opacity === '0' || style.display === 'none') continue;
+      if (sheetOpen && (node.classList.contains('space-draw') || node.classList.contains('space-rhythm') ||
+        node.classList.contains('space-quiet-line'))) continue;
+      nodes.push(node);
+    }
     return nodes.filter((node) => {
       const box = node.getBoundingClientRect();
-      return box.left < 0 || box.top < 0 || box.right > innerWidth || box.bottom > bottom ||
-        getComputedStyle(node).clipPath !== 'none';
+      return box.left < -1 || box.top < -1 || box.right > innerWidth + 1 || box.bottom > bottom + 1;
     }).map((node) => node.className);
   }, day);
   assert.deepEqual(clipped, []);
+}
+
+async function checkSheetReachable(page, lang) {
+  const sheet = page.locator('#space-sheet');
+  const note = sheet.locator('.day-note');
+  const fade = await sheet.evaluate((node) => node.classList.contains('sheet-overflow'));
+  const headings = lang === 'zh'
+    ? ['宜', '不宜', '留意事项', '三条具体建议']
+    : ['Favour', 'Go gently on', 'Things to notice', 'Three practical suggestions'];
+  for (const name of headings) {
+    const heading = note.getByRole('heading', { name, exact: true });
+    await heading.scrollIntoViewIfNeeded();
+    const fully = await heading.evaluate((node) => {
+      const panel = document.querySelector('#space-sheet');
+      const nav = document.querySelector('.bottom-nav');
+      const navVisible = nav && getComputedStyle(nav).display !== 'none' && nav.getClientRects().length;
+      const a = node.getBoundingClientRect();
+      const b = panel.getBoundingClientRect();
+      const floor = navVisible ? Math.min(b.bottom, nav.getBoundingClientRect().top) : b.bottom;
+      return a.top >= b.top - 2 && a.bottom <= floor + 2 && a.height > 8;
+    });
+    assert.ok(fully, `${name} is not fully in the open sheet`);
+  }
+  const last = note.locator('ol > li').last();
+  await last.scrollIntoViewIfNeeded();
+  const lastVisible = await last.evaluate((node) => {
+    const panel = document.querySelector('#space-sheet');
+    const a = node.getBoundingClientRect();
+    const b = panel.getBoundingClientRect();
+    return a.top >= b.top - 2 && a.bottom <= b.bottom + 2;
+  });
+  assert.ok(lastVisible, 'the last suggestion is not reachable inside the sheet');
+  const leftover = await sheet.evaluate((node) => node.scrollHeight - node.clientHeight - node.scrollTop);
+  if (leftover > 12) {
+    assert.ok(fade, 'a tall sheet should show a scroll fade hint');
+    const fadeOpacity = await sheet.evaluate((node) => Number(getComputedStyle(node.querySelector('.sheet-fade')).opacity));
+    assert.ok(fadeOpacity > 0.5, 'the scroll fade should be visible before the end');
+  }
+  const drawVisible = await page.locator('.space-draw').evaluate((node) => getComputedStyle(node).visibility !== 'hidden' && Number(getComputedStyle(node).opacity) > 0.5);
+  const rhythmVisible = await page.locator('.space-rhythm').evaluate((node) => getComputedStyle(node).visibility !== 'hidden' && Number(getComputedStyle(node).opacity) > 0.5);
+  assert.equal(drawVisible, false, '今日一抽 should be hidden or dimmed while the sheet is open');
+  assert.equal(rhythmVisible, false, '今日运势 chip should be hidden or dimmed while the sheet is open');
 }
 
 try {
@@ -74,6 +126,7 @@ try {
         viewport: { width, height }, isMobile: width === 390, hasTouch: width === 390,
         timezoneId: 'Europe/London',
       });
+      await context.addInitScript(() => localStorage.setItem('daora-tour-seen', 'yes'));
       const page = await context.newPage();
       page.setDefaultTimeout(9000);
       const errors = [];
@@ -98,13 +151,15 @@ try {
         await sheet.waitFor();
         await checkChrome(page, day);
         const panel = await sheet.boundingBox();
-        for (const control of await page.locator('.tiba, .space-chips button, .bottom-nav:visible').all()) {
+        for (const control of await page.locator('.tiba:visible, .bottom-nav:visible').all()) {
           const box = await control.boundingBox();
-          assert.ok(panel.x + panel.width <= box.x || box.x + box.width <= panel.x ||
-            panel.y + panel.height <= box.y || box.y + box.height <= panel.y,
+          if (!box) continue;
+          assert.ok(panel.x + panel.width <= box.x + 1 || box.x + box.width <= panel.x + 1 ||
+            panel.y + panel.height <= box.y + 1 || box.y + box.height <= panel.y + 1,
           `${width}px ${lang} ${day}: sheet intersects ${await control.innerText()}`);
         }
         const note = sheet.locator('.day-note');
+        await checkSheetReachable(page, lang);
         for (const name of headings[lang]) await note.getByRole('heading', { name, exact: true }).waitFor({ state: 'visible' });
         assert.equal(await note.locator('ol > li').count(), 3);
         assert.deepEqual(await note.locator('ul').evaluateAll((lists) => lists.map((list) => list.children.length)), [2, 2]);

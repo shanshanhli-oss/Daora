@@ -457,6 +457,19 @@ let tourTimer;
 const guide = () => root.querySelector('.space-guide');
 const sheet = () => root.querySelector('#space-sheet');
 
+function syncSheetFade(container) {
+  if (!container) return;
+  if (!container.dataset.fadeBound) {
+    container.dataset.fadeBound = '1';
+    const sync = () => syncSheetFade(container);
+    container.addEventListener('scroll', sync, { passive: true });
+    if (typeof ResizeObserver === 'function') new ResizeObserver(sync).observe(container);
+  }
+  const leftover = container.scrollHeight - container.clientHeight - container.scrollTop;
+  container.classList.toggle('sheet-overflow', container.scrollHeight > container.clientHeight + 8);
+  container.classList.toggle('sheet-end', leftover <= 12);
+}
+
 function showSpaceSheet(name, trigger) {
   const container = sheet();
   if (!container || root.querySelector('dialog[open]')) return;
@@ -465,10 +478,16 @@ function showSpaceSheet(name, trigger) {
   sheetTrigger = name ? trigger : null;
   container.hidden = !name;
   container.dataset.active = name || '';
+  const stage = container.closest('.space-stage');
+  if (stage) {
+    if (name) stage.setAttribute('data-sheet-open', '');
+    else stage.removeAttribute('data-sheet-open');
+  }
   for (const section of container.querySelectorAll('[data-sheet]')) {
     section.hidden = section.dataset.sheet !== name;
   }
   container.scrollTop = 0;
+  syncSheetFade(container);
   for (const control of root.querySelectorAll('[aria-controls="space-sheet"]')) {
     control.setAttribute('aria-expanded', String(control === sheetTrigger));
     control.classList.toggle('on', control === sheetTrigger && Boolean(control.dataset.feature));
@@ -1312,7 +1331,11 @@ root.addEventListener('pointerover', (event) => {
   if (event.pointerType !== 'mouse') return;
   const target = event.target.closest(guideTargets);
   if (!target || target.contains(event.relatedTarget)) return;
-  if (target.matches('.tiba')) openFeature(target);
+  // If a sheet has just closed under the cursor, this pointerover is not a real hover.
+  if (target.matches('.tiba')) {
+    if (event.relatedTarget?.closest('#space-sheet')) return;
+    openFeature(target);
+  }
   explain(target);
 });
 root.addEventListener('pointerout', (event) => {

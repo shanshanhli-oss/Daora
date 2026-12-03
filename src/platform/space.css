@@ -126,6 +126,13 @@ html[data-journey-motion='full'] .space-stage .tiba > * {
   border: 1px solid #d4af6e91; background: #0c0c0ef5; border-radius: 16px;
   box-shadow: 0 20px 60px #0009;
 }
+#space-sheet .sheet-fade {
+  position: sticky; bottom: 0; left: 0; right: 0; height: 44px; margin-top: -44px;
+  pointer-events: none; z-index: 2;
+  background: linear-gradient(transparent, #0c0c0e 80%);
+  opacity: 0; transition: opacity .2s ease;
+}
+#space-sheet.sheet-overflow:not(.sheet-end) .sheet-fade { opacity: 1; }
 #space-sheet > :is(.space-note, .space-intro) {
   position: static; width: auto; max-height: none; padding: 18px 22px;
   overflow: visible; background: none; border: 0; box-shadow: none;
@@ -196,6 +203,17 @@ html[data-journey-motion='reduce'] #platform .space-guide { transition: none; }
     inset: auto 12px 176px; width: auto; max-height: min(41svh, calc(100svh - 515px)); min-height: 98px;
     border-radius: 16px 16px 6px 6px;
   }
+  .space-stage:has(#space-sheet:not([hidden])) :is(.space-draw, .space-rhythm, .space-quiet-line, .space-title) {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .space-stage:has(#space-sheet:not([hidden])) #space-sheet {
+    inset: 46% 12px 86px;
+    width: auto;
+    max-height: none;
+    border-radius: 16px;
+  }
   #space-sheet > :is(.space-note, .space-intro) { padding: 12px 15px; }
   .willow-bloom { top: 41%; left: 60%; }
   #platform[data-route='/space'] .space-guide { inset: auto; left: var(--guide-x, 18px); top: var(--guide-y, calc(100svh - 157px)); }
@@ -216,7 +234,21 @@ html[data-journey-motion='reduce'] #platform .space-guide { transition: none; }
 .phase-ring .phase-current { background: var(--phase-color); box-shadow: 0 0 18px var(--phase-color); color: #161410; }
 
 @media (min-width: 701px) {
+  .space-stage:has(#space-sheet:not([hidden])) :is(.space-draw, .space-rhythm, .space-quiet-line) {
+    opacity: .28;
+    pointer-events: none;
+  }
+  .space-stage:has(#space-sheet:not([hidden])) #space-sheet {
+    top: 36%;
+    bottom: 28px;
+    max-height: none;
+  }
   #space-sheet[data-active='intro'] { top: 47.78%; bottom: auto; max-height: 47svh; width: min(335px, 35vw); }
+  .space-stage:has(#space-sheet:not([hidden])) #space-sheet[data-active='intro'] {
+    top: 36%;
+    bottom: 28px;
+    max-height: none;
+  }
 }
 .willow-mini { color: #fff0cc; font-size: 19px; text-shadow: 0 0 11px #d4af6e; }
 
@@ -300,4 +332,38 @@ html[data-journey-motion='reduce'] .fortune-still { display: initial; }
   #platform[data-route='/space'] > .top { padding-inline: 20px; }
   #platform[data-route='/space'] > .top nav { flex-wrap: nowrap; }
   #platform[data-route='/space'] > .top nav a { padding-inline: .42rem; white-space: nowrap; }
+}
+
+
+/* When a sheet is open: free the lower stage, keep fireworks visible, scroll the panel to the nav. */
+.space-stage[data-sheet-open] :is(.space-draw, .space-rhythm, .space-quiet-line) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.space-stage[data-sheet-open] .space-chips { pointer-events: none; }
+@media (max-width: 700px) {
+  .space-stage[data-sheet-open] .space-title {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  #space-sheet[data-active]:not([hidden]) {
+    inset: 46% 12px 86px;
+    width: auto;
+    max-height: none;
+    border-radius: 16px;
+  }
+}
+@media (min-width: 701px) {
+  .space-stage[data-sheet-open] :is(.space-draw, .space-rhythm, .space-element, .space-quiet-line) {
+    opacity: .28;
+    visibility: visible;
+    pointer-events: none;
+  }
+  #space-sheet[data-active]:not([hidden]) {
+    top: 36%;
+    bottom: 28px;
+    max-height: none;
+  }
 }

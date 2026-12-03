@@ -73,6 +73,7 @@ export function space({ rhythm, isExample, day, draw }) {
     ${fortuneSheet(day, rhythm, isExample)}
     <article class="space-note" data-sheet="draw" hidden><h2>${tr('今日一抽', 'Daily card')}</h2><p>${html(draw)}</p>
       <a href="#/masters?shushu=%E5%91%A8%E6%98%93&from=space&ref=draw">${tr('找师傅聊聊', 'Talk with a practitioner')}</a></article>
+    <div class="sheet-fade" aria-hidden="true"></div>
   </div>
   </main>`;
 }

@@ -148,6 +148,8 @@ try {
     const target = await sign.boundingBox();
     assert.ok(distance(target, await page.locator('.space-guide summary').boundingBox()) < distance(target, resting));
     await snap('09-sheet-intro');
+    await action('space-close').click();
+    await page.locator('#space-sheet').waitFor({ state: 'hidden' });
     await action('draw').click();
     await assertSheet('draw');
     await snap('10-today-draw');

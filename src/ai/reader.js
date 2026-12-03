@@ -115,16 +115,16 @@ export function read({ question = '', cast, rules, lang = 'zh-Hans', nameFor = (
     return `${trigram.symbol} ${local(...trigramImage[trigram.name])}`;
   });
   const imagery = local(
-    `${cast.base.upper}上${cast.base.lower}下，${upper}在上，${lower}在下。`,
-    `Picture ${upper} above ${lower}.`,
+    `${cast.base.upper}上${cast.base.lower}下：${upper}在上，${lower}在下。先体会这两个意象怎样相遇，再回头看卦辞。`,
+    `Picture ${upper} above ${lower}. Sit with how the two images meet before returning to the judgement.`,
   );
   const imageReflection =
     base.no === 39
       ? local(
-          '山上的水绕过地势再往下走。路不好走时，可以先停一停，看看有没有另一条路。',
-          'Water follows the contours of the mountain. When the path is hard to follow, pause and look for another way around.',
+          '路不好走时，可以先停一停，看看有没有另一条路。',
+          'When the path is hard to follow, pause and look for another way around.',
         )
-      : base.plain;
+      : '';
   const direction =
     changed && base.no === 39 && changed.no === 46
       ? local(
@@ -178,7 +178,7 @@ export function read({ question = '', cast, rules, lang = 'zh-Hans', nameFor = (
     moving,
     primary,
     rule,
-    imagery: `${imagery} ${imageReflection}`,
+    imagery: `${imagery} ${imageReflection}`.trim(),
     direction,
     reflection,
     advice,
