@@ -55,7 +55,9 @@ try {
         await page.evaluate(() => document.fonts.ready);
         await page.screenshot({ path: `${screenshots}/${name}-${zh ? 'zh' : 'en'}-${width}.png`, fullPage: true });
       };
-      await page.goto(url.href);
+      const empty = new URL(url);
+      empty.hash += '&state=empty';
+      await page.goto(empty.href);
       const form = page.locator('#birth-form');
       await form.waitFor();
       const submit = form.locator('[type="submit"]');
