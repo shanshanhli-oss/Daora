@@ -15,7 +15,7 @@ const views = [
 const realms = [
   {
     path: '/divination',
-    opened: (page) => page.getByRole('button', { name: /抽签|Draw a lot/ }),
+    opened: (page) => page.locator('.method-card').first(),
   },
   {
     path: '/ask',
@@ -84,6 +84,17 @@ try {
         const before = await hit(page, '[data-action="open-tool"]');
         assert.equal(before.offscreen, false, `${lang} ${width} ${realm.path} CTA off-screen ${JSON.stringify(before)}`);
         assert.equal(before.isSelf, true, `${lang} ${width} ${realm.path} CTA covered by ${before.hitTag}.${before.hitClass} action=${before.hitAction}`);
+        assert.equal(await page.locator('#tool-content, .method-grid, #question-form').count(), 0);
+        if (lang === 'zh-Hans') {
+          const layout = await page.locator('.tool-entry').evaluate((node) => {
+            const copy = node.querySelector('.entry-copy').getBoundingClientRect();
+            const cta = node.querySelector('.entry-cta').getBoundingClientRect();
+            const poem = node.querySelector('.entry-script > p:not(.eyebrow)');
+            return { copyBottom: copy.bottom, ctaTop: cta.top, vertical: getComputedStyle(poem).writingMode };
+          });
+          assert.ok(layout.copyBottom <= layout.ctaTop, JSON.stringify(layout));
+          assert.equal(layout.vertical, 'vertical-rl');
+        }
         if (mobile) await cta.tap();
         else await cta.click();
         await page.waitForFunction((path) => location.hash.includes('view=tool') || location.hash.includes(path + '/'), realm.path);
@@ -95,17 +106,18 @@ try {
           await page.screenshot({ path: `${output}/chooser-zh-390.png`, animations: 'disabled' });
         }
         if (realm.path === '/divination') {
-          const lot = page.getByRole('button', { name: /抽签|Draw a lot/ });
-          const lotBox = await hit(page, 'button[data-action="draw"]');
-          assert.equal(lotBox.offscreen, false, `${lang} ${width} 抽签 off-screen`);
-          assert.equal(lotBox.isSelf, true, `${lang} ${width} 抽签 covered by ${lotBox.hitTag}`);
+          const lot = page.locator('.method-card a[href="#/divination?view=lots"]');
+          const lotBox = await hit(page, '.method-card a[href="#/divination?view=lots"]');
+          assert.equal(lotBox.offscreen, false, `${lang} ${width} lot CTA off-screen`);
+          assert.equal(lotBox.isSelf, true, `${lang} ${width} lot CTA covered by ${lotBox.hitTag}`);
           if (mobile) await lot.tap();
           else await lot.click();
-          await page.getByText(/今日签文|Today’s lot|Today's lot/).waitFor();
-          const time = page.locator('[data-action="meihua-time"]');
+          await page.locator('.lot-tube').waitFor();
+          await page.goBack();
+          const time = page.locator('#plum-question button[value="time"]');
           if (mobile) await time.tap();
           else await time.click();
-          await page.locator('.divination-reading, .result-card, .result-figure').first().waitFor();
+          await page.locator('[data-reading-section="body-use"]').waitFor();
           if (mobile && short === 'zh') {
             await page.screenshot({ path: `${output}/result-zh-390.png`, animations: 'disabled', fullPage: true });
           }

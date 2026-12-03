@@ -27,8 +27,7 @@ try {
   assert.ok(ringOrder.every(([, towardCentre]) => towardCentre));
   await page.locator('[data-tool="divination"]').click();
   assert.equal(await page.locator('[data-tool="divination"]').getAttribute('aria-pressed'), 'true');
-  await page.locator('#opening a.cta').click();
-  await checkRoute('/transition');
+  await Promise.all([checkRoute('/transition'), page.locator('#opening a.cta').click()]);
   await checkRoute('/welcome');
   await page.locator('[data-preset="lin"]').click();
   await page.locator('#birth-form button[type="submit"]').click();
@@ -40,8 +39,8 @@ try {
   await page.locator('[data-feature="ask"]').click();
   await page.locator('#feature-intro a').click();
   await checkRoute('/ask');
-  const askCta = page.locator('[data-action="open-tool"]');
-  if (await askCta.count()) await askCta.click();
+  await action('open-tool').click();
+  await page.waitForURL('**#/ask?view=tool');
   await page.locator('[name="question"]').waitFor();
   await page.locator('[name="question"]').fill('今天可以留意什么？');
   await page.locator('#question-form').evaluate((form) => form.requestSubmit());

@@ -65,6 +65,7 @@ try {
         await page.locator('#birth-form button[type=submit]').click();
         await page.waitForURL('**#/world');
         await open(page, '/ask');
+        await page.locator('[data-action="open-tool"]').click();
         await page
           .locator('[name="question"]')
           .fill(language === 'en' ? 'What can I reflect on today?' : '今天可以留意什么？');
@@ -196,6 +197,7 @@ try {
     [[9, 9, 9, 9, 9, 9], /用九：/],
   ]) {
     await open(page, '/ask');
+    await page.locator('[data-action="open-tool"]').click();
     await page.locator('[name="question"]').fill('What could I reflect on today?');
     await page.locator('#question-form button').click();
     for (const value of lines) await page.locator(`[data-line="${value}"]`).click();
