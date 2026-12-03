@@ -1,6 +1,6 @@
 #platform .tool-page { width: 100%; max-width: none; padding: 0; }
 .tool-entry {
-  position: relative; display: grid; place-items: center; min-height: calc(100svh - 115px);
+  position: relative; display: grid; place-items: center; min-height: 0;
   background: linear-gradient(#0a0a0c40, #0a0a0c55 45%, #0a0a0cc4), var(--scene) center / cover;
 }
 .tool-entry .entry-colophon { position: absolute; top: 9%; left: 11%; display: flex; gap: .8rem; align-items: center; }
@@ -54,7 +54,7 @@
 }
 .flow-content:has(.recommended) { width: min(1160px, 95%); }
 
-.tool-entry { min-height: 100svh; background: linear-gradient(90deg,#0a0a0c8c,transparent 45%), linear-gradient(#0a0a0c59,transparent 25%,transparent 75%,#0a0a0c80), var(--scene) center 62% / cover; }
+.tool-entry { min-height: 0; overflow: hidden; background: linear-gradient(90deg,#0a0a0c8c,transparent 45%), linear-gradient(#0a0a0c59,transparent 25%,transparent 75%,#0a0a0c80), var(--scene) center 62% / cover; }
 .tool-entry .entry-copy { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: start; gap: 10px; padding: 0; left: 17.36%; top: 16.67%; bottom: auto; min-height: 0; margin: 0; }
 .tool-entry .entry-line { width: 1px; height: 54px; background: linear-gradient(transparent,#d4af6e); }
 .tool-entry .entry-script { display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 14px; }
@@ -63,7 +63,7 @@
 .tool-entry .entry-script > p:not(.eyebrow) { padding-top: 46px; font-size: 17px; letter-spacing: .2em; }
 .tool-entry .entry-script .eyebrow { padding-top: 6px; color: #d4af6e; font-size: 13px; letter-spacing: .4em; }
 .tool-entry .seal, .hexagram-inscription i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 3px; background: #9e2a22; color: #f6e7c4; font-style: normal; }
-.tool-entry .entry-cta { position: absolute; top: 75%; left: 12.5%; }
+.tool-entry .entry-cta { position: absolute; top: auto; left: 12.5%; bottom: 48px; z-index: 5; }
 #platform .flow-step { min-height: 100svh; }
 .flow-step[data-step='3'] .flow-content { width: min(1120px, 90%); margin-inline: auto 0; }
 .hexagram-layout { display: grid; grid-template-columns: minmax(235px, 360px) 48px minmax(0, 620px); gap: 14px; align-items: start; }

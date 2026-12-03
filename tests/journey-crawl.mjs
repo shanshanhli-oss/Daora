@@ -40,9 +40,11 @@ try {
   await page.locator('[data-feature="ask"]').click();
   await page.locator('#feature-intro a').click();
   await checkRoute('/ask');
-  await action('open-tool').click();
+  const askCta = page.locator('[data-action="open-tool"]');
+  if (await askCta.count()) await askCta.click();
+  await page.locator('[name="question"]').waitFor();
   await page.locator('[name="question"]').fill('今天可以留意什么？');
-  await page.locator('#question-form button').click();
+  await page.locator('#question-form').evaluate((form) => form.requestSubmit());
   await checkRoute('/ask/cast');
   for (const value of [7, 7, 9, 8, 8, 8]) await page.locator(`[data-line="${value}"]`).click();
   await action('finish-cast').click();

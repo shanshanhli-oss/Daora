@@ -788,6 +788,7 @@ function glossary(path) {
   );
 }
 
+let paintedHash;
 function render() {
   setLanguage(language);
   document.documentElement.dataset.journeyMotion = reduced() ? 'reduce' : 'full';
@@ -832,6 +833,7 @@ function render() {
       : tr('慢慢来。随时可以回到我的空间。', 'Take your time. You can return to My Space anytime.');
   const guideMarkup = path === '/space' ? spaceGuide() : path === '/world' ? '' : journeyGuide(tr('葫芦导引', 'Hulu guide'), guideText);
   root.innerHTML = `${chrome(path)}${path === '/space' ? content.replace(/<main[^>]*>/, (openingTag) => openingTag + wayfinding(path)) : wayfinding(path) + content}${guideMarkup}<dialog id="panel"><article><button class="dismiss" data-action="close" aria-label="${tr('关闭', 'Close')}">×</button><div id="dialog-content"></div></article></dialog>`;
+  paintedHash = location.hash;
   if (path === '/transition') {
     playTransition(root.querySelector('.tx-root'), query().get('frame'), reduced(), () => {
       location.hash = '/welcome';
@@ -1039,9 +1041,15 @@ root.addEventListener('click', (event) => {
       render();
       break;
     case 'open-tool': {
-      const target = root.querySelector('#tool-content');
-      target.focus({ preventScroll: true });
-      target.scrollIntoView({ behavior: reduced() ? 'instant' : 'smooth' });
+      const path = route();
+      if (query().get('view') !== 'tool') {
+        location.hash = `${path}?view=tool`;
+        render();
+        break;
+      }
+      const target = root.querySelector('#tool-content, #main');
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ behavior: reduced() ? 'instant' : 'smooth', block: 'start' });
       break;
     }
     case 'coin': {
@@ -1313,7 +1321,7 @@ root.addEventListener('submit', (event) => {
 });
 motion.addEventListener('change', render);
 window.addEventListener('hashchange', () => {
-  render();
+  if (paintedHash !== location.hash) render();
   window.scrollTo(0, 0);
 });
 render();

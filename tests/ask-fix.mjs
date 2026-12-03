@@ -58,8 +58,10 @@ try {
       const action = (name) => page.locator(`[data-action="${name}"]`);
       await geometry(page);
       await action('open-tool').click();
+      await page.waitForURL((url) => url.hash.includes('view=tool'));
+      await page.locator('[name="question"]').waitFor();
       await page.locator('[name="question"]').fill(question);
-      await page.locator('#question-form button').click();
+      await page.locator('#question-form button[type="submit"], #question-form button.primary').first().click();
       await page.locator('main[data-step="2"]').waitFor();
       await geometry(page);
       for (const value of [8, 6, 7, 8, 9, 8]) await page.locator(`[data-line="${value}"]`).click();

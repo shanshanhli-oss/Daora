@@ -34,7 +34,8 @@
     "test:shifu-ui": "node tests/shifu-ui.mjs",
     "test:place-picker": "node tests/place-picker.mjs",
     "test:space-flow": "node tests/space-flow.mjs",
-    "test:en-type": "node tests/en-type.mjs"
+    "test:en-type": "node tests/en-type.mjs",
+    "test:realm-cta": "node tests/realm-cta.mjs"
   },
   "dependencies": {
     "iztro": "^2.5.7",

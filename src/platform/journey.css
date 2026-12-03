@@ -102,6 +102,28 @@ html[data-journey-motion='reduce'] #platform *, html[data-journey-motion='reduce
 #platform > .top .mobile-current { display: none; }
 .nav-shifu > .nav-symbol { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-inline-end: 7px; border-radius: 3px; background: #d4af6e; color: #0a0a0c; }
 #platform > main { position: relative; }
+#platform:has(> main.tool-page) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+#platform:has(> main.tool-page) > main.tool-page {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+}
+#platform:has(> main.tool-page) .tool-entry {
+  flex: 1 1 auto;
+  min-height: 24rem;
+  width: 100%;
+  overflow: hidden;
+}
+#platform:has(> main.tool-page) .tool-content { flex: 0 0 auto; }
+#platform:has(.tool-entry) > .journey-guide { inset: auto 36px 35px auto; }
+#platform:has(.tool-entry) > .journey-guide .guide-message { left: auto; right: 112px; }
+
 #platform > main:not(.scene,.space-stage,.journey-opening,.journey-transition,.world-main,.flow-step,.tool-page) { padding-block-start: 106px; }
 #platform main > .wayfinding { position: absolute; inset: 84px 40px auto; max-width: none; margin: 0; padding: 0; z-index: 8; background: none; border: 0; pointer-events: none; display: flex; justify-content: space-between; }
 #platform:has(> .wayfinding) > .top { position: relative; height: auto; min-height: 64px; }
@@ -125,6 +147,11 @@ html[data-journey-motion='reduce'] #platform *, html[data-journey-motion='reduce
 #platform[data-route='/world'] .guide-message { left: auto; right: 112px; }
 #platform > .journey-guide[data-pose='burst'] summary { width: 150px; height: 240px; }
 @media (max-width: 800px) {
+  #platform:has(.tool-entry) > .journey-guide { inset: auto 14px 83px auto; }
+  #platform:has(.tool-entry) > .journey-guide summary { width: 48px; height: 74px; }
+  #platform:has(.tool-entry) > .journey-guide .guide-message { inset: auto 52px 0 auto; }
+  #platform:has(> main.tool-page) .tool-entry { min-height: 22rem; }
+  .tool-entry .entry-cta { bottom: 96px; }
   #platform > .top { height: 56px; padding: 0 16px; }
   #platform > .top > nav { display: none; }
   #platform > .top .mobile-current { display: block; color: #d4af6e; border: 1px solid #d4af6e8c; border-radius: 14px; padding: 4px 12px; font-size: 13px; }
