@@ -2,6 +2,8 @@ import './style.css';
 import './journey.css';
 import './world.css';
 import './tools.css';
+import '../fonts/english.css';
+import './english.css';
 import { featureIntro, features, space } from './space.js';
 import { spaceRhythm, willowBloom } from './space-day.js';
 import { moveGuide, spaceGuide, tourSpotlight } from './space-guide.js';

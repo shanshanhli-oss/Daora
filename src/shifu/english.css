@@ -1,0 +1,37 @@
+html:not([lang^='zh']) {
+  #shifu { font-family: var(--english-ui); }
+
+  #shifu :is(h1, h2, h3, .title-rail, .hub-lede-desktop, .hub-lede-mobile, .subtitle, blockquote) {
+    font-family: var(--english-serif);
+    letter-spacing: .035em;
+  }
+
+  #shifu :is(h1, h2, h3) { font-weight: 600; }
+
+  #shifu :is(button, select, input, textarea, .en-label, .chat-language > small) { font-family: var(--english-ui); }
+
+  #shifu .title-rail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    position: static;
+    margin-block-end: 12px;
+    border: 0;
+    padding: 0;
+    font-size: 20px;
+    writing-mode: horizontal-tb;
+    text-orientation: mixed;
+  }
+
+  #shifu .title-rail b {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border-radius: 3px;
+    background: #793b32;
+    font: 600 13px var(--english-ui);
+  }
+}

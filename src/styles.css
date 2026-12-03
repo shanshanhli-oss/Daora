@@ -549,3 +549,10 @@ html[data-element="earth"] .scene-shade { background: radial-gradient(ellipse at
 @media (prefers-reduced-motion: reduce) {
   .loading-line span, .ritual-orb { animation: none; transition: none; }
 }
+
+html:not([lang^='zh']) .vertical-caption {
+  writing-mode: horizontal-tb;
+  text-orientation: mixed;
+  letter-spacing: .12em;
+  transform: none;
+}

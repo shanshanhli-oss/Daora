@@ -1,4 +1,6 @@
 import './style.css';
+import '../fonts/english.css';
+import './english.css';
 import { tr, html, english, setLanguage } from '../platform/format.js';
 import { billing, initialBilling } from './billing.js';
 import { consentKey, consentStore } from './consent.js';
