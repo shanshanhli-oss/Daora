@@ -29,8 +29,8 @@ export function moveGuide(guide, target, message = '', pose = 'point') {
   }
   const rect = target.getBoundingClientRect();
   const size = guide.querySelector('summary').getBoundingClientRect();
-  const obstacles = [...document.querySelectorAll('.tiba, .space-chips button, .bottom-nav, .mobile-more[open] > div, .space-wayfinding, #space-sheet, .top, dialog[data-tour] article')]
-    .filter((node) => node !== target && !node.contains(target) && node.getClientRects().length)
+  const obstacles = [...document.querySelectorAll('.tiba, .space-chips button, .space-title, .space-quiet-line, .bottom-nav, .mobile-more[open] > div, .space-wayfinding, #space-sheet, .top, dialog[data-tour] article')]
+    .filter((node) => node !== target && (!node.contains(target) || node.id === 'space-sheet') && node.getClientRects().length)
     .map((node) => node.getBoundingClientRect());
   const clamp = (value, max) => Math.max(margin, Math.min(value, max - margin));
   const place = (width, height, anchor, blocked) => {

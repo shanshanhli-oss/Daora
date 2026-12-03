@@ -6,7 +6,7 @@ import '../fonts/english.css';
 import './english.css';
 import './lots.css';
 import { featureIntro, features, space } from './space.js';
-import { spaceRhythm, willowBloom } from './space-day.js';
+import { spaceRhythm, fortuneMotion } from './space-day.js';
 import { moveGuide, spaceGuide, tourSpotlight } from './space-guide.js';
 import { journeyGuide } from '../journey/guide.js';
 import { journeyNav, journeyNavLinks } from '../journey/nav.js';
@@ -462,6 +462,7 @@ function showSpaceSheet(name, trigger) {
   for (const section of container.querySelectorAll('[data-sheet]')) {
     section.hidden = section.dataset.sheet !== name;
   }
+  container.scrollTop = 0;
   for (const control of root.querySelectorAll('[aria-controls="space-sheet"]')) {
     control.setAttribute('aria-expanded', String(control === sheetTrigger));
     control.classList.toggle('on', control === sheetTrigger && Boolean(control.dataset.feature));
@@ -477,6 +478,11 @@ function openFeature(button) {
   showSpaceSheet('intro', button);
 }
 
+function playFortuneMotion() {
+  const stage = sheet().closest('main');
+  stage.querySelector('.fortune-motion').innerHTML = fortuneMotion(stage.dataset.day);
+}
+
 function initialSpace(day, firstFortune) {
   const review = query();
   const intro = root.querySelector(`[data-feature="${CSS.escape(review.get('intro') || '')}"]`);
@@ -488,7 +494,10 @@ function initialSpace(day, firstFortune) {
   else if (phase === 'a' || phase === 'b') {
     stage.dataset.wuxing = phase;
     show('phase', 'element-room');
-  } else if (day !== 'normal' && firstFortune) show('rhythm', 'rhythm');
+  } else if (firstFortune) {
+    if (day !== 'normal') show('rhythm', 'rhythm');
+    playFortuneMotion();
+  }
   const chapter = Number(review.get('tour'));
   if ([1, 2, 3].includes(chapter)) {
     state.tour = [0, 5, 6][chapter - 1];
@@ -829,7 +838,7 @@ function render() {
           : path === '/world'
             ? world()
             : path === '/space'
-              ? space({ element: rhythm.element, isExample, day, draw: dailyCard(), bloom: day === 'good' && firstFortune ? willowBloom() : '' })
+              ? space({ rhythm, isExample, day, draw: dailyCard() })
               : path.startsWith('/ask')
                 ? ask(path)
                 : path === '/masters'
@@ -1203,13 +1212,10 @@ root.addEventListener('click', (event) => {
       const name = action === 'element-room' ? 'phase' : action;
       if (name === 'phase') sheet().closest('main').dataset.wuxing = 'b';
       showSpaceSheet(name, button);
-      break;
-    }
-    case 'rhythm-detail': {
-      const detail = sheet().querySelector('#daily-detail');
-      detail.hidden = !detail.hidden;
-      button.setAttribute('aria-expanded', String(!detail.hidden));
-      if (!detail.hidden) detail.scrollIntoView({ block: 'nearest' });
+      if (name === 'rhythm') {
+        playFortuneMotion();
+        sheet().focus({ preventScroll: true });
+      }
       break;
     }
     case 'space-close':
