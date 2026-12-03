@@ -7,11 +7,11 @@ const drawIcon = `<svg aria-hidden="true" width="58" height="22" viewBox="0 0 58
 const rhythmIcon = `<svg aria-hidden="true" width="64" height="20" viewBox="0 0 64 20"><path d="M0.0,12 L10.7,10 L21.3,13 L32.0,8 L42.7,9 L53.3,6 L64.0,11" fill="none" stroke="#D4AF6E" stroke-width="1.4"/><circle cx="64" cy="11" r="2.4" fill="#D4AF6E"/></svg>`;
 
 export const features = [
-  ['chart', 'nav.chart', '看你的五行', 'Explore your five phases', '盘', '星野', 'the stars'],
-  ['ask', 'nav.oneQuestion', '问一件心事', 'Bring one question', '问', '静湖', 'the quiet lake'],
-  ['divination', 'nav.divination', '签 · 卦 · 梅花', 'Lots · Hexagrams · Plum Blossom', '卜', '竹林', 'the bamboo grove'],
-  ['tongling', 'nav.tongling', '静心感应', 'Listen inward', '灵', '云峰', 'the cloud peak'],
-  ['ritual', 'nav.ritual', '一炷香的清晨', 'Practice in the morning', '仪', '晨香', 'the morning practice'],
+  ['chart', 'nav.chart', '看你的五行', 'Explore your five phases', '盘', '星野', 'stars'],
+  ['ask', 'nav.oneQuestion', '问一件心事', 'Bring a question', '问', '静湖', 'lake'],
+  ['divination', 'nav.divination', '签 · 卦 · 梅花', 'Lots or hexagrams', '卜', '竹林', 'bamboo'],
+  ['tongling', 'nav.tongling', '静心感应', 'Listen inward', '灵', '云峰', 'peak'],
+  ['ritual', 'nav.ritual', '一炷香的清晨', 'A quiet morning', '仪', '晨香', 'incense'],
 ];
 
 const benefits = {
@@ -24,12 +24,13 @@ const benefits = {
 export function featureIntro(path) {
   const feature = features.find(([id]) => id === path);
   if (!feature) return '';
-  const [id, key, zh, en, , place, placeEn] = feature;
+  const [id, key, zh, en, , place, placeKey] = feature;
+  const placeName = t(`entry.${placeKey}.name`);
   return `<p class="eyebrow">${tr('葫芦带你看看', 'Explore with Hulu')}</p><h2>${t(key)}</h2>
-    <p class="space-place">${tr('通往', 'A path to')} · ${tr(place, placeEn)}</p>
+    <p class="space-place">${tr('通往', 'A path to')} · ${placeName}</p>
     <p>${id === 'divination' ? tr('在竹林里，用抽签、六爻或梅花易数问一问眼前的事。', 'In the bamboo grove, reflect with a lot, Six Lines or Plum Blossom.') : tr(zh, en)}</p>
     ${id === 'divination' ? `<p class="space-benefits">${tr('你会得到', 'What you’ll find')}</p><ul><li>${tr('签文或卦象原文', 'The original lot or hexagram')}</li><li>${tr('白话解读，读得懂', 'A plain-language reading')}</li><li>${tr('一条今天就能做的小建议', 'A small suggestion for today')}</li></ul><p class="space-meta">${tr('约 2 分钟 · 免费', 'About 2 minutes · Free')}</p>` : `<p>${tr(...benefits[id])}</p>`}
-    <a class="button primary" href="#/${id}">${tr('进入' + place, 'Enter ' + placeEn)} →</a>`;
+    <a class="button primary" href="#/${id}">${tr('进入' + place, 'Enter ' + placeName)} →</a>`;
 }
 
 const englishPhases = { 木: 'Wood', 火: 'Fire', 土: 'Earth', 金: 'Metal', 水: 'Water' };

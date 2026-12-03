@@ -44,7 +44,7 @@ export function playTransition(scene, frame, reduced, complete) {
 
 export function statement(full) {
   return `<div class="statement-layer"><div class="statement-stage">
-    <p class="eyebrow">${tr('开场 · 签名', 'Opening · Signature')}</p>
+    <p class="eyebrow">${t('welcome.eyebrow')}</p>
     <h1 class="statement">${full ? t('welcome.statement') : ''}</h1>
     <button data-action="statement-skip">${t('common.skip')}</button>
   </div></div>`;
