@@ -91,7 +91,8 @@ const link = (path, label, style = 'button') => `<a href="#${path}" class="${sty
 const head = (title, content) => {
   const path = route();
   const plate = entryPlates[path];
-  const resultView = (path === '/divination' && ((query().get('view') === 'lot-reading' && todayLot(localStorage)) || (query().get('view') === 'plum-reading' && meihua) || query().get('result') === '1')) ||
+  const view = query().get('view');
+  const resultView = (path === '/divination' && (['lot-reading', 'plum-reading'].includes(view) || query().get('result') === '1')) ||
     (path === '/tongling' && (state.listeningDone || query().get('after') === '1')) ||
     (path === '/ritual' && (state.ritualDone || query().get('done') === '1'));
   if (plate && resultView) {
@@ -100,7 +101,7 @@ const head = (title, content) => {
     <div class="result-colophon"><span>${title}</span><small>${t(`entry.${place}.name`)}</small><i aria-hidden="true">${seal}</i></div>
     <section class="paper result-card">${content}</section></main>`;
   }
-  if (plate && !resultView && !['tool', 'lots', 'lot-reading', 'plum-reading'].includes(query().get('view'))) {
+  if (plate && !resultView && !['tool', 'lots', 'lot-reading', 'plum-reading'].includes(view)) {
     const [image, place, seal] = plate;
     const cta = path === '/ritual' && !english ? '开始今日仪式 →' : t(`entry.${place}.cta`);
     const entryTitle = path === '/ask' && !english ? t('nav.oneQuestion') : title;
@@ -799,6 +800,11 @@ function render() {
   setLanguage(language);
   document.documentElement.dataset.journeyMotion = reduced() ? 'reduce' : 'full';
   const path = route();
+  if (path === '/divination') {
+    const view = query().get('view');
+    if (view === 'lot-reading' && !todayLot(localStorage)) history.replaceState(null, '', '#/divination?view=lots');
+    if (view === 'plum-reading' && !meihua) history.replaceState(null, '', '#/divination?view=tool');
+  }
   clearTimeout(tourTimer);
   clearTimeout(guideTimer);
   sheetTrigger = null;
@@ -830,7 +836,7 @@ function render() {
                   ? directory()
                   : other(path);
   root.dataset.route = path;
-  const showingLot = path === '/divination' && query().get('view') === 'lot-reading' && todayLot(localStorage);
+  const guideInGrove = path === '/divination' && (query().has('view') || query().get('result') === '1');
   const guideText = path === '/ask/reading'
     ? readingGuideText()
     : path === '/ask/hexagram'
@@ -838,7 +844,7 @@ function render() {
     : path === '/space'
       ? tr('点一行竖字，看看它通往哪里。', 'Choose a vertical sign to see where it leads.')
       : tr('慢慢来。随时可以回到我的空间。', 'Take your time. You can return to My Space anytime.');
-  const guideMarkup = path === '/space' ? spaceGuide() : path === '/world' || showingLot ? '' : journeyGuide(tr('葫芦导引', 'Hulu guide'), guideText);
+  const guideMarkup = path === '/space' ? spaceGuide() : path === '/world' || guideInGrove ? '' : journeyGuide(tr('葫芦导引', 'Hulu guide'), guideText);
   root.innerHTML = `${chrome(path)}${path === '/space' ? content.replace(/<main[^>]*>/, (openingTag) => openingTag + wayfinding(path)) : wayfinding(path) + content}${guideMarkup}<dialog id="panel"><article><button class="dismiss" data-action="close" aria-label="${tr('关闭', 'Close')}">×</button><div id="dialog-content"></div></article></dialog>`;
   paintedHash = location.hash;
   if (path === '/transition') {

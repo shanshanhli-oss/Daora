@@ -44,6 +44,8 @@ export function lotRitual(existing) {
         `<button class="primary" data-action="lot-start">${tr('静心片刻，开始摇签', 'Take a quiet moment, then shake')}</button>`}
       ${groveLink()}
     </div>
+    <div class="lot-guide">${journeyGuide(tr('葫芦导引', 'Hulu guide'),
+      tr('想好一件事，也可以留白。签筒轻轻一动就好。', 'Hold one matter in mind, or leave it open. A gentle shake is enough.'))}</div>
     <p class="lot-status" role="status">${existing ? dailyLimit() : ''}</p>
   </section>`;
 }

@@ -59,24 +59,13 @@
 .lot-reading dd { margin: 0; }
 .lot-question { overflow-wrap: anywhere; }
 
-#platform[data-route='/divination']:has(.divination-tool, .tool-result) > .journey-guide {
-  position: relative;
-  inset: auto;
-  margin: 4px 16px 88px;
-  max-width: calc(100% - 32px);
-  align-items: center;
-  gap: 8px;
-}
-#platform[data-route='/divination']:has(.divination-tool, .tool-result) > .journey-guide[open] { display: flex; }
-#platform[data-route='/divination']:has(.divination-tool, .tool-result) > .journey-guide summary {
-  width: 47px;
-  height: 65px;
-  flex: 0 0 47px;
-}
-#platform[data-route='/divination']:has(.divination-tool, .tool-result) > .journey-guide .guide-message { position: static; }
 .lot-reading > .lot-guide { margin-block: 4px 14px; }
 .lot-guide .journey-guide[open] { display: flex; align-items: center; gap: 8px; }
 .lot-guide .journey-guide summary { width: 42px; height: 58px; flex: 0 0 42px; }
 @media (max-width: 690px) { .method-grid { grid-template-columns: minmax(0, 1fr); } }
 .plum-nuclear { display: grid; grid-template-columns: minmax(64px, 100px) 1fr; gap: 14px; align-items: center; }
 .plum-nuclear .yao { height: 9px; }
+.lot-ritual .lot-guide { text-align: start; }
+.lot-ritual .lot-guide .journey-guide { margin: 0; }
+.lot-ritual .lot-guide .guide-message { max-width: min(225px, calc(100vw - 135px)); }
+.lot-ritual .lot-guide .journey-guide:not([open]):hover .guide-message { left: 46px; }
