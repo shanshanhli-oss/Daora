@@ -9,6 +9,7 @@ import { HULU_PRIVACY_NOTE } from '../ai/hulu-payload.js';
 import { HULU_SUGGESTIONS } from '../ai/hulu-answers.js';
 import { english, html, tr } from './format.js';
 import { startHuluDust } from './hulu-dust.js';
+import { appendHuluMessage } from './hulu-render.js';
 
 export const huluPositionKey = 'daora-hulu-pos';
 const FLOATING = '#platform > .space-guide, #platform > .journey-guide, #platform #world .journey-guide';
@@ -114,14 +115,7 @@ function chatPanel() {
 }
 
 function bubble(panel, from, text) {
-  const log = panel.querySelector('.hulu-log');
-  const item = document.createElement('p');
-  item.className = 'hulu-msg';
-  item.dataset.from = from;
-  item.textContent = text;
-  log.append(item);
-  log.scrollTop = log.scrollHeight;
-  return item;
+  return appendHuluMessage(panel.querySelector('.hulu-log'), from, text);
 }
 
 async function ask(question) {
@@ -159,7 +153,7 @@ export function openHuluChat(trigger) {
     return `<button type="button" data-question="${html(text)}">${html(text)}</button>`;
   }).join('') + (route === '/space' && options.tour ? `<button type="button" data-hulu="tour">${tr('空间导览', 'Space tour')}</button>` : '');
   if (panel.lang !== (english ? 'en' : 'zh-Hans')) {
-    panel.querySelector('.hulu-log').innerHTML = '';
+    panel.querySelector('.hulu-log').replaceChildren();
     panel.lang = english ? 'en' : 'zh-Hans';
   }
   if (!panel.querySelector('.hulu-msg'))

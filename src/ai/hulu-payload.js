@@ -1,7 +1,7 @@
 /** Privacy line shown in the 葫芦 chat when a live Worker URL is set. */
 export const HULU_PRIVACY_NOTE = {
-  'zh-Hans': '提问会发往中国境外的 AI 服务，只附带命盘摘要，不含姓名。',
-  en: 'Questions go to an AI service outside China, with only the chart summary and no names.',
+  'zh-Hans': '提问会发往中国境外的第三方 AI 服务（OpenRouter / DeepSeek）以生成回答，只附带命盘摘要，不含姓名。Daora 不会存储你的问题。',
+  en: 'Questions are sent to a third-party AI provider (OpenRouter / DeepSeek) outside China to generate the reply, with only the chart summary and no names, and are not stored by Daora.',
 };
 
 /**

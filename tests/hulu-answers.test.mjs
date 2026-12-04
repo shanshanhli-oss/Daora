@@ -139,11 +139,17 @@ test('callHuluWorker posts the stripped payload and the device id', async () => 
 
 test('the live chat privacy note is a one-line zh and en notice without names', () => {
   assert.match(HULU_PRIVACY_NOTE['zh-Hans'], /中国境外/);
+  assert.match(HULU_PRIVACY_NOTE['zh-Hans'], /第三方 AI 服务（OpenRouter \/ DeepSeek）/);
+  assert.match(HULU_PRIVACY_NOTE['zh-Hans'], /以生成回答/);
   assert.match(HULU_PRIVACY_NOTE['zh-Hans'], /命盘摘要/);
+  assert.match(HULU_PRIVACY_NOTE['zh-Hans'], /Daora 不会存储你的问题/);
   assert.doesNotMatch(HULU_PRIVACY_NOTE['zh-Hans'], /Holly|林小姐|example\.com/);
+  assert.match(HULU_PRIVACY_NOTE.en, /third-party AI provider \(OpenRouter \/ DeepSeek\)/);
   assert.match(HULU_PRIVACY_NOTE.en, /outside China/);
+  assert.match(HULU_PRIVACY_NOTE.en, /generate the reply/);
   assert.match(HULU_PRIVACY_NOTE.en, /chart summary/);
   assert.match(HULU_PRIVACY_NOTE.en, /no names/);
+  assert.match(HULU_PRIVACY_NOTE.en, /not stored by Daora/);
   assert.doesNotMatch(HULU_PRIVACY_NOTE.en + HULU_PRIVACY_NOTE['zh-Hans'], /能量|energy|[%％]|准确|灵验/);
   assert.ok(!HULU_PRIVACY_NOTE['zh-Hans'].includes('\n') && !HULU_PRIVACY_NOTE.en.includes('\n'));
 });

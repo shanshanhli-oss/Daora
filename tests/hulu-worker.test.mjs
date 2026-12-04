@@ -31,6 +31,7 @@ function baseEnv(extra = {}) {
     DAILY_SPEND_CAP_GBP: '1',
     MONTHLY_SPEND_CAP_GBP: '20',
     TIMEOUT_MS: '8000',
+    LIMIT_SALT: 'unit-test-limit-salt',
     HULU_LIMITS: memoryKv(),
     ...extra,
   };
@@ -273,7 +274,7 @@ test('localhost is allowed only when the dev CORS env is set', async () => {
   assert.equal(allowed.headers.get('Access-Control-Allow-Origin'), local);
 });
 
-test('a request with no Origin is rejected with 403 on POST and OPTIONS', async () => {
+test('a request with no Origin is rejected with 403 on POST, OPTIONS, and GET', async () => {
   const env = baseEnv();
   const postNoOrigin = await handleRequest(new Request('https://hulu.example/ask', {
     method: 'POST',
@@ -283,6 +284,8 @@ test('a request with no Origin is rejected with 403 on POST and OPTIONS', async 
   assert.equal(postNoOrigin.status, 403);
   const options = await handleRequest(new Request('https://hulu.example/ask', { method: 'OPTIONS' }), env);
   assert.equal(options.status, 403);
+  const get = await handleRequest(new Request('https://hulu.example/ask', { method: 'GET' }), env);
+  assert.equal(get.status, 403);
 });
 
 test('a Cloudflare rate-limiting binding rejects a burst per IP alongside the device cap', async () => {
@@ -306,8 +309,6 @@ test('the per-IP KV burst limit triggers independently of the daily device cap',
   assert.equal(blocked.status, 429);
   assert.equal((await blocked.json()).reason, 'rate_limit');
   assert.equal(capture.length, 2);
-  const README = readFileSync(new URL('../server/hulu-worker/README.md', import.meta.url), 'utf8');
-  assert.match(README, /hard daily spend limit on the OpenRouter key itself/);
 });
 
 test('questions longer than 500 characters or a too-large context are rejected', async () => {
@@ -385,4 +386,127 @@ test('error responses are generic and never leak an upstream message or the key'
   assert.equal(body.reason, 'upstream');
   assert.equal(Object.keys(body).sort().join(), 'fallback,ok,reason');
   assert.doesNotMatch(text, /Invalid API key|test-not-a-real-key|sk-|Authorization|choices|error/);
+});
+
+test('LIMIT_SALT is a required secret with no public default and fails closed when missing', async () => {
+  const capture = [];
+  const fetch = mockChat({ capture });
+  const missing = await post(cleanQuestion, { env: baseEnv({ LIMIT_SALT: '' }), fetch });
+  assert.equal(missing.status, 503);
+  assert.equal((await missing.json()).reason, 'not_configured');
+  const short = await post(cleanQuestion, { env: baseEnv({ LIMIT_SALT: 'short' }), fetch });
+  assert.equal(short.status, 503);
+  assert.equal((await short.json()).reason, 'not_configured');
+  const unset = await post(cleanQuestion, { env: baseEnv({ LIMIT_SALT: undefined }), fetch });
+  assert.equal(unset.status, 503);
+  assert.equal(capture.length, 0);
+  const toml = readFileSync(new URL('../server/hulu-worker/wrangler.toml', import.meta.url), 'utf8');
+  const dev = readFileSync(new URL('../server/hulu-worker/wrangler.dev.toml', import.meta.url), 'utf8');
+  assert.doesNotMatch(toml, /^\s*LIMIT_SALT\s*=/m);
+  assert.doesNotMatch(dev, /^\s*LIMIT_SALT\s*=/m);
+  const limits = readFileSync(new URL('../server/hulu-worker/src/limits.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(limits, /daora-hulu/);
+  assert.match(limits, /no public default/);
+});
+
+test('missing HULU_LIMITS KV fails closed', async () => {
+  const capture = [];
+  const blocked = await post(cleanQuestion, { env: baseEnv({ HULU_LIMITS: undefined }), fetch: mockChat({ capture }) });
+  assert.equal(blocked.status, 503);
+  assert.equal((await blocked.json()).reason, 'not_configured');
+  assert.equal(capture.length, 0);
+});
+
+test('production wrangler.toml enables the ratelimits binding by default', () => {
+  const toml = readFileSync(new URL('../server/hulu-worker/wrangler.toml', import.meta.url), 'utf8');
+  assert.match(toml, /\[\[ratelimits\]\]\s*\nname = "HULU_RATE_LIMIT"/);
+  assert.match(toml, /simple = \{ limit = 30, period = 60 \}/);
+  assert.doesNotMatch(toml, /# \[\[ratelimits\]\]/);
+});
+
+test('the README requires LIMIT_SALT, mandatory KV, a key credit limit, and OpenRouter privacy settings', () => {
+  const README = readFileSync(new URL('../server/hulu-worker/README.md', import.meta.url), 'utf8');
+  assert.match(README, /wrangler secret put LIMIT_SALT/);
+  assert.match(README, /openssl rand -hex 32/);
+  assert.match(README, /no public default/);
+  assert.match(README, /kv namespace create HULU_LIMITS/);
+  assert.match(README, /HULU_LIMITS` is mandatory|is mandatory/);
+  assert.match(README, /£5\/month/);
+  assert.match(README, /disable prompt training/);
+  assert.match(README, /zero-data-retention/);
+  assert.match(README, /\[\[ratelimits\]\]`? binding is already enabled/);
+});
+
+test('the config GET is restricted to the allowed origin', async () => {
+  const env = baseEnv();
+  const allowed = await handleRequest(new Request('https://hulu.example/ask', {
+    method: 'GET',
+    headers: { Origin: ORIGIN },
+  }), env);
+  assert.equal(allowed.status, 200);
+  assert.equal((await allowed.json()).ok, true);
+  assert.equal(allowed.headers.get('Access-Control-Allow-Origin'), ORIGIN);
+  const blocked = await handleRequest(new Request('https://hulu.example/ask', {
+    method: 'GET',
+    headers: { Origin: 'https://evil.example' },
+  }), env);
+  assert.equal(blocked.status, 403);
+  assert.equal(blocked.headers.get('Access-Control-Allow-Origin'), null);
+});
+
+test('Content-Length over 8 KB is rejected before the body is read', async () => {
+  let read = false;
+  const env = baseEnv();
+  const request = {
+    method: 'POST',
+    headers: {
+      get(name) {
+        const key = String(name).toLowerCase();
+        if (key === 'origin') return ORIGIN;
+        if (key === 'content-type') return 'application/json';
+        if (key === 'content-length') return '9000';
+        if (key === 'cf-connecting-ip') return '203.0.113.10';
+        if (key === 'x-daora-device') return 'device-test-aaa';
+        return null;
+      },
+    },
+    async text() {
+      read = true;
+      return JSON.stringify(cleanQuestion);
+    },
+  };
+  const response = await handleRequest(request, env, { fetch: mockChat(), now: () => NOW });
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).reason, 'too_long');
+  assert.equal(read, false);
+});
+
+test('client IP uses CF-Connecting-IP only and ignores X-Forwarded-For', async () => {
+  const capture = [];
+  const env = baseEnv({ IP_BURST_PER_MINUTE: '2', DAILY_QUESTION_LIMIT: '20' });
+  const fetch = mockChat({ capture });
+  const burst = (device, headers) => handleRequest(new Request('https://hulu.example/ask', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Origin: ORIGIN,
+      'X-Daora-Device': device,
+      ...headers,
+    },
+    body: JSON.stringify(cleanQuestion),
+  }), env, { fetch, now: () => NOW });
+
+  assert.equal((await (await burst('device-xff-a', { 'CF-Connecting-IP': '192.0.2.50' })).json()).ok, true);
+  assert.equal((await (await burst('device-xff-b', { 'CF-Connecting-IP': '192.0.2.50' })).json()).ok, true);
+  const blocked = await burst('device-xff-c', { 'CF-Connecting-IP': '192.0.2.50' });
+  assert.equal(blocked.status, 429);
+
+  const spoofed = await burst('device-xff-d', {
+    'CF-Connecting-IP': '198.51.100.20',
+    'X-Forwarded-For': '192.0.2.50',
+  });
+  assert.equal((await spoofed.json()).ok, true);
+
+  const onlyXff = await burst('device-xff-e', { 'X-Forwarded-For': '192.0.2.50' });
+  assert.equal((await onlyXff.json()).ok, true);
 });

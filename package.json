@@ -28,7 +28,7 @@
     "package:handoff": "node scripts/package.mjs",
     "test": "bash scripts/test-platform.sh",
     "test:platform-ui": "node tests/platform-ui.mjs",
-    "lint": "eslint src/platform src/divination src/ai tests/platform-ui.mjs scripts/platform-lighthouse.mjs src/shifu tests/shifu-ui.mjs tests/shifu.test.mjs server/hulu-worker/src tests/hulu-worker.test.mjs tests/hulu-answers.test.mjs",
+    "lint": "eslint src/platform src/divination src/ai tests/platform-ui.mjs scripts/platform-lighthouse.mjs src/shifu tests/shifu-ui.mjs tests/shifu.test.mjs server/hulu-worker/src tests/hulu-worker.test.mjs tests/hulu-answers.test.mjs tests/hulu-render.test.mjs",
     "format:platform": "prettier --single-quote --print-width 120 --write \"src/platform/*.{js,css}\" \"src/divination/*.js\" \"src/ai/*.js\" tests/mingpan.test.mjs tests/platform-ui.mjs tests/platform-content.test.mjs tests/trigram-ring.test.mjs",
     "test:platform-lighthouse": "node scripts/platform-lighthouse.mjs",
     "test:shifu-ui": "node tests/shifu-ui.mjs",
@@ -40,7 +40,7 @@
     "test:fortune-sheet": "node tests/fortune-sheet.mjs",
     "test:birth-gender": "node tests/birth-gender.mjs",
     "test:pass12": "node tests/pass12.mjs",
-    "test:hulu-worker": "node --test tests/hulu-worker.test.mjs tests/hulu-answers.test.mjs"
+    "test:hulu-worker": "node --test tests/hulu-worker.test.mjs tests/hulu-answers.test.mjs tests/hulu-render.test.mjs"
   },
   "dependencies": {
     "iztro": "^2.5.7",

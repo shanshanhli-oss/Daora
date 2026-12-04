@@ -1,5 +1,5 @@
 import { caps } from './cost.js';
-import { inspectIpBurst, inspectLimits, recordUse } from './limits.js';
+import { inspectIpBurst, inspectLimits, limitSalt, recordUse } from './limits.js';
 import {
   MAX_BODY_BYTES,
   MAX_QUESTION,
@@ -69,9 +69,7 @@ export function chatCompletionsUrl(base = DEFAULT_BASE_URL) {
 }
 
 function clientIp(request) {
-  return request.headers.get('CF-Connecting-IP')
-    || request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim()
-    || '';
+  return (request.headers.get('CF-Connecting-IP') || '').trim();
 }
 
 function json(body, status, origin, env) {
@@ -111,6 +109,15 @@ function forbid(origin, env) {
 }
 
 async function readBody(request) {
+  const declared = request.headers.get('Content-Length');
+  if (declared != null && declared !== '') {
+    const length = Number(declared);
+    if (!Number.isFinite(length) || length < 0 || length > MAX_BODY_BYTES) {
+      const error = new Error('too_long');
+      error.code = 'too_long';
+      throw error;
+    }
+  }
   const raw = await request.text();
   if (raw.length > MAX_BODY_BYTES) {
     const error = new Error('too_long');
@@ -171,10 +178,7 @@ export async function handleRequest(request, env = {}, hooks = {}) {
   const now = hooks.now ? hooks.now() : new Date();
   const origin = request.headers.get('Origin') || '';
 
-  if (origin && !isAllowedOrigin(origin, env)) return forbid(origin, env);
-  if ((request.method === 'OPTIONS' || request.method === 'POST') && !isAllowedOrigin(origin, env)) {
-    return forbid(origin, env);
-  }
+  if (!isAllowedOrigin(origin, env)) return forbid(origin, env);
 
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: corsHeaders(origin, env) });
@@ -217,10 +221,13 @@ export async function handleRequest(request, env = {}, hooks = {}) {
 
   safeLog(env, hooks, { route: summary.page?.route, lang, length: rawQuestionLength(rawQuestion) });
 
-  if (!env.CHAT_API_KEY) return fallback('not_configured', origin, env, 503);
+  if (!env.CHAT_API_KEY || !limitSalt(env)) return fallback('not_configured', origin, env, 503);
 
   const burst = await inspectIpBurst(env, { ip: clientIp(request), now });
-  if (!burst.ok) return fallback('rate_limit', origin, env, 429);
+  if (!burst.ok) {
+    const reason = burst.reason === 'not_configured' ? 'not_configured' : 'rate_limit';
+    return fallback(reason, origin, env, reason === 'rate_limit' ? 429 : 503);
+  }
 
   const inspection = await inspectLimits(env, {
     deviceId: deviceFrom(request, body),

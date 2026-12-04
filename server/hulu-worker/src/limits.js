@@ -10,6 +10,14 @@ export async function hashValue(value, salt = '') {
   return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
 }
 
+/** Worker secret only — no public default. A missing or short value fails closed. */
+export const MIN_LIMIT_SALT = 16;
+
+export function limitSalt(env) {
+  const salt = typeof env?.LIMIT_SALT === 'string' ? env.LIMIT_SALT.trim() : '';
+  return salt.length >= MIN_LIMIT_SALT ? salt : '';
+}
+
 export function utcParts(now = new Date()) {
   const iso = now.toISOString();
   return { day: iso.slice(0, 10), month: iso.slice(0, 7) };
@@ -25,9 +33,11 @@ function numberOrZero(value) {
  * A miss or a full store fails closed toward the local fallback.
  */
 export async function inspectLimits(env, { deviceId, ip, now = new Date() }) {
+  const salt = limitSalt(env);
+  if (!salt) return { ok: false, reason: 'not_configured' };
   const kv = env.HULU_LIMITS;
+  if (!kv?.get) return { ok: false, reason: 'not_configured' };
   const { day, month } = utcParts(now);
-  const salt = env.LIMIT_SALT || 'daora-hulu';
   const deviceKey = `u:d:${await hashValue(deviceId || 'none', salt)}:${day}`;
   const ipKey = `u:i:${await hashValue(ip || 'none', salt)}:${day}`;
   const dayKey = `s:d:${day}`;
@@ -35,8 +45,6 @@ export async function inspectLimits(env, { deviceId, ip, now = new Date() }) {
   const limit = Number(env.DAILY_QUESTION_LIMIT);
   const questionLimit = Number.isFinite(limit) && limit > 0 ? limit : DEFAULT_QUESTION_LIMIT;
   const { daily, monthly } = caps(env);
-
-  if (!kv?.get) return { ok: false, reason: 'spend_cap' };
 
   const [deviceCount, ipCount, daySpend, monthSpend] = await Promise.all([
     kv.get(deviceKey), kv.get(ipKey), kv.get(dayKey), kv.get(monthKey),
@@ -80,6 +88,8 @@ export async function recordUse(env, inspection, usage = {}, { searched = false 
  * and always counts against KV as well so the limit holds in tests and without the binding.
  */
 export async function inspectIpBurst(env, { ip, now = new Date() }) {
+  const salt = limitSalt(env);
+  if (!salt) return { ok: false, reason: 'not_configured' };
   if (typeof env.HULU_RATE_LIMIT?.limit === 'function') {
     const result = await env.HULU_RATE_LIMIT.limit({ key: ip || 'none' });
     if (!result || result.success === false) return { ok: false, reason: 'rate_limit' };
@@ -87,8 +97,7 @@ export async function inspectIpBurst(env, { ip, now = new Date() }) {
   const kv = env.HULU_LIMITS;
   const configured = Number(env.IP_BURST_PER_MINUTE);
   const limit = Number.isFinite(configured) && configured > 0 ? configured : DEFAULT_IP_BURST_PER_MINUTE;
-  if (!kv?.get || !kv?.put) return { ok: true };
-  const salt = env.LIMIT_SALT || 'daora-hulu';
+  if (!kv?.get || !kv?.put) return { ok: false, reason: 'not_configured' };
   const minute = Math.floor((now instanceof Date ? now.getTime() : Number(now)) / 60000);
   const key = `u:b:${await hashValue(ip || 'none', salt)}:${minute}`;
   const used = numberOrZero(await kv.get(key));

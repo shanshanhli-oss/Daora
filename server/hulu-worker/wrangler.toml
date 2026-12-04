@@ -4,7 +4,9 @@ name = "daora-hulu"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 
-# After `wrangler kv namespace create HULU_LIMITS`, replace the preview/id placeholders.
+# Required before going live: `wrangler kv namespace create HULU_LIMITS`, then uncomment
+# and paste the id. The Worker fails closed without this binding. LIMIT_SALT is a
+# Worker secret (`wrangler secret put LIMIT_SALT`), never a var in this file.
 # kv_namespaces = [
 #   { binding = "HULU_LIMITS", id = "REPLACE_ME" }
 # ]
@@ -28,11 +30,11 @@ CORS_ORIGINS = "https://shanshanhli-oss.github.io"
 LOG_QUESTIONS = "false"
 IP_BURST_PER_MINUTE = "30"
 
-# Optional Cloudflare rate-limiting binding (per-IP burst), in addition to the KV daily limits:
-# [[ratelimits]]
-# name = "HULU_RATE_LIMIT"
-# namespace_id = "1001"
-# simple = { limit = 30, period = 60 }
+# Reliable per-IP burst guard. namespace_id is a local identifier for this config, not a created resource.
+[[ratelimits]]
+name = "HULU_RATE_LIMIT"
+namespace_id = "1001"
+simple = { limit = 30, period = 60 }
 
 # Development origins belong only in wrangler.dev.toml, never in this production file.
 

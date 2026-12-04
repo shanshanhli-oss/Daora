@@ -31,9 +31,10 @@ It never forwards a name, an email, or a raw birth place or time, even if the cl
 ## Limits
 
 - 20 questions per user per day, counted against both an anonymous device id and the request IP (hashed in KV).
-- A per-IP burst limit (default 30 requests per minute) via KV, plus an optional Cloudflare rate-limiting binding (`HULU_RATE_LIMIT`).
+- A per-IP burst limit (default 30 requests per minute). The Cloudflare rate-limiting binding (`HULU_RATE_LIMIT`) is enabled by default in `wrangler.toml` as the reliable burst guard; KV also counts bursts so the limit still holds in tests.
 - A global spend cap, default **£1 per UTC day** and **£20 per UTC month**, estimated from token usage. Rates are in `wrangler.toml` (`INPUT_USD_PER_MTOK`, `OUTPUT_USD_PER_MTOK`, `USD_TO_GBP`) and should be checked against the current OpenRouter model card.
-- **Set a hard daily spend limit on the OpenRouter key itself** in the OpenRouter dashboard (key usage / credit limit). The Worker caps can race under concurrent requests; the key-level limit is the last line of defence and must be set before going live.
+- **Set a hard credit limit on the OpenRouter key itself** in the OpenRouter dashboard (key usage / credit limit), for example **£5/month**, in addition to the Worker caps. The Worker caps can race under concurrent requests; the key-level limit is the last line of defence and must be set before going live.
+- In the OpenRouter dashboard, turn on privacy settings for the Dao Wellness key: disable prompt training (do not allow prompts to be used to train models), and use zero-data-retention providers where they are available.
 - When a limit is hit, or the upstream times out or fails, the Worker returns `{ fallback: true }` and the page uses the existing local answers.
 - Replies use a server-fixed model id (`deepseek/deepseek-chat` by default) and `max_tokens` (256). Client-sent `model`, `max_tokens` or `temperature` values are ignored.
 - Questions are capped at 500 characters; the chart summary is capped at 2048 characters. Oversized requests are rejected.
@@ -46,17 +47,23 @@ It never forwards a name, an email, or a raw birth place or time, even if the cl
 ## Deploy (when you are ready — not part of this pass)
 
 1. In a Cloudflare account you already have, install Wrangler locally (`npm exec wrangler`) and sign in.
-2. Create a KV namespace and bind it:
+2. The KV namespace `HULU_LIMITS` is mandatory. Create it and bind it before any production deploy (the Worker fails closed without it):
    ```bash
    wrangler kv namespace create HULU_LIMITS
    ```
-   Uncomment `kv_namespaces` in `wrangler.toml` and paste the id.
-3. Put the OpenRouter key in a secret, never in the repo or in client code:
+   Uncomment `kv_namespaces` in `wrangler.toml` and paste the id. The `[[ratelimits]]` binding is already enabled in `wrangler.toml` as the reliable burst guard — leave it on.
+3. Put the OpenRouter key and a limit salt in Worker secrets, never in the repo, in `[vars]`, or in client code:
    ```bash
    wrangler secret put CHAT_API_KEY
+   wrangler secret put LIMIT_SALT
    ```
+   For `LIMIT_SALT`, use a long random value, for example:
+   ```bash
+   openssl rand -hex 32
+   ```
+   There is no public default. If `LIMIT_SALT` is missing or shorter than 16 characters, the Worker fails closed and the page uses local answers.
 4. Review `[vars]` in `wrangler.toml`. Leave `ENABLE_WEB_SEARCH` as `"false"` unless you have chosen to turn it on.
-5. In the OpenRouter dashboard, set a hard daily spend limit on the Dao Wellness key, in addition to the Worker caps.
+5. In the OpenRouter dashboard, set a hard credit limit on the Dao Wellness key itself, for example **£5/month**, in addition to the Worker caps. Also turn on OpenRouter privacy settings: disable prompt training (do not allow prompts to be used to train models), and use zero-data-retention providers where they are available.
 6. Deploy from this folder, using the production config only:
    ```bash
    wrangler deploy
@@ -68,7 +75,6 @@ It never forwards a name, an email, or a raw birth place or time, even if the cl
    Do not deploy `wrangler.dev.toml`.
 7. Point the front end at the Worker by setting `VITE_HULU_WORKER_URL` (for example `https://daora-hulu.<account>.workers.dev`) when you build. If that variable is empty, the chat stays local.
 
-Set a `LIMIT_SALT` secret as well if you want the IP and device hashes salted with something other than the built-in default.
 
 ## Alternative: DeepSeek direct
 
@@ -85,13 +91,13 @@ Then put a DeepSeek key in `CHAT_API_KEY`. The rest of the Worker (limits, CORS,
 
 Use this wording when the Worker is on the default OpenRouter path (Dao Wellness account):
 
-> When you choose to ask 葫芦 online, your question and a short anonymous summary of the chart already on this device — the four pillars, the five-phase counts, and today’s rhythm — are sent first to our Cloudflare Worker, then to OpenRouter, a United States–based model gateway operated under the Dao Wellness account. We do not send your name, your email, or the raw place or time of your birth. OpenRouter’s privacy policy and data-processing terms cover that hop, and the model may be run by the provider OpenRouter selects; please read their current terms if you need a specific region. You can keep answers on this device at any time by leaving the online chat unset.
+> When you choose to ask 葫芦 online, your question and a short anonymous summary of the chart already on this device — the four pillars, the five-phase counts, and today’s rhythm — are sent first to our Cloudflare Worker, then to OpenRouter, a United States–based model gateway operated under the Dao Wellness account. We do not send your name, your email, or the raw place or time of your birth. OpenRouter’s privacy policy and data-processing terms cover that hop, and the model may be run by the provider OpenRouter selects; please read their current terms if you need a specific region. Daora does not store your questions. You can keep answers on this device at any time by leaving the online chat unset.
 
 ## Draft privacy notice — DeepSeek direct (alternative)
 
 Use this wording only if the Worker has been pointed at DeepSeek’s own API:
 
-> If online chat is configured to call DeepSeek’s own service (`api.deepseek.com`), the same anonymous summary is sent to DeepSeek, which is operated from the People’s Republic of China and is subject to DeepSeek’s privacy policy and applicable local law. We still do not send your name, your email, or the raw place or time of your birth. Prefer the OpenRouter default unless you have a reason to call DeepSeek directly. You can keep answers on this device by leaving the online chat unset.
+> If online chat is configured to call DeepSeek’s own service (`api.deepseek.com`), the same anonymous summary is sent to DeepSeek, which is operated from the People’s Republic of China and is subject to DeepSeek’s privacy policy and applicable local law. We still do not send your name, your email, or the raw place or time of your birth. Prefer the OpenRouter default unless you have a reason to call DeepSeek directly. Daora does not store your questions. You can keep answers on this device by leaving the online chat unset.
 
 ## Tests
 

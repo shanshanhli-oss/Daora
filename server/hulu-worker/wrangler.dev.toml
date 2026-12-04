@@ -26,3 +26,10 @@ INPUT_USD_PER_MTOK = "0.28"
 OUTPUT_USD_PER_MTOK = "0.42"
 USD_TO_GBP = "0.79"
 CORS_ORIGINS = "http://localhost:5173"
+
+# Same burst guard as production. Never deploy this file.
+[[ratelimits]]
+name = "HULU_RATE_LIMIT"
+namespace_id = "1001"
+simple = { limit = 30, period = 60 }
+
