@@ -10,6 +10,8 @@ export default [
       'src/ai/**/*.js',
       'tests/platform*.mjs',
       'scripts/platform*.mjs',
+      'server/hulu-worker/src/**/*.js',
+      'tests/hulu-*.mjs',
     ],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
     rules: {

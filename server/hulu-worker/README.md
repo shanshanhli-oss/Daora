@@ -1,0 +1,92 @@
+# 葫芦 chat Worker
+
+A Cloudflare Worker that sits between the DAORA 葫芦 chat and an OpenAI-compatible model. The browser never sees a key. This folder is the proxy only — this pass does not deploy it, does not create accounts, and does not add a key.
+
+Without a Worker URL in the front-end config (`VITE_HULU_WORKER_URL`), the chat keeps using the on-device canned answers and behaviour is unchanged.
+
+## Default provider: OpenRouter
+
+The committed defaults use OpenRouter, under the **Dao Wellness** account, with the DeepSeek chat model:
+
+| Setting | Default |
+| --- | --- |
+| Base URL | `https://openrouter.ai/api/v1` |
+| Model | `deepseek/deepseek-chat` |
+| Key | Worker secret `CHAT_API_KEY` (an OpenRouter key, never committed) |
+
+OpenRouter is a US-based gateway. It is the default because it keeps billing and key management in one international account, and DeepSeek’s chat model stays inexpensive through that gateway.
+
+## What the Worker sends
+
+Only a short, anonymous summary:
+
+- the four pillars (year / month / day / hour stems and branches)
+- five-phase counts
+- today’s rhythm (and, if present, today’s lot or the current hexagram name)
+- the current page route (and its title)
+- the question, with emails, dates, times and phone numbers redacted
+
+It never forwards a name, an email, or a raw birth place or time, even if the client included them.
+
+## Limits
+
+- 20 questions per user per day, counted against both an anonymous device id and the request IP (hashed in KV).
+- A global spend cap, default **£1 per UTC day** and **£20 per UTC month**, estimated from token usage. Rates are in `wrangler.toml` (`INPUT_USD_PER_MTOK`, `OUTPUT_USD_PER_MTOK`, `USD_TO_GBP`) and should be checked against the current OpenRouter model card.
+- When a limit is hit, or the upstream times out or fails, the Worker returns `{ fallback: true }` and the page uses the existing local answers.
+- Replies are capped with `max_tokens` (default 256) and a short system prompt.
+- CORS is an allowlist. The upstream call has an 8 second timeout.
+- Optional web search is behind `ENABLE_WEB_SEARCH` and is **off by default**. Even when the flag is on, search runs only if the client sends `search: true`.
+
+## Deploy (when you are ready — not part of this pass)
+
+1. In a Cloudflare account you already have, install Wrangler locally (`npm exec wrangler`) and sign in.
+2. Create a KV namespace and bind it:
+   ```bash
+   wrangler kv namespace create HULU_LIMITS
+   ```
+   Uncomment `kv_namespaces` in `wrangler.toml` and paste the id.
+3. Put the OpenRouter key in a secret, never in the repo or in client code:
+   ```bash
+   wrangler secret put CHAT_API_KEY
+   ```
+4. Review `[vars]` in `wrangler.toml`. Leave `ENABLE_WEB_SEARCH` as `"false"` unless you have chosen to turn it on.
+5. Deploy from this folder:
+   ```bash
+   wrangler deploy
+   ```
+6. Point the front end at the Worker by setting `VITE_HULU_WORKER_URL` (for example `https://daora-hulu.<account>.workers.dev`) when you build. If that variable is empty, the chat stays local.
+
+Set a `LIMIT_SALT` secret as well if you want the IP and device hashes salted with something other than the built-in default.
+
+## Alternative: DeepSeek direct
+
+Only switch to this if you have a reason to call DeepSeek’s own API instead of the OpenRouter default. In `wrangler.toml` (or the dashboard vars):
+
+```toml
+CHAT_BASE_URL = "https://api.deepseek.com"
+CHAT_MODEL = "deepseek-chat"
+```
+
+Then put a DeepSeek key in `CHAT_API_KEY`. The rest of the Worker (limits, CORS, PII stripping, fallback) stays the same. Web-search plugins are an OpenRouter feature; they will not run on DeepSeek direct.
+
+## Draft privacy notice — OpenRouter (primary)
+
+Use this wording when the Worker is on the default OpenRouter path (Dao Wellness account):
+
+> When you choose to ask 葫芦 online, your question and a short anonymous summary of the chart already on this device — the four pillars, the five-phase counts, and today’s rhythm — are sent first to our Cloudflare Worker, then to OpenRouter, a United States–based model gateway operated under the Dao Wellness account. We do not send your name, your email, or the raw place or time of your birth. OpenRouter’s privacy policy and data-processing terms cover that hop, and the model may be run by the provider OpenRouter selects; please read their current terms if you need a specific region. You can keep answers on this device at any time by leaving the online chat unset.
+
+## Draft privacy notice — DeepSeek direct (alternative)
+
+Use this wording only if the Worker has been pointed at DeepSeek’s own API:
+
+> If online chat is configured to call DeepSeek’s own service (`api.deepseek.com`), the same anonymous summary is sent to DeepSeek, which is operated from the People’s Republic of China and is subject to DeepSeek’s privacy policy and applicable local law. We still do not send your name, your email, or the raw place or time of your birth. Prefer the OpenRouter default unless you have a reason to call DeepSeek directly. You can keep answers on this device by leaving the online chat unset.
+
+## Tests
+
+From the repository root:
+
+```bash
+node --test tests/hulu-worker.test.mjs tests/hulu-answers.test.mjs
+```
+
+The Worker tests mock the upstream API and a KV store. They cover the daily question limit, the spend caps, fallback, PII stripping, and a banned-word check on the system prompt. They do not call a live network or need a key.

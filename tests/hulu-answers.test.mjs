@@ -63,3 +63,75 @@ test('adapter answers locally and can be swapped for a future live service', asy
   setHuluRemote(null);
   assert.equal(huluMode(), 'local');
 });
+
+import { buildHuluPayload } from '../src/ai/hulu-payload.js';
+import { setHuluWorkerUrl, huluWorkerUrl, callHuluWorker } from '../src/ai/hulu-adapter.js';
+
+test('without a Worker URL the chat stays on the local canned answers', async () => {
+  setHuluWorkerUrl('');
+  assert.equal(huluMode(), 'local');
+  assert.equal(huluWorkerUrl(), '');
+  const reply = await askHulu('我的五行是什么', context);
+  assert.equal(reply.source, 'local');
+  assert.match(reply.text, /示例·林小姐/);
+  setHuluWorkerUrl(undefined);
+  assert.equal(huluMode(), 'local');
+});
+
+test('the browser payload has no name, email, or birth place and time', () => {
+  const payload = buildHuluPayload('今天运气怎么样？', {
+    ...context,
+    person: 'Holly Li',
+    email: 'holly@example.com',
+    place: 'Beijing',
+    date: '1990-06-15',
+    time: '10:30',
+    timeZone: 'Asia/Shanghai',
+  });
+  const blob = JSON.stringify(payload);
+  assert.doesNotMatch(blob, /Holly|holly@|1990-06-15|10:30|Beijing|Asia\/Shanghai/);
+  assert.equal(payload.context.person, undefined);
+  assert.ok(payload.context.pillars.day);
+  assert.ok(payload.context.elements['金'] >= 0);
+  assert.equal(payload.context.today.title, '今日气顺');
+});
+
+test('a configured Worker is used, and a cap or failure falls back locally', async () => {
+  setHuluWorkerUrl('https://hulu.example/ask');
+  assert.equal(huluMode(), 'remote');
+  const remote = await askHulu('今天运气怎么样', context, 'zh-Hans', {
+    fetch: async () => new Response(JSON.stringify({ ok: true, text: '今日气顺，慢慢做一件小事就好。' }), { status: 200 }),
+    deviceId: 'device-test-frontend',
+  });
+  assert.equal(remote.source, 'remote');
+  assert.match(remote.text, /今日气顺/);
+
+  const capped = await askHulu('今天运气怎么样', context, 'zh-Hans', {
+    fetch: async () => new Response(JSON.stringify({ fallback: true, reason: 'spend_cap' }), { status: 503 }),
+  });
+  assert.equal(capped.source, 'local');
+  assert.match(capped.text, /今日日干属木/);
+
+  const down = await askHulu('今天运气怎么样', context, 'zh-Hans', {
+    fetch: async () => { throw new Error('offline'); },
+  });
+  assert.equal(down.source, 'local');
+  setHuluWorkerUrl(undefined);
+});
+
+test('callHuluWorker posts the stripped payload and the device id', async () => {
+  let sent;
+  setHuluWorkerUrl('https://hulu.example/ask');
+  await callHuluWorker('我的五行是什么', { ...context, person: 'Holly Li' }, 'zh-Hans', {
+    deviceId: 'device-front-xyz',
+    fetch: async (url, init) => {
+      sent = { url, headers: init.headers, body: JSON.parse(init.body) };
+      return new Response(JSON.stringify({ ok: true, text: 'ok' }), { status: 200 });
+    },
+  });
+  assert.equal(sent.url, 'https://hulu.example/ask');
+  assert.equal(sent.headers['X-Daora-Device'], 'device-front-xyz');
+  assert.equal(sent.body.context.person, undefined);
+  assert.doesNotMatch(JSON.stringify(sent.body), /Holly Li/);
+  setHuluWorkerUrl(undefined);
+});
