@@ -38,7 +38,8 @@
     "test:realm-cta": "node tests/realm-cta.mjs",
     "test:lots-flow": "node tests/lots-flow.mjs",
     "test:fortune-sheet": "node tests/fortune-sheet.mjs",
-    "test:birth-gender": "node tests/birth-gender.mjs"
+    "test:birth-gender": "node tests/birth-gender.mjs",
+    "test:pass12": "node tests/pass12.mjs"
   },
   "dependencies": {
     "iztro": "^2.5.7",

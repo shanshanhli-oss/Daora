@@ -1,3 +1,5 @@
+import { detailView } from './detail-view.js';
+import { baziDetail } from '../ai/detail.js';
 import { Solar } from 'lunar-javascript';
 import { chartLinks, lifeStage, minorCycles, solarMonths, symbolicNotes } from '../divination/chart-details.js';
 import { dayunCurve, phaseWeights } from '../divination/dayun.js';
@@ -417,6 +419,7 @@ export function chartPage(state) {
       ${reading === 3 ? `<p>${tr('AI 是参考，真人师傅能陪你细聊', 'AI offers a point of reflection. A practitioner can talk it through with you.')}</p>` : ''}
       ${masters('日主', 'Day master', reading === 3 ? 'mingpan-ai' : 'mingpan')}`,
       )}
+      ${reading === 3 ? `</div>${detailView(baziDetail(chart, { lang: english ? 'en' : 'zh-Hans', gender: input.gender }), { heading: tr('AI 详细解读 · 分层看', 'In-depth reading · layer by layer') })}<div class="chart-reading-cards">` : ''}
       ${panel(tr('生活里的小练习', 'Small practices for daily life'), `<p>${tr('可以挑一件熟悉的小事，留一段时间把它慢慢做完。', 'Pick one familiar task and give yourself time to finish it at an easy pace.')}</p>`)}
       ${panel(tr('行业与工作方式', 'Work and ways of working'), `<p>${tr('把五行当作观察工作方式的线索：留意自己在合作、整理、表达和专注时的感受。', 'Use the five phases as a way to notice how you work. Pay attention to how collaboration, organising, expressing ideas and focusing each feel.')}</p>`)}
       ${panel(tr('伴侣与相处', 'Partnership and getting along'), `<p>${tr('可以从一次平静的对话开始，说清你希望被怎样听见，也听听对方的想法。', 'Begin with a calm conversation. Say how you would like to be heard, then make room for your partner’s perspective.')}</p>`)}</div>`

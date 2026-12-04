@@ -1,0 +1,13 @@
+.detail-reading { margin-block: 1.5rem; padding: clamp(1rem, 3vw, 1.6rem); border-radius: 18px;
+  background: linear-gradient(180deg, #fffaf0f2, #f7efdff2); border: 1px solid #c9a76a66; color: #2d2418; }
+.detail-reading > h2 { margin: 0 0 .6rem; font-size: 1.25rem; }
+.detail-overview { margin: 0 0 1rem; padding: .7rem .9rem; border-radius: 12px; background: #f1e4c799; line-height: 1.75; }
+.detail-tag { display: inline-block; margin-inline-end: .4rem; padding: 0 .5rem; border-radius: 999px;
+  background: #8b5e2a; color: #fff8ea; font-size: .78rem; line-height: 1.6; vertical-align: .1em; }
+.detail-sections { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.detail-section { padding: .85rem 1rem; border-radius: 14px; background: #fffdf8; border: 1px solid #d9c3954d; }
+.detail-section h3 { margin: 0 0 .35rem; font-size: 1.05rem; color: #6b4219; }
+.detail-section p { margin: .3rem 0; line-height: 1.7; font-size: .95rem; }
+.detail-basis { color: #6d5a40; font-size: .88rem !important; }
+.detail-advice { padding-top: .35rem; border-top: 1px dashed #c9a76a80; color: #4b3416; font-weight: 600; }
+.detail-extra, .detail-note { margin: .8rem 0 0; color: #6d5a40; font-size: .88rem; }

@@ -6,15 +6,21 @@ import '../fonts/english.css';
 import './english.css';
 import './lots.css';
 import './chinese.css';
+import './detail.css';
 import { featureIntro, features, space } from './space.js';
 import { spaceRhythm, fortuneMotion } from './space-day.js';
 import { moveGuide, spaceGuide, tourSpotlight } from './space-guide.js';
+import { afterRenderHulu, setupHulu } from './hulu.js';
+import { birthPage, playBirth } from './birth.js';
+import { fortuneSummary } from './fortune-sheet.js';
 import { journeyGuide } from '../journey/guide.js';
 import { journeyNav, journeyNavLinks } from '../journey/nav.js';
 import { opening, animateOpening } from './opening.js';
-import { statement, transition, playTransition, typeStatement } from './arrival.js';
+import { statement, topicCategory, transition, playTransition, typeStatement } from './arrival.js';
 import { read } from '../ai/reader.js';
 import { readingContent } from './ask-reading.js';
+import { detailView } from './detail-view.js';
+import { hexagramDetail } from '../ai/detail.js';
 import { dailyLimit, lotReading, lotRitual } from './lots.js';
 import { lotStorageKey, shakeLot, todayLot } from '../divination/lots.js';
 import { methodChooser, plumReading } from './divination.js';
@@ -206,7 +212,7 @@ function chrome(path) {
   const bottom = journeyNavLinks(journeyNav.slice(0, 4), path, localize, '', true);
   const extra = journeyNavLinks(journeyNav.slice(4), path, localize);
   const links = journeyNavLinks(journeyNav, path, localize);
-  const arrival = ['/', '/transition', '/welcome'].includes(path);
+  const arrival = ['/', '/transition', '/welcome', '/birth'].includes(path);
   const current = journeyNav.find(([href]) => path === href || path.startsWith(href + '/'));
   return `<a class="skip-link" href="#main" data-action="main">${tr('跳到内容', 'Skip to content')}</a>
     <header class="top"><a class="brand" href="#/"><i aria-hidden="true">道</i> DAORA</a>
@@ -219,7 +225,7 @@ function chrome(path) {
 }
 
 function wayfinding(path) {
-  if (['/', '/welcome', '/transition'].includes(path)) return '';
+  if (['/', '/welcome', '/transition', '/birth'].includes(path)) return '';
   return `<div class="wayfinding${path === '/space' ? ' space-wayfinding' : ''}">${link('/space', `← ${t('nav.back')}`, 'quiet')}
     <button class="realm-trigger" data-action="realm">${t('nav.realmMap')}${realmDiagram}</button></div>`;
 
@@ -275,7 +281,8 @@ function welcomeFormData() {
 
 function welcome() {
   const review = query().get('state');
-  const showStatement = review === 'statement' || (!review && !state.result && !state.statement && query().get('instant') !== '1');
+  // The statement now lives on /birth beside the chart; ?state=statement keeps the old review still.
+  const showStatement = review === 'statement';
   if (showStatement) return `<main id="main" class="scene welcome" style="--scene:url('${morning}')">${statement(review === 'statement')}</main>`;
   const formData = welcomeFormData();
   const { date, time, place, placeZh, timeZone, longitude, gender, unknownTime, useTrueSolar, ziRule } = formData;
@@ -597,6 +604,7 @@ function ask(path) {
     return head(
       tr('AI 解卦', 'AI reading'),
       `<article class="paper ai-card">${readingContent(response, state.question, figures, fromGrove ? gentleVerse : verse, { gentle: fromGrove })}
+      ${detailView(hexagramDetail(cast, { lang: languageKey, nameFor: (hex) => hexName(hex.no) }))}
       <p class="muted">${t('ask.ai.disclaimer')}</p>
       <div class="actions">${fromGrove ? link(mastersLink('六爻', state.category, 'divination', cast.base.no), tr('找师傅聊聊', 'Talk with a practitioner')) : link('/ask/masters', tr('找真人师傅，再听听', 'Hear from a practitioner'))}
       <button data-action="save-reading">${tr('保存这次解卦', 'Save this reading')}</button>
@@ -829,6 +837,49 @@ function glossary(path) {
   );
 }
 
+function exampleChart() {
+  const preset = presets[state.input?.preset];
+  return !state.result || Boolean(preset && ['date', 'time', 'timeZone', 'gender']
+    .every((field) => state.input[field] === preset[field]) &&
+    (state.input.birthPlace?.cityId ?? '') === samplePlace(preset).cityId && !state.input.unknownTime && !state.input.useTrueSolar);
+}
+function birthLabel() {
+  if (!state.result || state.input?.preset === 'lin') return tr('示例·林小姐', 'Example · Ms Lin');
+  if (state.input?.preset === 'chen') return tr('示例·陈先生', 'Example · Mr Chen');
+  return state.input?.name || tr('我的命盘', 'My chart');
+}
+function huluContext() {
+  const path = route();
+  const chart = state.result?.chart ?? demoSpaceChart;
+  const isExample = exampleChart();
+  const rhythm = spaceRhythm(chart, nowParts());
+  const override = query().get('day');
+  const day = path === '/space' && ['good', 'low', 'normal'].includes(override) ? override : rhythm.day;
+  const record = todayLot(localStorage);
+  const local = (field) => field[english ? 'en' : 'zh-Hans'];
+  const person = !state.result || state.input?.preset === 'lin'
+    ? tr('示例·林小姐', 'Example · Ms Lin')
+    : state.input?.preset === 'chen' ? tr('示例·陈先生', 'Example · Mr Chen') : state.input?.name || tr('你', 'you');
+  return {
+    route: path,
+    title: root.querySelector('h1')?.textContent.trim(),
+    person,
+    isExample,
+    chart,
+    today: { day, element: rhythm.today, affinity: rhythm.affinity, ...fortuneSummary(day) },
+    lot: record ? { no: record.lot.no, title: local(record.lot.title), grade: local(record.lot.grade) } : null,
+    cast: cast ? { name: hexName(cast.base.no) } : null,
+  };
+}
+setupHulu({
+  context: huluContext,
+  reduced: () => reduced(),
+  tour: () => {
+    if (route() !== '/space') { location.hash = '/space?tour=1'; return; }
+    state.tour = 0;
+    showTour();
+  },
+});
 let paintedHash;
 function render() {
   setLanguage(language);
@@ -849,17 +900,16 @@ function render() {
   const today = `${dailyIndex()}:${override || 'chart'}`;
   const firstFortune = path === '/space' && !seenFortunes.has(today) && !['tour', 'intro', 'draw', 'wuxing'].some((key) => query().has(key));
   if (firstFortune) seenFortunes.add(today);
-  const preset = presets[state.input?.preset];
-  const isExample = !state.result || Boolean(preset && ['date', 'time', 'timeZone', 'gender']
-    .every((field) => state.input[field] === preset[field]) &&
-    (state.input.birthPlace?.cityId ?? '') === samplePlace(preset).cityId && !state.input.unknownTime && !state.input.useTrueSolar);
+  const isExample = exampleChart();
   const content =
     path === '/'
       ? opening(state.tool)
       : path === '/transition'
-        ? transition(query().get('frame'), reduced())
+        ? transition(query().get('frame'))
         : path === '/welcome'
           ? welcome()
+          : path === '/birth'
+            ? birthPage({ chart: state.result?.chart ?? demoSpaceChart, label: birthLabel() })
           : path === '/world'
             ? world()
             : path === '/space'
@@ -878,15 +928,22 @@ function render() {
     : path === '/space'
       ? tr('点一行竖字，看看它通往哪里。', 'Choose a vertical sign to see where it leads.')
       : tr('慢慢来。随时可以回到我的空间。', 'Take your time. You can return to My Space anytime.');
-  const guideMarkup = path === '/space' ? spaceGuide() : path === '/world' || guideInGrove ? '' : journeyGuide(tr('葫芦导引', 'Hulu guide'), guideText);
+  const guideMarkup = path === '/space' ? spaceGuide() : path === '/world' || path === '/transition' || guideInGrove ? '' : journeyGuide(tr('葫芦导引', 'Hulu guide'), guideText);
   root.innerHTML = `${chrome(path)}${path === '/space' ? content.replace(/<main[^>]*>/, (openingTag) => openingTag + wayfinding(path)) : wayfinding(path) + content}${guideMarkup}<dialog id="panel"><article><button class="dismiss" data-action="close" aria-label="${tr('关闭', 'Close')}">×</button><div id="dialog-content"></div></article></dialog>`;
   paintedHash = location.hash;
   if (path === '/transition') {
-    playTransition(root.querySelector('.tx-root'), query().get('frame'), reduced(), () => {
-      location.hash = '/welcome';
+    playTransition(root.querySelector('.tx-root'), query().get('frame'), reduced(), ({ words, topic }) => {
+      state.question = words;
+      state.category = topicCategory[topic] ?? '';
+      try {
+        localStorage.setItem('daora-treehole', JSON.stringify({ words, topic, at: Date.now() }));
+      } catch {
+        // kept for this visit only
+      }
     });
   }
   if (path === '/') animateOpening(root.querySelector('#opening'), reduced());
+  if (path === '/birth') playBirth(root.querySelector('.birth-page'), reduced() || query().get('instant') === '1');
   if (path === '/welcome') {
     const form = root.querySelector('#birth-form');
     if (form) {
@@ -900,6 +957,7 @@ function render() {
   document.querySelector('#panel').setAttribute('aria-label', tr('资料卡', 'Information panel'));
   if (path === '/space') initialSpace(day, firstFortune);
   document.title = path === '/' ? 'DAORA' : `${root.querySelector('h1').textContent} · DAORA`;
+  afterRenderHulu();
 }
 function finishStatement() {
   state.statement = true;
@@ -1428,7 +1486,7 @@ root.addEventListener('submit', (event) => {
     state.alternate = false;
     state.tab = 'chart';
     persist();
-    location.hash = returning ? '/chart' : '/world';
+    location.hash = returning ? '/chart' : '/birth';
   } else if (form.id === 'question-form') {
     state.question = fields.get('question');
     state.category = fields.get('category') || '';

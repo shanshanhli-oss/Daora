@@ -100,7 +100,7 @@ try {
       await form.locator('[name="unknownTime"]').uncheck();
 
       await submit.click();
-      await page.waitForURL(/#\/world$/);
+      await page.waitForURL(/#\/birth$/);
       const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('daora-platform-v1')).input);
       assert.equal(saved.birthPlace.countryCode, 'CN');
       assert.equal(saved.birthPlace.regionCode, '19');
@@ -159,7 +159,7 @@ try {
   assert.equal(await legacy.locator('[name=gender]:checked').count(), 0);
   await legacy.locator('[name=gender][value=女]').check();
   await legacy.locator('#birth-form button[type=submit]').click();
-  await legacy.waitForURL(/#\/world$/);
+  await legacy.waitForURL(/#\/birth$/);
   await legacy.close();
   console.log('Legacy saved birth inputs and the solar-time control passed.');
 } finally {

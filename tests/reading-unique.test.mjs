@@ -4,6 +4,7 @@ import { read } from '../src/ai/reader.js';
 import { lots } from '../src/divination/data/lots.js';
 import { liuyao } from '../src/divination/liuyao.js';
 import { meihuaByNumbers, meihuaByTime } from '../src/divination/meihua.js';
+import { detailText, hexagramDetail, lotDetail } from '../src/ai/detail.js';
 
 function sentences(text) {
   return String(text)
@@ -37,7 +38,7 @@ function lotParts(lot, lang, question) {
     ...lot.plain[lang],
     lot.overall[lang],
     question ? questionNote[lang] : '',
-    ...['general', 'work', 'relationships', 'health', 'travel'].map((key) => lot.guidance[key][lang]),
+    ...detailText(lotDetail(lot, { lang })),
   ];
 }
 
@@ -99,7 +100,10 @@ test('no sentence repeats within 六爻 and 一事一问 readings', () => {
     for (const [index, values] of casts.entries()) {
       const cast = liuyao(values, wall);
       const response = read({ question, cast, lang, category });
-      assertUnique(`liuyao ${index} ${lang} hex ${cast.base.no}`, hexagramParts(response));
+      assertUnique(`liuyao ${index} ${lang} hex ${cast.base.no}`, [
+        ...hexagramParts(response),
+        ...detailText(hexagramDetail(cast, { lang })),
+      ]);
     }
   }
 });
@@ -133,7 +137,11 @@ test('no sentence repeats within 梅花易数 readings', () => {
         '互卦取中间四爻，给眼下的处境添一个观察角度。',
         'The nuclear figure takes the four inner lines as another way to look at the situation.',
       ];
-      assertUnique(`meihua ${index} ${lang}`, [...hexagramParts(response), ...relationHint.slice(0, 1)]);
+      const detail = hexagramDetail(
+        { base: result.base, changed: result.changed, moving: [result.moving], ti: result.ti, yong: result.yong },
+        { lang, method: 'meihua' },
+      );
+      assertUnique(`meihua ${index} ${lang}`, [...hexagramParts(response), ...relationHint.slice(0, 1), ...detailText(detail)]);
       // relation hint is one sentence among several options; uniqueness is within the chosen reading,
       // so attach only after we pick the same way plumReading does — tested via response alone is enough.
       void relationHint;

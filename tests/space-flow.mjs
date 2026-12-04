@@ -49,9 +49,6 @@ try {
     await page.locator('.tx-root').waitFor();
     await snap('02-transition');
     await page.locator('.tx-skip').click();
-    await page.waitForFunction(() => document.querySelector('.statement')?.textContent.length > 3);
-    assert.equal(await page.locator('#birth-form').count(), 0);
-    await snap('03-message-typing');
     const form = page.locator('#birth-form');
     await form.waitFor();
     assert.equal(await form.locator('[name=date]').inputValue(), '1990-06-15');
@@ -61,9 +58,12 @@ try {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: join(directory, '04-message-form.png'), fullPage: true });
     await form.locator('button[type=submit]').click();
-    await page.locator('#world').waitFor();
-    await page.screenshot({ path: join(directory, '05-arrival-world.png'), fullPage: true });
-    await page.locator('#world .door').click();
+    await page.locator('.birth-page').waitFor();
+    await page.waitForFunction(() => document.querySelector('.birth-statement')?.textContent.length > 3);
+    await snap('03-message-typing');
+    await page.locator('[data-action="birth-skip"]').click();
+    await page.screenshot({ path: join(directory, '05-arrival-birth.png'), fullPage: true });
+    await page.locator('a.birth-chart').click();
     await page.locator('.day-note[data-day=good]').waitFor();
     await assertSheet('rhythm');
     assert.match(await page.locator('.space-element').innerText(), /金.*示例数据/s);
@@ -146,7 +146,9 @@ try {
     await assertSheet('intro');
     await page.waitForTimeout(840);
     const target = await sign.boundingBox();
-    assert.ok(distance(target, await page.locator('.space-guide summary').boundingBox()) < distance(target, resting));
+    // The resting 葫芦 no longer wanders toward hovered signs; it only travels during the tour.
+    assert.ok(distance(resting, await page.locator('.space-guide summary').boundingBox()) < 2, `${width}: Hulu left its rest`);
+    assert.ok(target);
     await snap('09-sheet-intro');
     await action('space-close').click();
     await page.locator('#space-sheet').waitFor({ state: 'hidden' });

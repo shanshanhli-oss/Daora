@@ -32,7 +32,7 @@ try {
       assert.equal(await error.textContent(), '');
       assert.equal(await form.locator('[name=date]').inputValue(), sameDate);
       await submit.click();
-      await page.waitForURL((url) => ['#/world', '#/chart'].includes(url.hash));
+      await page.waitForURL((url) => ['#/birth', '#/chart'].includes(url.hash));
       await page.evaluate(() => { location.hash = '/chart'; });
       await page.locator('[data-tab=cycles]').click();
       const first = page.locator('.cycle-card strong').first();

@@ -367,3 +367,16 @@ html[data-journey-motion='reduce'] .fortune-still { display: initial; }
     max-height: none;
   }
 }
+
+/* Pass 12: on phones the stage mountains read too dark — lift them with a soft screen of moonlit mist. */
+@media (max-width: 700px) {
+  #platform .space-stage {
+    background:
+      linear-gradient(#0a0a0c26, transparent 28%, transparent 78%, #0a0a0c73),
+      radial-gradient(120% 60% at 50% 72%, #6f6656 0%, #3b362e 55%, #26231e 100%),
+      var(--mountains);
+    background-size: auto, auto, cover;
+    background-position: center, center, 56% 62%;
+    background-blend-mode: normal, screen, normal;
+  }
+}

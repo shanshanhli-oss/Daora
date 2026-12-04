@@ -8,6 +8,7 @@ const routes = [
   '/',
   '/transition',
   '/welcome',
+  '/birth',
   '/world',
   '/space',
   '/ask',
@@ -63,7 +64,7 @@ try {
         await page.goto(base + '?lang=' + language + '&instant=1#/welcome');
         await page.locator('[data-preset="lin"]').click();
         await page.locator('#birth-form button[type=submit]').click();
-        await page.waitForURL('**#/world');
+        await page.waitForURL('**#/birth');
         await open(page, '/ask');
         await page.locator('[data-action="open-tool"]').click();
         await page
@@ -121,7 +122,7 @@ try {
   await page.locator('[data-preset="lin"]').click();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
   await page.locator('#birth-form button[type=submit]').click();
-  await page.waitForURL('**#/world');
+  await page.waitForURL('**#/birth');
   await open(page, '/chart');
   await page.getByRole('heading', { name: 'Birth chart', exact: true }).waitFor();
   assert.doesNotMatch(await page.locator('main').innerText(), /\p{Script=Han}/u);
@@ -235,7 +236,9 @@ try {
   await arrival.getByRole('link', { name: 'Skip', exact: true }).click();
   await arrival.waitForURL('**#/welcome');
   await arrival.goto(base + '?lang=en&playTransition=1#/transition');
-  await arrival.waitForURL('**#/welcome', { timeout: 6000 });
+  // The 树洞 no longer auto-advances: it reveals itself and settles on the ask screen.
+  await arrival.locator('.treehole[data-stage="ask"] #treehole-input').waitFor({ timeout: 9000 });
+  assert.match(arrival.url(), /#\/transition$/);
   checks += 2;
   const rtl = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await rtl.goto(base + '?lang=ar-XA&instant=1#/welcome');

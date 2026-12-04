@@ -1,0 +1,69 @@
+/* Resting 葫芦: bottom-right, gentle float and breathing glow; only the tour moves it. */
+#platform [data-hulu-float] {
+  position: fixed !important; inset: auto var(--hulu-right, 28px) var(--hulu-bottom, 28px) auto !important;
+  margin: 0 !important; z-index: 40 !important; transition: none !important; pointer-events: none;
+  --hulu-w: 66px; --hulu-h: 94px;
+}
+#platform [data-hulu-float] > .journey-guide, #platform [data-hulu-float].journey-guide { margin: 0 !important; }
+#platform [data-hulu-float] summary {
+  width: var(--hulu-w) !important; height: var(--hulu-h) !important; pointer-events: auto;
+  touch-action: none; cursor: grab;
+  -webkit-user-select: none; user-select: none;
+}
+#platform [data-hulu-float] img { animation: hulu-float 5.6s ease-in-out infinite, hulu-breathe 3.8s ease-in-out infinite !important; }
+#platform [data-hulu-float][data-dragging] summary { cursor: grabbing; }
+#platform [data-hulu-float][data-dragging] img { animation: none !important; }
+@keyframes hulu-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes hulu-breathe {
+  0%, 100% { filter: drop-shadow(0 0 6px #f3d58a66) drop-shadow(0 0 1px #fff3cf88); }
+  50% { filter: drop-shadow(0 0 18px #f6dc96cc) drop-shadow(0 0 3px #fff3cfcc); }
+}
+#platform [data-hulu-float] .guide-message {
+  position: absolute !important; inset: auto calc(100% + 10px) 8px auto !important;
+  width: min(240px, calc(100vw - 110px)) !important; margin: 0 !important; pointer-events: auto;
+}
+#platform [data-hulu-float] .space-guide-caption {
+  inset: auto calc(var(--hulu-w) + 10px) 8px auto !important; max-width: min(240px, calc(100vw - 110px));
+}
+#platform [data-hulu-float] .space-guide-help { display: none; }
+#platform:has(#space-sheet:not([hidden])) [data-hulu-float] .space-guide-caption { display: none; }
+#platform [data-hulu-float] .guide-message::after { content: none !important; }
+@media (max-width: 700px) {
+  #platform [data-hulu-float] { --hulu-w: 50px; --hulu-h: 72px; }
+}
+html[data-journey-motion='reduce'] #platform [data-hulu-float] :is(summary, img) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { #platform [data-hulu-float] :is(summary, img) { animation: none !important; } }
+#platform[data-route='/transition'] [data-hulu-float] { display: none; }
+
+.hulu-dust { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 39; }
+dialog .hulu-dust { z-index: 3; }
+
+.hulu-chat {
+  position: fixed; z-index: 60; right: var(--chat-right, 108px); bottom: var(--chat-bottom, 28px);
+  width: min(360px, calc(100vw - 24px)); max-height: min(460px, calc(100svh - 96px)); display: flex; flex-direction: column;
+  color: #f4ead6; background: #14110ef5; border: 1px solid #d4af6e99; border-radius: 18px;
+  box-shadow: 0 18px 50px #000a, 0 0 30px #d4af6e22; font-size: 15px;
+}
+.hulu-chat[hidden] { display: none; }
+.hulu-chat header { display: flex; align-items: center; gap: 10px; padding: 12px 14px 8px; border-bottom: 1px solid #d4af6e33; }
+.hulu-chat header img { width: 28px; height: 40px; object-fit: contain; filter: drop-shadow(0 0 8px #f3d58a88); }
+.hulu-chat header div { flex: 1; }
+.hulu-chat h2 { margin: 0; font-size: 1rem; color: #f6dfa8; }
+.hulu-chat-note { margin: 2px 0 0; font-size: 12px; color: #cdbb98; }
+.hulu-chat-close { width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: #f4ead6; font-size: 22px; cursor: pointer; }
+.hulu-log { flex: 1; overflow: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; min-height: 120px; }
+.hulu-msg { margin: 0; padding: 8px 12px; border-radius: 14px; line-height: 1.65; max-width: 92%; white-space: pre-wrap; }
+.hulu-msg[data-from='hulu'] { align-self: flex-start; background: #2a231acc; border: 1px solid #d4af6e44; }
+.hulu-msg[data-from='me'] { align-self: flex-end; background: #6b4a1f; color: #fff8ea; }
+.hulu-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 14px 8px; }
+.hulu-chips button { padding: 6px 10px; min-height: 32px; border-radius: 999px; border: 1px solid #d4af6e88; background: transparent; color: #f6dfa8; font: inherit; font-size: 13px; cursor: pointer; }
+.hulu-form { display: flex; gap: 8px; padding: 10px 14px 14px; border-top: 1px solid #d4af6e33; }
+.hulu-form input { flex: 1; min-width: 0; min-height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid #d4af6e77; background: #0c0a08; color: #f4ead6; font: inherit; }
+.hulu-form button { min-width: 52px; min-height: 40px; border: 0; border-radius: 12px; background: #d4af6e; color: #1b140b; font: inherit; font-weight: 700; cursor: pointer; }
+.hulu-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 700px) {
+  .hulu-chat { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); left: 12px; width: auto; max-height: 72svh; }
+}
+@media (max-width: 700px) {
+  #platform #world .journey-guide[data-hulu-float]:not(:hover) .guide-message { display: none !important; }
+}

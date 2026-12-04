@@ -27,6 +27,12 @@ const readings = {
   },
 };
 
+/** Short local summary of today's rhythm for the 葫芦 chat. */
+export function fortuneSummary(day) {
+  const reading = readings[day] ?? readings.normal;
+  return { title: tr(...reading.title), intro: tr(...reading.intro), step: tr(...reading.steps[0]) };
+}
+
 const steadyNotices = {
   same: ['遇到熟悉的事，开始前看看有没有漏掉的小细节。', 'Before starting something familiar, check for a small detail you might have missed.'],
   selfGenerates: ['帮忙之前，先留出时间把自己的事收个尾。', 'Before offering help, leave time to finish what you started.'],

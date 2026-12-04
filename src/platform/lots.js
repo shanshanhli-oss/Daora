@@ -1,3 +1,5 @@
+import { detailView } from './detail-view.js';
+import { lotDetail } from '../ai/detail.js';
 import { journeyGuide } from '../journey/guide.js';
 import { english, html, tr } from './format.js';
 
@@ -54,10 +56,6 @@ export function lotReading(record, masterHref) {
   const { lot, question } = record;
   const local = (field) => field[english ? 'en' : 'zh-Hans'];
   const list = (lines) => lines.map((line) => `<li>${html(line)}</li>`).join('');
-  const labels = [
-    ['general', '日常', 'Everyday life'], ['work', '事业', 'Work'], ['relationships', '感情', 'Relationships'],
-    ['health', '健康', 'Wellbeing'], ['travel', '出行', 'Travel'],
-  ];
   return `<div class="lot-reading">
     <p class="reading-template">${tr('示例 · 模板解读', 'Example · template reading')}</p>
     <p class="eyebrow lot-number">${tr(`第${lot.no}签`, `Lot ${lot.no}`)}</p>
@@ -79,9 +77,7 @@ export function lotReading(record, masterHref) {
       ${question ? `<p class="lot-question">${tr('想到你的问题', 'For your question')} <q>${html(question)}</q>${tr('，', ', ')}
         ${tr('可以把签诗里最贴近的一句，放到这个问题旁边看一看。', 'set the line of the verse that feels closest beside this question and look at them together.')}</p>` : ''}
     </section>
-    <section class="reading-section"><h2>${tr('可以怎样做', 'Ways to reflect')}</h2><dl>
-      ${labels.map(([key, zh, en]) => `<div><dt>${tr(zh, en)}</dt><dd>${html(local(lot.guidance[key]))}</dd></div>`).join('')}
-    </dl></section>
+    ${detailView(lotDetail(lot, { lang: english ? 'en' : 'zh-Hans' }), { heading: tr('详细解读 · 可以怎样做', 'Detailed reading · Ways to reflect') })}
     <div class="result-followup"><a class="button primary" href="#${html(masterHref)}">${tr('找师傅聊聊', 'Talk with a practitioner')}</a>
       ${groveLink()}</div>
   </div>`;

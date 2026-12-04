@@ -18,7 +18,7 @@ const chrome = '#platform > .top, .wayfinding > a, .realm-trigger, .bottom-nav, 
 const forbidden = /\b(?:energ(?:y|ies)|accurac(?:y|ies)|accurate(?:ly)?|guarantee[ds]?|doom(?:ed)?|disaster|bad luck|misfortune)\b|[%％]/iu;
 const firstFace = /^(?:["'])?(?:Cormorant Garamond|Source Sans 3)(?:["'])?(?:,|$)/;
 const entries = ['/ask', '/divination', '/chart', '/tongling', '/ritual'];
-const routes = ['/', '/transition?frame=line', '/welcome?instant=1', '/world', '/space', ...entries, '/masters'];
+const routes = ['/', '/transition?frame=line', '/welcome?instant=1', '/birth?instant=1', '/world', '/space', ...entries, '/masters'];
 const views = [[390, 844], [1024, 768], [1440, 900]];
 
 function intersects(a, b) {
@@ -135,7 +135,7 @@ try {
     await open(page, base, '/welcome?instant=1');
     await page.locator('[data-preset="lin"]').click();
     await page.locator('#birth-form button[type="submit"]').click();
-    await page.waitForURL('**#/world');
+    await page.waitForURL('**#/birth');
     await open(page, base, '/chart');
     await page.locator('.chart-colophon').first().waitFor();
     await checkType(page, `Sample chart at ${width}`);

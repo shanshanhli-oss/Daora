@@ -1,4 +1,5 @@
 import { tr } from './format.js';
+import { placeHulu } from './hulu.js';
 import idle from '../journey/hulu-idle.png';
 import point from '../journey/hulu-point.png';
 import burst from '../journey/hulu-burst.png';
@@ -20,6 +21,12 @@ export function moveGuide(guide, target, message = '', pose = 'point') {
   caption.textContent = message;
   guide.dataset.pose = target ? pose : 'idle';
   guide.querySelector('img').src = poses[guide.dataset.pose];
+  // At rest the 葫芦 stays in its corner; it only travels while guiding the tour.
+  if (!guide.closest('dialog')) {
+    if (!('huluFloat' in guide.dataset)) placeHulu(guide);
+    return;
+  }
+  placeHulu(guide);
   if (!target) {
     guide.style.removeProperty('--guide-x');
     guide.style.removeProperty('--guide-y');

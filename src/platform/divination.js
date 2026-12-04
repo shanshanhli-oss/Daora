@@ -1,3 +1,5 @@
+import { detailView } from './detail-view.js';
+import { hexagramDetail } from '../ai/detail.js';
 import { HEXAGRAMS, relation } from '../divination/core.js';
 import { read } from '../ai/reader.js';
 import { readingContent } from './ask-reading.js';
@@ -69,6 +71,8 @@ export function plumReading(result, question, { figures, verse, hexName, masterH
         </div>
       </section>`,
     })}
+    ${detailView(hexagramDetail({ base: result.base, changed: result.changed, moving: [result.moving], ti: result.ti, yong: result.yong },
+      { lang: english ? 'en' : 'zh-Hans', nameFor: (hex) => hexName(hex.no), method: 'meihua' }))}
     <div class="result-followup"><a class="button primary" href="#${html(masterHref)}">${tr('找师傅聊聊', 'Talk with a practitioner')}</a>
       ${groveLink()}</div>`;
 }
