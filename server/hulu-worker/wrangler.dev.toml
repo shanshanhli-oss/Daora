@@ -1,0 +1,28 @@
+# Local-only Worker config. Never use this file for a production deploy.
+#   wrangler dev --config wrangler.dev.toml
+# Production CORS stays in wrangler.toml and is only https://shanshanhli-oss.github.io.
+name = "daora-hulu-dev"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# kv_namespaces = [
+#   { binding = "HULU_LIMITS", id = "REPLACE_ME_DEV" }
+# ]
+
+[vars]
+CHAT_BASE_URL = "https://openrouter.ai/api/v1"
+CHAT_MODEL = "deepseek/deepseek-chat"
+OPENROUTER_APP_TITLE = "DAORA Hulu"
+OPENROUTER_APP_URL = "http://localhost:5173"
+DAILY_SPEND_CAP_GBP = "1"
+MONTHLY_SPEND_CAP_GBP = "20"
+DAILY_QUESTION_LIMIT = "20"
+TIMEOUT_MS = "8000"
+MAX_TOKENS = "256"
+ENABLE_WEB_SEARCH = "false"
+LOG_QUESTIONS = "false"
+IP_BURST_PER_MINUTE = "30"
+INPUT_USD_PER_MTOK = "0.28"
+OUTPUT_USD_PER_MTOK = "0.42"
+USD_TO_GBP = "0.79"
+CORS_ORIGINS = "http://localhost:5173"

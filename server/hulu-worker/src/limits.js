@@ -1,6 +1,7 @@
 import { caps, microToGbp, tokensToMicroGbp } from './cost.js';
 
 export const DEFAULT_QUESTION_LIMIT = 20;
+export const DEFAULT_IP_BURST_PER_MINUTE = 30;
 
 const text = new TextEncoder();
 
@@ -70,4 +71,28 @@ export async function recordUse(env, inspection, usage = {}, { searched = false 
     kv.put(monthKey, String(used.month + cost), { expirationTtl: monthTtl }),
   ]);
   return cost;
+}
+
+
+/**
+ * Per-IP burst limit, checked alongside the daily device + IP counters.
+ * Uses a Cloudflare rate-limiting binding when `HULU_RATE_LIMIT` is bound,
+ * and always counts against KV as well so the limit holds in tests and without the binding.
+ */
+export async function inspectIpBurst(env, { ip, now = new Date() }) {
+  if (typeof env.HULU_RATE_LIMIT?.limit === 'function') {
+    const result = await env.HULU_RATE_LIMIT.limit({ key: ip || 'none' });
+    if (!result || result.success === false) return { ok: false, reason: 'rate_limit' };
+  }
+  const kv = env.HULU_LIMITS;
+  const configured = Number(env.IP_BURST_PER_MINUTE);
+  const limit = Number.isFinite(configured) && configured > 0 ? configured : DEFAULT_IP_BURST_PER_MINUTE;
+  if (!kv?.get || !kv?.put) return { ok: true };
+  const salt = env.LIMIT_SALT || 'daora-hulu';
+  const minute = Math.floor((now instanceof Date ? now.getTime() : Number(now)) / 60000);
+  const key = `u:b:${await hashValue(ip || 'none', salt)}:${minute}`;
+  const used = numberOrZero(await kv.get(key));
+  if (used >= limit) return { ok: false, reason: 'rate_limit' };
+  await kv.put(key, String(used + 1), { expirationTtl: 120 });
+  return { ok: true };
 }

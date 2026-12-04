@@ -1,3 +1,9 @@
+/** Privacy line shown in the 葫芦 chat when a live Worker URL is set. */
+export const HULU_PRIVACY_NOTE = {
+  'zh-Hans': '提问会发往中国境外的 AI 服务，只附带命盘摘要，不含姓名。',
+  en: 'Questions go to an AI service outside China, with only the chart summary and no names.',
+};
+
 /**
  * What the browser may send to the 葫芦 Worker: a chart summary and the current page.
  * Names, emails, and raw birth place or time stay on the device.
@@ -37,7 +43,7 @@ export function buildHuluPayload(question, context = {}, lang = 'zh-Hans') {
     : undefined;
   const elements = chart?.pillars ? elementCounts(chart.pillars).counts : context.elements;
   return {
-    question: String(question ?? '').slice(0, 400),
+    question: String(question ?? '').slice(0, 500),
     lang: lang === 'en' ? 'en' : 'zh-Hans',
     search: wantsWebSearch(question),
     context: {

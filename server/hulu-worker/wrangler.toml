@@ -24,7 +24,17 @@ ENABLE_WEB_SEARCH = "false"
 INPUT_USD_PER_MTOK = "0.28"
 OUTPUT_USD_PER_MTOK = "0.42"
 USD_TO_GBP = "0.79"
-CORS_ORIGINS = "https://shanshanhli-oss.github.io,https://rawcdn.githack.com,http://127.0.0.1:5195,http://localhost:5195,http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:4173,http://localhost:4173"
+CORS_ORIGINS = "https://shanshanhli-oss.github.io"
+LOG_QUESTIONS = "false"
+IP_BURST_PER_MINUTE = "30"
+
+# Optional Cloudflare rate-limiting binding (per-IP burst), in addition to the KV daily limits:
+# [[ratelimits]]
+# name = "HULU_RATE_LIMIT"
+# namespace_id = "1001"
+# simple = { limit = 30, period = 60 }
+
+# Development origins belong only in wrangler.dev.toml, never in this production file.
 
 # Alternative — DeepSeek direct (see README). Leave the defaults above unless you have a reason to switch:
 # CHAT_BASE_URL = "https://api.deepseek.com"

@@ -31,10 +31,16 @@ It never forwards a name, an email, or a raw birth place or time, even if the cl
 ## Limits
 
 - 20 questions per user per day, counted against both an anonymous device id and the request IP (hashed in KV).
+- A per-IP burst limit (default 30 requests per minute) via KV, plus an optional Cloudflare rate-limiting binding (`HULU_RATE_LIMIT`).
 - A global spend cap, default **£1 per UTC day** and **£20 per UTC month**, estimated from token usage. Rates are in `wrangler.toml` (`INPUT_USD_PER_MTOK`, `OUTPUT_USD_PER_MTOK`, `USD_TO_GBP`) and should be checked against the current OpenRouter model card.
+- **Set a hard daily spend limit on the OpenRouter key itself** in the OpenRouter dashboard (key usage / credit limit). The Worker caps can race under concurrent requests; the key-level limit is the last line of defence and must be set before going live.
 - When a limit is hit, or the upstream times out or fails, the Worker returns `{ fallback: true }` and the page uses the existing local answers.
-- Replies are capped with `max_tokens` (default 256) and a short system prompt.
-- CORS is an allowlist. The upstream call has an 8 second timeout.
+- Replies use a server-fixed model id (`deepseek/deepseek-chat` by default) and `max_tokens` (256). Client-sent `model`, `max_tokens` or `temperature` values are ignored.
+- Questions are capped at 500 characters; the chart summary is capped at 2048 characters. Oversized requests are rejected.
+- Production CORS allows exactly `https://shanshanhli-oss.github.io` (no path). Any other origin receives **403**. `http://localhost:5173` is only in `wrangler.dev.toml` for local `wrangler dev`, never in the production config.
+- Questions are not logged by default (`LOG_QUESTIONS` is false). Even when enabled, only route, language and length are recorded — never the question text, the key, or an upstream message.
+- Error bodies are generic (`reason` is a short code) and never include upstream messages or the key.
+- The upstream call has an 8 second timeout.
 - Optional web search is behind `ENABLE_WEB_SEARCH` and is **off by default**. Even when the flag is on, search runs only if the client sends `search: true`.
 
 ## Deploy (when you are ready — not part of this pass)
@@ -50,11 +56,17 @@ It never forwards a name, an email, or a raw birth place or time, even if the cl
    wrangler secret put CHAT_API_KEY
    ```
 4. Review `[vars]` in `wrangler.toml`. Leave `ENABLE_WEB_SEARCH` as `"false"` unless you have chosen to turn it on.
-5. Deploy from this folder:
+5. In the OpenRouter dashboard, set a hard daily spend limit on the Dao Wellness key, in addition to the Worker caps.
+6. Deploy from this folder, using the production config only:
    ```bash
    wrangler deploy
    ```
-6. Point the front end at the Worker by setting `VITE_HULU_WORKER_URL` (for example `https://daora-hulu.<account>.workers.dev`) when you build. If that variable is empty, the chat stays local.
+   For local development, use the separate file that allows `http://localhost:5173`:
+   ```bash
+   wrangler dev --config wrangler.dev.toml
+   ```
+   Do not deploy `wrangler.dev.toml`.
+7. Point the front end at the Worker by setting `VITE_HULU_WORKER_URL` (for example `https://daora-hulu.<account>.workers.dev`) when you build. If that variable is empty, the chat stays local.
 
 Set a `LIMIT_SALT` secret as well if you want the IP and device hashes salted with something other than the built-in default.
 

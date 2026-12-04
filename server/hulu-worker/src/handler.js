@@ -1,6 +1,15 @@
 import { caps } from './cost.js';
-import { inspectLimits, recordUse } from './limits.js';
-import { chartSummary, payloadHasPii, redactQuestion, userMessage } from './payload.js';
+import { inspectIpBurst, inspectLimits, recordUse } from './limits.js';
+import {
+  MAX_BODY_BYTES,
+  MAX_QUESTION,
+  chartSummary,
+  contextTooLarge,
+  payloadHasPii,
+  rawQuestionLength,
+  redactQuestion,
+  userMessage,
+} from './payload.js';
 import { SYSTEM_PROMPT } from './prompt.js';
 
 /** Default provider: OpenRouter, model deepseek/deepseek-chat, account under Dao Wellness. */
@@ -8,39 +17,49 @@ export const DEFAULT_BASE_URL = 'https://openrouter.ai/api/v1';
 export const DEFAULT_MODEL = 'deepseek/deepseek-chat';
 export const DEFAULT_TIMEOUT_MS = 8000;
 export const DEFAULT_MAX_TOKENS = 256;
-export const DEFAULT_CORS = [
-  'https://shanshanhli-oss.github.io',
-  'https://rawcdn.githack.com',
-  'http://127.0.0.1:5195',
-  'http://localhost:5195',
-  'http://127.0.0.1:5173',
-  'http://localhost:5173',
-  'http://127.0.0.1:4173',
-  'http://localhost:4173',
-];
+/** Production allowlist: this origin only, with no path. Localhost lives in wrangler.dev.toml. */
+export const PRODUCTION_ORIGIN = 'https://shanshanhli-oss.github.io';
+export const DEFAULT_CORS = [PRODUCTION_ORIGIN];
 
 const ALLOWED_DEVICE = /^[A-Za-z0-9_-]{8,80}$/;
+const SAFE_REASONS = new Set([
+  'origin', 'method', 'bad_request', 'empty', 'too_long', 'pii',
+  'not_configured', 'rate_limit', 'spend_cap', 'timeout', 'upstream',
+]);
+
+export function normalizeOrigin(value) {
+  try {
+    const url = new URL(String(value || '').trim());
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
+    return url.origin;
+  } catch {
+    return '';
+  }
+}
 
 export function allowedOrigins(env = {}) {
-  if (!env.CORS_ORIGINS) return DEFAULT_CORS;
-  return String(env.CORS_ORIGINS).split(/[,\s]+/).map((item) => item.trim()).filter(Boolean);
+  const raw = env.CORS_ORIGINS == null || env.CORS_ORIGINS === ''
+    ? DEFAULT_CORS
+    : String(env.CORS_ORIGINS).split(/[,\s]+/);
+  return [...new Set(raw.map(normalizeOrigin).filter(Boolean))];
+}
+
+export function isAllowedOrigin(origin, env) {
+  const normalized = normalizeOrigin(origin);
+  if (!normalized) return false;
+  return allowedOrigins(env).includes(normalized);
 }
 
 export function corsHeaders(origin, env) {
-  const list = allowedOrigins(env);
-  const allow = list.includes(origin) ? origin : list[0];
+  const normalized = normalizeOrigin(origin);
+  if (!isAllowedOrigin(normalized, env)) return { Vary: 'Origin' };
   return {
-    'Access-Control-Allow-Origin': allow,
+    'Access-Control-Allow-Origin': normalized,
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, X-Daora-Device',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
-}
-
-export function isAllowedOrigin(origin, env) {
-  if (!origin) return true;
-  return allowedOrigins(env).includes(origin);
 }
 
 export function chatCompletionsUrl(base = DEFAULT_BASE_URL) {
@@ -56,21 +75,50 @@ function clientIp(request) {
 }
 
 function json(body, status, origin, env) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', ...corsHeaders(origin, env) },
-  });
+  const headers = { 'Content-Type': 'application/json; charset=utf-8' };
+  if (isAllowedOrigin(origin, env)) Object.assign(headers, corsHeaders(origin, env));
+  return new Response(JSON.stringify(safeBody(body)), { status, headers });
+}
+
+function safeBody(body) {
+  const out = { ok: Boolean(body?.ok) };
+  if (body?.fallback) out.fallback = true;
+  if (body?.reason) out.reason = SAFE_REASONS.has(body.reason) ? body.reason : 'upstream';
+  if (body?.ok && typeof body.text === 'string') out.text = body.text;
+  if (body?.ok && body.source) out.source = 'remote';
+  if (body?.ok && body.usage) {
+    out.usage = {
+      prompt_tokens: Number(body.usage.prompt_tokens) || 0,
+      completion_tokens: Number(body.usage.completion_tokens) || 0,
+    };
+  }
+  if (body?.ok && body.caps) out.caps = body.caps;
+  if (body?.ok && body.provider) out.provider = body.provider;
+  if (body?.ok && body.model) out.model = body.model;
+  if (body?.ok && 'search' in (body || {})) out.search = Boolean(body.search);
+  return out;
 }
 
 function fallback(reason, origin, env, status = 200) {
-  return json({ ok: false, fallback: true, reason }, status, origin, env);
+  return json({ ok: false, fallback: true, reason: SAFE_REASONS.has(reason) ? reason : 'upstream' }, status, origin, env);
+}
+
+function forbid(origin, env) {
+  return new Response(JSON.stringify({ ok: false, reason: 'origin' }), {
+    status: 403,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', Vary: 'Origin' },
+  });
 }
 
 async function readBody(request) {
-  const type = request.headers.get('Content-Type') || '';
-  if (type.includes('application/json')) return request.json();
-  const text = await request.text();
-  return text ? JSON.parse(text) : {};
+  const raw = await request.text();
+  if (raw.length > MAX_BODY_BYTES) {
+    const error = new Error('too_long');
+    error.code = 'too_long';
+    throw error;
+  }
+  if (!raw) return {};
+  return JSON.parse(raw);
 }
 
 function deviceFrom(request, body) {
@@ -78,12 +126,24 @@ function deviceFrom(request, body) {
   return ALLOWED_DEVICE.test(raw) ? raw : 'anonymous';
 }
 
+/** Never write the question, the key, or an upstream message. Off unless LOG_QUESTIONS is true. */
+export function safeLog(env, hooks, event) {
+  if (env.LOG_QUESTIONS !== 'true') return;
+  const log = hooks?.log || (() => {});
+  log({
+    route: event?.route || '',
+    lang: event?.lang || '',
+    length: Number(event?.length) || 0,
+  });
+}
+
 /**
- * OpenAI-compatible chat call (OpenRouter by default, DeepSeek direct if env points there).
- * Web search is off unless ENABLE_WEB_SEARCH is true and the client asked for it.
+ * OpenAI-compatible chat call. Model id and max_tokens are fixed on the server
+ * (env or these defaults). Client-sent model / token / temperature fields are ignored.
  */
 export function buildUpstreamRequest(env, { question, lang, summary, search }) {
   const model = env.CHAT_MODEL || DEFAULT_MODEL;
+  const tokens = Number(env.MAX_TOKENS) > 0 ? Number(env.MAX_TOKENS) : DEFAULT_MAX_TOKENS;
   const searched = env.ENABLE_WEB_SEARCH === 'true' && Boolean(search);
   const body = {
     model,
@@ -91,7 +151,7 @@ export function buildUpstreamRequest(env, { question, lang, summary, search }) {
       { role: 'system', content: SYSTEM_PROMPT },
       { role: 'user', content: userMessage({ question, lang, summary }) },
     ],
-    max_tokens: Number(env.MAX_TOKENS) > 0 ? Number(env.MAX_TOKENS) : DEFAULT_MAX_TOKENS,
+    max_tokens: tokens,
     temperature: 0.6,
   };
   if (searched) body.plugins = [{ id: 'web', max_results: 3 }];
@@ -111,8 +171,12 @@ export async function handleRequest(request, env = {}, hooks = {}) {
   const now = hooks.now ? hooks.now() : new Date();
   const origin = request.headers.get('Origin') || '';
 
+  if (origin && !isAllowedOrigin(origin, env)) return forbid(origin, env);
+  if ((request.method === 'OPTIONS' || request.method === 'POST') && !isAllowedOrigin(origin, env)) {
+    return forbid(origin, env);
+  }
+
   if (request.method === 'OPTIONS') {
-    if (!isAllowedOrigin(origin, env)) return new Response(null, { status: 403 });
     return new Response(null, { status: 204, headers: corsHeaders(origin, env) });
   }
 
@@ -128,26 +192,35 @@ export async function handleRequest(request, env = {}, hooks = {}) {
   }
 
   if (request.method !== 'POST') return json({ ok: false, reason: 'method' }, 405, origin, env);
-  if (origin && !isAllowedOrigin(origin, env)) return json({ ok: false, reason: 'origin' }, 403, origin, env);
 
   let body;
   try {
     body = await readBody(request);
-  } catch {
-    return fallback('bad_request', origin, env, 400);
+  } catch (error) {
+    return fallback(error?.code === 'too_long' ? 'too_long' : 'bad_request', origin, env, 400);
   }
+
+  const rawQuestion = body.question ?? body.text ?? '';
+  if (rawQuestionLength(rawQuestion) > MAX_QUESTION) return fallback('too_long', origin, env, 400);
 
   const ctx = body.context || {};
   const extras = [ctx.person, ctx.name, ctx.email, ctx.place, ctx.placeZh, ctx.date, ctx.time, ctx.timeZone, body.name, body.email];
-  const question = redactQuestion(body.question ?? body.text ?? '', extras);
+  const question = redactQuestion(rawQuestion, extras);
   if (!question) return fallback('empty', origin, env, 400);
+  if (contextTooLarge(body.context || body.summary || {})) return fallback('too_long', origin, env, 400);
   const lang = body.lang === 'en' ? 'en' : 'zh-Hans';
   const summary = chartSummary(body.context || body.summary || {});
+  if (contextTooLarge(summary)) return fallback('too_long', origin, env, 400);
   if (payloadHasPii(summary) || payloadHasPii({ question })) {
     return fallback('pii', origin, env, 400);
   }
 
+  safeLog(env, hooks, { route: summary.page?.route, lang, length: rawQuestionLength(rawQuestion) });
+
   if (!env.CHAT_API_KEY) return fallback('not_configured', origin, env, 503);
+
+  const burst = await inspectIpBurst(env, { ip: clientIp(request), now });
+  if (!burst.ok) return fallback('rate_limit', origin, env, 429);
 
   const inspection = await inspectLimits(env, {
     deviceId: deviceFrom(request, body),
@@ -156,6 +229,7 @@ export async function handleRequest(request, env = {}, hooks = {}) {
   });
   if (!inspection.ok) return fallback(inspection.reason, origin, env, inspection.reason === 'rate_limit' ? 429 : 503);
 
+  // Client-sent model, max_tokens, temperature and similar fields are ignored.
   const upstream = buildUpstreamRequest(env, { question, lang, summary, search: body.search });
   const timeout = Number(env.TIMEOUT_MS) > 0 ? Number(env.TIMEOUT_MS) : DEFAULT_TIMEOUT_MS;
   const abort = new AbortController();
@@ -170,7 +244,8 @@ export async function handleRequest(request, env = {}, hooks = {}) {
     });
   } catch (error) {
     clearTimeout(timer);
-    return fallback(error?.name === 'AbortError' ? 'timeout' : 'upstream', origin, env, 503);
+    const reason = error?.name === 'AbortError' ? 'timeout' : 'upstream';
+    return fallback(reason, origin, env, 503);
   }
   clearTimeout(timer);
 
@@ -187,8 +262,13 @@ export async function handleRequest(request, env = {}, hooks = {}) {
 
   const usage = payload.usage || {};
   await recordUse(env, inspection, usage, { searched: upstream.searched });
-  return json({ ok: true, text: String(text).trim(), source: 'remote', usage: {
-    prompt_tokens: usage.prompt_tokens || 0,
-    completion_tokens: usage.completion_tokens || 0,
-  } }, 200, origin, env);
+  return json({
+    ok: true,
+    text: String(text).trim(),
+    source: 'remote',
+    usage: {
+      prompt_tokens: usage.prompt_tokens || 0,
+      completion_tokens: usage.completion_tokens || 0,
+    },
+  }, 200, origin, env);
 }

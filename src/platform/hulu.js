@@ -5,6 +5,7 @@
 import './hulu.css';
 import idle from '../journey/hulu-idle.png';
 import { askHulu, huluMode } from '../ai/hulu-adapter.js';
+import { HULU_PRIVACY_NOTE } from '../ai/hulu-payload.js';
 import { HULU_SUGGESTIONS } from '../ai/hulu-answers.js';
 import { english, html, tr } from './format.js';
 import { startHuluDust } from './hulu-dust.js';
@@ -138,9 +139,14 @@ export function openHuluChat(trigger) {
   const panel = chatPanel();
   opener = trigger ?? null;
   panel.querySelector('#hulu-chat-title').textContent = tr('葫芦 · 随身问', 'Hulu · Ask me');
-  panel.querySelector('.hulu-chat-note').textContent = huluMode() === 'local'
-    ? tr('本地示例回答，不会上传你的问题', 'Local example answers · Your question stays on this device')
-    : tr('回答仅供参考', 'Answers are for reflection');
+  const note = panel.querySelector('.hulu-chat-note');
+  if (huluMode() === 'local') {
+    note.textContent = tr('本地示例回答，不会上传你的问题', 'Local example answers · Your question stays on this device');
+    note.removeAttribute('data-hulu-privacy');
+  } else {
+    note.textContent = tr(HULU_PRIVACY_NOTE['zh-Hans'], HULU_PRIVACY_NOTE.en);
+    note.setAttribute('data-hulu-privacy', '');
+  }
   const close = panel.querySelector('.hulu-chat-close');
   close.textContent = '×';
   close.setAttribute('aria-label', tr('关闭', 'Close'));

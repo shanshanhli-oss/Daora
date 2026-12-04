@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DEFAULT_BASE_URL, DEFAULT_MODEL, buildUpstreamRequest, handleRequest } from '../server/hulu-worker/src/handler.js';
+import { readFileSync } from 'node:fs';
+import { DEFAULT_BASE_URL, DEFAULT_MODEL, DEFAULT_CORS, PRODUCTION_ORIGIN, buildUpstreamRequest, handleRequest, isAllowedOrigin, safeLog } from '../server/hulu-worker/src/handler.js';
 import { tokensToMicroGbp } from '../server/hulu-worker/src/cost.js';
-import { chartSummary, payloadHasPii, redactQuestion } from '../server/hulu-worker/src/payload.js';
+import { MAX_QUESTION, chartSummary, payloadHasPii, redactQuestion } from '../server/hulu-worker/src/payload.js';
 import { BANNED_PROMPT, SYSTEM_PROMPT, promptPasses } from '../server/hulu-worker/src/prompt.js';
 
 const NOW = new Date('2026-12-04T12:00:00Z');
-const ORIGIN = 'http://127.0.0.1:5195';
+const ORIGIN = 'https://shanshanhli-oss.github.io';
 
 function memoryKv(map = new Map()) {
   return {
@@ -223,6 +224,9 @@ test('web search is ignored unless the flag is on and the client asked', () => {
 test('CORS allowlist rejects an unknown origin', async () => {
   const blocked = await post(cleanQuestion, { env: baseEnv(), origin: 'https://evil.example', fetch: mockChat() });
   assert.equal(blocked.status, 403);
+  const body = await blocked.json();
+  assert.equal(body.reason, 'origin');
+  assert.equal(blocked.headers.get('Access-Control-Allow-Origin'), null);
   const allowed = await handleRequest(new Request('https://hulu.example/ask', {
     method: 'OPTIONS',
     headers: { Origin: ORIGIN, 'Access-Control-Request-Method': 'POST' },
@@ -239,4 +243,146 @@ test('DeepSeek direct is only a base-URL switch', () => {
   assert.equal(request.url, 'https://api.deepseek.com/chat/completions');
   assert.equal(request.body.model, 'deepseek-chat');
   assert.equal(request.headers['X-Title'], undefined);
+});
+
+test('production CORS allowlist is exactly the GitHub Pages origin, with no path', () => {
+  assert.deepEqual(DEFAULT_CORS, [PRODUCTION_ORIGIN]);
+  assert.equal(PRODUCTION_ORIGIN, 'https://shanshanhli-oss.github.io');
+  assert.equal(isAllowedOrigin('https://shanshanhli-oss.github.io', {}), true);
+  assert.equal(isAllowedOrigin('https://shanshanhli-oss.github.io/Daora/', {}), true);
+  assert.equal(isAllowedOrigin('http://localhost:5173', {}), false);
+  assert.equal(isAllowedOrigin('https://rawcdn.githack.com', {}), false);
+  const toml = readFileSync(new URL('../server/hulu-worker/wrangler.toml', import.meta.url), 'utf8');
+  assert.match(toml, /CORS_ORIGINS = "https:\/\/shanshanhli-oss\.github\.io"/);
+  assert.doesNotMatch(toml, /localhost|127\.0\.0\.1|rawcdn|githack/);
+  const dev = readFileSync(new URL('../server/hulu-worker/wrangler.dev.toml', import.meta.url), 'utf8');
+  assert.match(dev, /CORS_ORIGINS = "http:\/\/localhost:5173"/);
+  assert.match(dev, /Never use this file for a production deploy/);
+});
+
+test('localhost is allowed only when the dev CORS env is set', async () => {
+  const capture = [];
+  const local = 'http://localhost:5173';
+  const denied = await post(cleanQuestion, { env: baseEnv(), origin: local, fetch: mockChat({ capture }) });
+  assert.equal(denied.status, 403);
+  assert.equal(denied.headers.get('Access-Control-Allow-Origin'), null);
+  assert.equal(capture.length, 0);
+  const env = baseEnv({ CORS_ORIGINS: 'http://localhost:5173' });
+  const allowed = await post(cleanQuestion, { env, origin: local, fetch: mockChat({ capture }) });
+  assert.equal((await allowed.json()).ok, true);
+  assert.equal(allowed.headers.get('Access-Control-Allow-Origin'), local);
+});
+
+test('a request with no Origin is rejected with 403 on POST and OPTIONS', async () => {
+  const env = baseEnv();
+  const postNoOrigin = await handleRequest(new Request('https://hulu.example/ask', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Daora-Device': 'device-test-aaa' },
+    body: JSON.stringify(cleanQuestion),
+  }), env, { fetch: mockChat(), now: () => NOW });
+  assert.equal(postNoOrigin.status, 403);
+  const options = await handleRequest(new Request('https://hulu.example/ask', { method: 'OPTIONS' }), env);
+  assert.equal(options.status, 403);
+});
+
+test('a Cloudflare rate-limiting binding rejects a burst per IP alongside the device cap', async () => {
+  const capture = [];
+  const env = baseEnv({
+    HULU_RATE_LIMIT: { async limit() { return { success: false }; } },
+  });
+  const blocked = await post(cleanQuestion, { env, fetch: mockChat({ capture }), device: 'device-fresh-zzz' });
+  assert.equal(blocked.status, 429);
+  assert.equal((await blocked.json()).reason, 'rate_limit');
+  assert.equal(capture.length, 0);
+});
+
+test('the per-IP KV burst limit triggers independently of the daily device cap', async () => {
+  const capture = [];
+  const env = baseEnv({ IP_BURST_PER_MINUTE: '2', DAILY_QUESTION_LIMIT: '20' });
+  const fetch = mockChat({ capture });
+  assert.equal((await (await post(cleanQuestion, { env, fetch, device: 'device-burst-a', ip: '192.0.2.9' })).json()).ok, true);
+  assert.equal((await (await post(cleanQuestion, { env, fetch, device: 'device-burst-b', ip: '192.0.2.9' })).json()).ok, true);
+  const blocked = await post(cleanQuestion, { env, fetch, device: 'device-burst-c', ip: '192.0.2.9' });
+  assert.equal(blocked.status, 429);
+  assert.equal((await blocked.json()).reason, 'rate_limit');
+  assert.equal(capture.length, 2);
+  const README = readFileSync(new URL('../server/hulu-worker/README.md', import.meta.url), 'utf8');
+  assert.match(README, /hard daily spend limit on the OpenRouter key itself/);
+});
+
+test('questions longer than 500 characters or a too-large context are rejected', async () => {
+  const capture = [];
+  const env = baseEnv();
+  const long = await post({ ...cleanQuestion, question: '今'.repeat(MAX_QUESTION + 1) }, { env, fetch: mockChat({ capture }) });
+  assert.equal(long.status, 400);
+  assert.equal((await long.json()).reason, 'too_long');
+  const huge = await post({ ...cleanQuestion, context: { route: '/space', notes: 'x'.repeat(3000) } }, { env, fetch: mockChat({ capture }) });
+  assert.equal(huge.status, 400);
+  assert.equal((await huge.json()).reason, 'too_long');
+  assert.equal(capture.length, 0);
+});
+
+test('client-sent model and max_tokens are ignored; the server fixes both', async () => {
+  const capture = [];
+  const env = baseEnv();
+  const response = await post({
+    ...cleanQuestion,
+    model: 'gpt-4o',
+    max_tokens: 4000,
+    maxTokens: 4000,
+    temperature: 1.9,
+  }, { env, fetch: mockChat({ capture }) });
+  assert.equal((await response.json()).ok, true);
+  assert.equal(capture[0].body.model, 'deepseek/deepseek-chat');
+  assert.equal(capture[0].body.max_tokens, 256);
+  assert.equal(capture[0].body.temperature, 0.6);
+});
+
+test('questions are not logged by default, and never with the key or the text', async () => {
+  const lines = [];
+  const hook = (event) => lines.push(event);
+  const original = console.log;
+  const consoleLines = [];
+  const question = '这是一条不应出现在日志里的问题';
+  console.log = (...args) => consoleLines.push(args.join(' '));
+  try {
+    const env = baseEnv();
+    await post({ ...cleanQuestion, question }, { env, fetch: mockChat() });
+    await post({ ...cleanQuestion, question }, { env, fetch: mockChat() });
+    const enabled = baseEnv({ LOG_QUESTIONS: 'true' });
+    await handleRequest(new Request('https://hulu.example/ask', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: ORIGIN,
+        'X-Daora-Device': 'device-test-aaa',
+        'CF-Connecting-IP': '203.0.113.10',
+      },
+      body: JSON.stringify({ ...cleanQuestion, question }),
+    }), enabled, { fetch: mockChat(), now: () => NOW, log: hook });
+  } finally {
+    console.log = original;
+  }
+  const blob = JSON.stringify(lines) + consoleLines.join('\n');
+  assert.doesNotMatch(blob, /不应出现在日志里|test-not-a-real-key|CHAT_API_KEY/);
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0].length, [...question].length);
+  assert.equal(lines[0].route, '/space');
+  safeLog(baseEnv(), { log: hook }, { route: '/x', lang: 'en', length: 3, question: 'secret' });
+  assert.equal(lines.length, 1);
+});
+
+test('error responses are generic and never leak an upstream message or the key', async () => {
+  const env = baseEnv();
+  const fetch = async () => new Response(JSON.stringify({
+    error: { message: 'Invalid API key test-not-a-real-key', type: 'auth' },
+    choices: [],
+  }), { status: 401, headers: { 'Content-Type': 'application/json' } });
+  const response = await post(cleanQuestion, { env, fetch });
+  const text = await response.text();
+  const body = JSON.parse(text);
+  assert.equal(body.fallback, true);
+  assert.equal(body.reason, 'upstream');
+  assert.equal(Object.keys(body).sort().join(), 'fallback,ok,reason');
+  assert.doesNotMatch(text, /Invalid API key|test-not-a-real-key|sk-|Authorization|choices|error/);
 });

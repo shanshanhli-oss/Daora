@@ -12,7 +12,9 @@ const ISO_DATE = /\b\d{4}[-/.]\d{1,2}[-/.]\d{1,2}\b/g;
 const CLOCK = /\b\d{1,2}:\d{2}(?::\d{2})?\b/g;
 const TEL = /\+?\d[\d\s().-]{7,}\d/g;
 
-export const MAX_QUESTION = 400;
+export const MAX_QUESTION = 500;
+export const MAX_CONTEXT_CHARS = 2048;
+export const MAX_BODY_BYTES = 8192;
 
 export function redactQuestion(text, extra = []) {
   let value = String(text ?? '');
@@ -132,4 +134,13 @@ export function userMessage({ question, lang, summary }) {
     summary.isExample ? 'This is an example chart, not a private one.' : '',
     `Question: ${question}`,
   ].filter(Boolean).join('\n');
+}
+
+
+export function contextTooLarge(summary) {
+  return JSON.stringify(summary ?? {}).length > MAX_CONTEXT_CHARS;
+}
+
+export function rawQuestionLength(value) {
+  return String(value ?? '').length;
 }
