@@ -5,9 +5,17 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'LXGW WenKai';
+  src: url('../fonts/lxgw-wenkai-journey.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
 html[lang^='zh'] {
   #platform {
     --journey-song: 'Journey Song', 'EB Garamond', 'Songti SC', 'Noto Serif SC', serif;
+    --journey-kai: 'LXGW WenKai', var(--journey-song);
     font-family: var(--journey-song);
     line-height: 1.75;
   }
@@ -17,13 +25,20 @@ html[lang^='zh'] {
     --sans: var(--journey-song);
   }
 
-  #platform :is(h1, h2, h3, button, input, select, textarea, .chart-colophon i),
-  #world :is(.place .label, .myspace .door, .myspace .hint, .story .kicker, .story .practice .tag, .story .practice .txt, .today) {
+  #platform :is(button, input, select, textarea, .chart-colophon, .tiba .sub),
+  #world :is(.myspace .hint, .story .practice .tag, .story .practice .txt, .today) {
     font-family: var(--journey-song);
   }
 
-  #platform :is(h1, h2, h3) { font-weight: 600; line-height: 1.32; letter-spacing: .045em; }
-  #platform :is(h1, .seal, .tiba .v, .chart-colophon i, .result-colophon i) { font-weight: 700; }
+  #platform :is(h1, h2, h3, h4, .seal, .brand i, .tiba .v, .chart-colophon i, .result-colophon i,
+      .hexagram-inscription span, .wood-seal, .ritual-seal),
+  #opening :is(h1, h2, h3, .title),
+  #world :is(.place .label, .myspace .door, .story .kicker, .story h1) {
+    font-family: var(--journey-kai);
+    font-weight: 400;
+  }
+
+  #platform :is(h1, h2, h3) { line-height: 1.32; letter-spacing: .04em; }
   #platform :is(.welcome-helper, .statement, .reading-section p, .result-card p, .story .zh p) {
     line-height: 1.78;
     letter-spacing: .015em;
@@ -50,7 +65,7 @@ html[lang^='zh'] {
     }
   }
 
-  #platform :is(.tool-entry .entry-script > p, .hexagram-inscription span, .result-colophon span, .tiba .v) {
+  #platform :is(.tool-entry .entry-script > p, .result-colophon span) {
     font-weight: 600;
   }
 }

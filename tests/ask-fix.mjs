@@ -104,7 +104,11 @@ try {
           .evaluateAll((nodes) => nodes.map((node) => node.value)),
         [2, 5],
       );
-      assert.match(await page.locator('[data-reading-section="rule"] li').first().innerText(), /大蹇朋来/);
+      assert.match(await page.locator('[data-reading-section="moving"]').innerText(), /大蹇朋来/);
+      assert.match(
+        await page.locator('[data-reading-section="rule"] li').first().innerText(),
+        lang === 'en' ? /already given above/ : /主读已见于上文/,
+      );
       const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       assert.deepEqual(
         scan.violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)]),
