@@ -21,6 +21,23 @@ export const DEFAULT_MAX_TOKENS = 256;
 export const PRODUCTION_ORIGIN = 'https://shanshanhli-oss.github.io';
 export const DEFAULT_CORS = [PRODUCTION_ORIGIN];
 
+/** Pin OpenRouter routing so DeepSeek's own servers are never used. Client cannot override this. */
+export const OPENROUTER_PROVIDER_PIN = Object.freeze({
+  ignore: Object.freeze(['DeepSeek']),
+  allow_fallbacks: true,
+  data_collection: 'deny',
+});
+
+export function isOpenRouterBase(env = {}) {
+  return String(env.CHAT_BASE_URL || DEFAULT_BASE_URL).includes('openrouter.ai');
+}
+
+export function configuredProvider(env = {}) {
+  if (isOpenRouterBase(env)) return 'openrouter';
+  const base = String(env.CHAT_BASE_URL || '');
+  return base.includes('deepseek.com') ? 'deepseek' : 'custom';
+}
+
 const ALLOWED_DEVICE = /^[A-Za-z0-9_-]{8,80}$/;
 const SAFE_REASONS = new Set([
   'origin', 'method', 'bad_request', 'empty', 'too_long', 'pii',
@@ -94,6 +111,7 @@ function safeBody(body) {
   if (body?.ok && body.provider) out.provider = body.provider;
   if (body?.ok && body.model) out.model = body.model;
   if (body?.ok && 'search' in (body || {})) out.search = Boolean(body.search);
+  if (body?.ok && 'outsideChina' in (body || {})) out.outsideChina = Boolean(body.outsideChina);
   return out;
 }
 
@@ -146,12 +164,13 @@ export function safeLog(env, hooks, event) {
 
 /**
  * OpenAI-compatible chat call. Model id and max_tokens are fixed on the server
- * (env or these defaults). Client-sent model / token / temperature fields are ignored.
+ * (env or these defaults). Client-sent model / token / temperature / provider fields are ignored.
  */
 export function buildUpstreamRequest(env, { question, lang, summary, search }) {
   const model = env.CHAT_MODEL || DEFAULT_MODEL;
   const tokens = Number(env.MAX_TOKENS) > 0 ? Number(env.MAX_TOKENS) : DEFAULT_MAX_TOKENS;
   const searched = env.ENABLE_WEB_SEARCH === 'true' && Boolean(search);
+  const openrouter = isOpenRouterBase(env);
   const body = {
     model,
     messages: [
@@ -162,11 +181,19 @@ export function buildUpstreamRequest(env, { question, lang, summary, search }) {
     temperature: 0.6,
   };
   if (searched) body.plugins = [{ id: 'web', max_results: 3 }];
+  // Only pin providers on OpenRouter. DeepSeek's own API has no such field.
+  if (openrouter) {
+    body.provider = {
+      ignore: [...OPENROUTER_PROVIDER_PIN.ignore],
+      allow_fallbacks: OPENROUTER_PROVIDER_PIN.allow_fallbacks,
+      data_collection: OPENROUTER_PROVIDER_PIN.data_collection,
+    };
+  }
   const headers = {
     Authorization: `Bearer ${env.CHAT_API_KEY}`,
     'Content-Type': 'application/json',
   };
-  if ((env.CHAT_BASE_URL || DEFAULT_BASE_URL).includes('openrouter.ai')) {
+  if (openrouter) {
     if (env.OPENROUTER_APP_URL) headers['HTTP-Referer'] = env.OPENROUTER_APP_URL;
     headers['X-Title'] = env.OPENROUTER_APP_TITLE || 'DAORA Hulu';
   }
@@ -188,7 +215,8 @@ export async function handleRequest(request, env = {}, hooks = {}) {
     const { daily, monthly } = caps(env);
     return json({
       ok: true,
-      provider: (env.CHAT_BASE_URL || DEFAULT_BASE_URL).includes('openrouter.ai') ? 'openrouter' : 'custom',
+      provider: configuredProvider(env),
+      outsideChina: isOpenRouterBase(env),
       model: env.CHAT_MODEL || DEFAULT_MODEL,
       search: env.ENABLE_WEB_SEARCH === 'true',
       caps: { dailyGbp: daily, monthlyGbp: monthly, questionsPerDay: Number(env.DAILY_QUESTION_LIMIT) || 20 },

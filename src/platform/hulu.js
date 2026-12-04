@@ -4,8 +4,8 @@
  */
 import './hulu.css';
 import idle from '../journey/hulu-idle.png';
-import { askHulu, huluMode } from '../ai/hulu-adapter.js';
-import { HULU_PRIVACY_NOTE } from '../ai/hulu-payload.js';
+import { askHulu, huluMode, huluWorkerConfig, loadHuluWorkerConfig } from '../ai/hulu-adapter.js';
+import { privacyNoteForConfig } from '../ai/hulu-payload.js';
 import { HULU_SUGGESTIONS } from '../ai/hulu-answers.js';
 import { english, html, tr } from './format.js';
 import { startHuluDust } from './hulu-dust.js';
@@ -114,6 +114,19 @@ function chatPanel() {
   return panel;
 }
 
+function paintPrivacyNote(panel) {
+  const note = panel.querySelector('.hulu-chat-note');
+  if (!note) return;
+  if (huluMode() === 'local') {
+    note.textContent = tr('本地示例回答，不会上传你的问题', 'Local example answers · Your question stays on this device');
+    note.removeAttribute('data-hulu-privacy');
+    return;
+  }
+  const copy = privacyNoteForConfig(huluWorkerConfig());
+  note.textContent = tr(copy['zh-Hans'], copy.en);
+  note.setAttribute('data-hulu-privacy', /outside China|中国境外/.test(copy.en + copy['zh-Hans']) ? 'openrouter' : 'direct');
+}
+
 function bubble(panel, from, text) {
   return appendHuluMessage(panel.querySelector('.hulu-log'), from, text);
 }
@@ -133,13 +146,11 @@ export function openHuluChat(trigger) {
   const panel = chatPanel();
   opener = trigger ?? null;
   panel.querySelector('#hulu-chat-title').textContent = tr('葫芦 · 随身问', 'Hulu · Ask me');
-  const note = panel.querySelector('.hulu-chat-note');
-  if (huluMode() === 'local') {
-    note.textContent = tr('本地示例回答，不会上传你的问题', 'Local example answers · Your question stays on this device');
-    note.removeAttribute('data-hulu-privacy');
-  } else {
-    note.textContent = tr(HULU_PRIVACY_NOTE['zh-Hans'], HULU_PRIVACY_NOTE.en);
-    note.setAttribute('data-hulu-privacy', '');
+  paintPrivacyNote(panel);
+  if (huluMode() !== 'local') {
+    loadHuluWorkerConfig().then(() => {
+      if (panel.isConnected && !panel.hidden) paintPrivacyNote(panel);
+    });
   }
   const close = panel.querySelector('.hulu-chat-close');
   close.textContent = '×';

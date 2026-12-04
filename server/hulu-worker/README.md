@@ -14,7 +14,7 @@ The committed defaults use OpenRouter, under the **Dao Wellness** account, with 
 | Model | `deepseek/deepseek-chat` |
 | Key | Worker secret `CHAT_API_KEY` (an OpenRouter key, never committed) |
 
-OpenRouter is a US-based gateway. It is the default because it keeps billing and key management in one international account, and DeepSeek’s chat model stays inexpensive through that gateway.
+OpenRouter is a US-based gateway. It is the default because it keeps billing and key management in one international account, and DeepSeek’s chat model stays inexpensive through that gateway. Holly chose this non-China host for GDPR. Every OpenRouter request pins routing so DeepSeek’s own servers are never used: the Worker sends `provider: { ignore: ['DeepSeek'], allow_fallbacks: true, data_collection: 'deny' }`. That pin is fixed server-side; the client cannot override it. This is what makes the in-chat “outside China” / “中国境外” wording true. The pin is applied only when the base URL is OpenRouter.
 
 ## What the Worker sends
 
@@ -35,6 +35,7 @@ It never forwards a name, an email, or a raw birth place or time, even if the cl
 - A global spend cap, default **£1 per UTC day** and **£20 per UTC month**, estimated from token usage. Rates are in `wrangler.toml` (`INPUT_USD_PER_MTOK`, `OUTPUT_USD_PER_MTOK`, `USD_TO_GBP`) and should be checked against the current OpenRouter model card.
 - **Set a hard credit limit on the OpenRouter key itself** in the OpenRouter dashboard (key usage / credit limit), for example **£5/month**, in addition to the Worker caps. The Worker caps can race under concurrent requests; the key-level limit is the last line of defence and must be set before going live.
 - In the OpenRouter dashboard, turn on privacy settings for the Dao Wellness key: disable prompt training (do not allow prompts to be used to train models), and use zero-data-retention providers where they are available.
+- OpenRouter requests always include a server-fixed provider pin (`ignore: ['DeepSeek']`, `allow_fallbacks: true`, `data_collection: 'deny'`), so the model is not run on DeepSeek’s own servers. The in-chat privacy note therefore keeps the “outside China” / “中国境外” wording on this default path.
 - When a limit is hit, or the upstream times out or fails, the Worker returns `{ fallback: true }` and the page uses the existing local answers.
 - Replies use a server-fixed model id (`deepseek/deepseek-chat` by default) and `max_tokens` (256). Client-sent `model`, `max_tokens` or `temperature` values are ignored.
 - Questions are capped at 500 characters; the chart summary is capped at 2048 characters. Oversized requests are rejected.
@@ -85,13 +86,15 @@ CHAT_BASE_URL = "https://api.deepseek.com"
 CHAT_MODEL = "deepseek-chat"
 ```
 
-Then put a DeepSeek key in `CHAT_API_KEY`. The rest of the Worker (limits, CORS, PII stripping, fallback) stays the same. Web-search plugins are an OpenRouter feature; they will not run on DeepSeek direct.
+Then put a DeepSeek key in `CHAT_API_KEY`. The rest of the Worker (limits, CORS, PII stripping, fallback) stays the same. Web-search plugins are an OpenRouter feature; they will not run on DeepSeek direct. The OpenRouter provider pin is not sent on this path.
+
+If you switch to DeepSeek direct, the in-chat privacy note **drops** the “outside China” / “中国境外” wording. The page reads the Worker config GET (`provider` and `outsideChina`) and swaps the note automatically. Prefer the OpenRouter default unless you have a reason to call DeepSeek directly.
 
 ## Draft privacy notice — OpenRouter (primary)
 
 Use this wording when the Worker is on the default OpenRouter path (Dao Wellness account):
 
-> When you choose to ask 葫芦 online, your question and a short anonymous summary of the chart already on this device — the four pillars, the five-phase counts, and today’s rhythm — are sent first to our Cloudflare Worker, then to OpenRouter, a United States–based model gateway operated under the Dao Wellness account. We do not send your name, your email, or the raw place or time of your birth. OpenRouter’s privacy policy and data-processing terms cover that hop, and the model may be run by the provider OpenRouter selects; please read their current terms if you need a specific region. Daora does not store your questions. You can keep answers on this device at any time by leaving the online chat unset.
+> When you choose to ask 葫芦 online, your question and a short anonymous summary of the chart already on this device — the four pillars, the five-phase counts, and today’s rhythm — are sent first to our Cloudflare Worker, then to OpenRouter, a United States–based model gateway operated under the Dao Wellness account. We do not send your name, your email, or the raw place or time of your birth. OpenRouter’s privacy policy and data-processing terms cover that hop. We instruct OpenRouter to ignore the DeepSeek provider and to deny data-collection providers, so the request is not sent to DeepSeek’s own servers in China; a DeepSeek model may still be served by another OpenRouter provider outside China. Daora does not store your questions. You can keep answers on this device at any time by leaving the online chat unset.
 
 ## Draft privacy notice — DeepSeek direct (alternative)
 

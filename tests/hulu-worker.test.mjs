@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { DEFAULT_BASE_URL, DEFAULT_MODEL, DEFAULT_CORS, PRODUCTION_ORIGIN, buildUpstreamRequest, handleRequest, isAllowedOrigin, safeLog } from '../server/hulu-worker/src/handler.js';
+import { DEFAULT_BASE_URL, DEFAULT_MODEL, DEFAULT_CORS, PRODUCTION_ORIGIN, OPENROUTER_PROVIDER_PIN, buildUpstreamRequest, configuredProvider, handleRequest, isAllowedOrigin, isOpenRouterBase, safeLog } from '../server/hulu-worker/src/handler.js';
 import { tokensToMicroGbp } from '../server/hulu-worker/src/cost.js';
 import { MAX_QUESTION, chartSummary, payloadHasPii, redactQuestion } from '../server/hulu-worker/src/payload.js';
 import { BANNED_PROMPT, SYSTEM_PROMPT, promptPasses } from '../server/hulu-worker/src/prompt.js';
@@ -105,6 +105,10 @@ test('default provider is OpenRouter with deepseek/deepseek-chat', () => {
   assert.equal(request.body.model, 'deepseek/deepseek-chat');
   assert.equal(request.body.max_tokens, 256);
   assert.equal(request.headers['X-Title'], 'DAORA Hulu');
+  assert.deepEqual(request.body.provider, { ignore: ['DeepSeek'], allow_fallbacks: true, data_collection: 'deny' });
+  assert.deepEqual(OPENROUTER_PROVIDER_PIN, { ignore: ['DeepSeek'], allow_fallbacks: true, data_collection: 'deny' });
+  assert.equal(isOpenRouterBase(baseEnv()), true);
+  assert.equal(configuredProvider(baseEnv()), 'openrouter');
 });
 
 test('PII is stripped from the chart summary and the question', () => {
@@ -244,6 +248,9 @@ test('DeepSeek direct is only a base-URL switch', () => {
   assert.equal(request.url, 'https://api.deepseek.com/chat/completions');
   assert.equal(request.body.model, 'deepseek-chat');
   assert.equal(request.headers['X-Title'], undefined);
+  assert.equal(request.body.provider, undefined);
+  assert.equal(isOpenRouterBase(baseEnv({ CHAT_BASE_URL: 'https://api.deepseek.com' })), false);
+  assert.equal(configuredProvider(baseEnv({ CHAT_BASE_URL: 'https://api.deepseek.com' })), 'deepseek');
 });
 
 test('production CORS allowlist is exactly the GitHub Pages origin, with no path', () => {
@@ -435,6 +442,12 @@ test('the README requires LIMIT_SALT, mandatory KV, a key credit limit, and Open
   assert.match(README, /disable prompt training/);
   assert.match(README, /zero-data-retention/);
   assert.match(README, /\[\[ratelimits\]\]`? binding is already enabled/);
+  assert.match(README, /ignore: \['DeepSeek'\]/);
+  assert.match(README, /allow_fallbacks: true/);
+  assert.match(README, /data_collection: 'deny'/);
+  assert.match(README, /outside China/);
+  assert.match(README, /中国境外/);
+  assert.match(README, /drops/i);
 });
 
 test('the config GET is restricted to the allowed origin', async () => {
@@ -444,7 +457,10 @@ test('the config GET is restricted to the allowed origin', async () => {
     headers: { Origin: ORIGIN },
   }), env);
   assert.equal(allowed.status, 200);
-  assert.equal((await allowed.json()).ok, true);
+  const body = await allowed.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.provider, 'openrouter');
+  assert.equal(body.outsideChina, true);
   assert.equal(allowed.headers.get('Access-Control-Allow-Origin'), ORIGIN);
   const blocked = await handleRequest(new Request('https://hulu.example/ask', {
     method: 'GET',
@@ -509,4 +525,32 @@ test('client IP uses CF-Connecting-IP only and ignores X-Forwarded-For', async (
 
   const onlyXff = await burst('device-xff-e', { 'X-Forwarded-For': '192.0.2.50' });
   assert.equal((await onlyXff.json()).ok, true);
+});
+
+test('OpenRouter provider pin is fixed server-side and ignores a client-sent provider', async () => {
+  const capture = [];
+  const env = baseEnv();
+  const response = await post({
+    ...cleanQuestion,
+    provider: { ignore: [], only: ['DeepSeek'], allow_fallbacks: false, data_collection: 'allow' },
+  }, { env, fetch: mockChat({ capture }) });
+  assert.equal((await response.json()).ok, true);
+  assert.deepEqual(capture[0].body.provider, { ignore: ['DeepSeek'], allow_fallbacks: true, data_collection: 'deny' });
+  const direct = buildUpstreamRequest(baseEnv({
+    CHAT_BASE_URL: 'https://api.deepseek.com',
+    CHAT_MODEL: 'deepseek-chat',
+  }), { question: 'hello', lang: 'en', summary: chartSummary({}), search: false, provider: { only: ['DeepSeek'] } });
+  assert.equal(direct.body.provider, undefined);
+});
+
+test('config GET reports outsideChina false when DeepSeek direct is configured', async () => {
+  const env = baseEnv({ CHAT_BASE_URL: 'https://api.deepseek.com', CHAT_MODEL: 'deepseek-chat' });
+  const response = await handleRequest(new Request('https://hulu.example/ask', {
+    method: 'GET',
+    headers: { Origin: ORIGIN },
+  }), env);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.provider, 'deepseek');
+  assert.equal(body.outsideChina, false);
 });

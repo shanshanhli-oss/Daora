@@ -11,6 +11,7 @@ import { buildHuluPayload, huluDeviceId } from './hulu-payload.js';
 
 let remote = null;
 let workerUrlOverride;
+let cachedWorkerConfig = null;
 
 function envWorkerUrl() {
   try {
@@ -29,6 +30,33 @@ export function setHuluRemote(fn) {
 /** Override the Worker URL in tests. Pass null to force local mode, undefined to restore env. */
 export function setHuluWorkerUrl(url) {
   workerUrlOverride = url;
+  cachedWorkerConfig = null;
+}
+
+export function huluWorkerConfig() {
+  return cachedWorkerConfig;
+}
+
+/**
+ * Load the Worker config GET so the chat can switch the privacy note.
+ * `outsideChina` is true only when the Worker is on OpenRouter (DeepSeek's own servers pinned out).
+ */
+export async function loadHuluWorkerConfig({ url, fetch: fetchFn, force = false } = {}) {
+  const endpoint = url || huluWorkerUrl();
+  if (!endpoint) return null;
+  if (cachedWorkerConfig && !force) return cachedWorkerConfig;
+  try {
+    const response = await (fetchFn || fetch)(endpoint, { method: 'GET' });
+    const data = await response.json().catch(() => null);
+    if (!data || data.ok !== true) return null;
+    cachedWorkerConfig = {
+      provider: data.provider || 'custom',
+      outsideChina: data.outsideChina === true,
+    };
+    return cachedWorkerConfig;
+  } catch {
+    return null;
+  }
 }
 
 export function huluWorkerUrl() {

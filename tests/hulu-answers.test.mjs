@@ -64,8 +64,8 @@ test('adapter answers locally and can be swapped for a future live service', asy
   assert.equal(huluMode(), 'local');
 });
 
-import { buildHuluPayload, HULU_PRIVACY_NOTE } from '../src/ai/hulu-payload.js';
-import { setHuluWorkerUrl, huluWorkerUrl, callHuluWorker } from '../src/ai/hulu-adapter.js';
+import { buildHuluPayload, HULU_PRIVACY_NOTE, HULU_PRIVACY_NOTE_DIRECT, privacyNoteForConfig } from '../src/ai/hulu-payload.js';
+import { setHuluWorkerUrl, huluWorkerUrl, callHuluWorker, loadHuluWorkerConfig, huluWorkerConfig } from '../src/ai/hulu-adapter.js';
 
 test('without a Worker URL the chat stays on the local canned answers', async () => {
   setHuluWorkerUrl('');
@@ -152,4 +152,37 @@ test('the live chat privacy note is a one-line zh and en notice without names', 
   assert.match(HULU_PRIVACY_NOTE.en, /not stored by Daora/);
   assert.doesNotMatch(HULU_PRIVACY_NOTE.en + HULU_PRIVACY_NOTE['zh-Hans'], /能量|energy|[%％]|准确|灵验/);
   assert.ok(!HULU_PRIVACY_NOTE['zh-Hans'].includes('\n') && !HULU_PRIVACY_NOTE.en.includes('\n'));
+});
+
+test('the DeepSeek-direct privacy note drops outside China and is selected by config', () => {
+  assert.doesNotMatch(HULU_PRIVACY_NOTE_DIRECT['zh-Hans'], /中国境外/);
+  assert.doesNotMatch(HULU_PRIVACY_NOTE_DIRECT.en, /outside China/);
+  assert.match(HULU_PRIVACY_NOTE_DIRECT['zh-Hans'], /第三方 AI 服务（DeepSeek）/);
+  assert.match(HULU_PRIVACY_NOTE_DIRECT['zh-Hans'], /Daora 不会存储你的问题/);
+  assert.match(HULU_PRIVACY_NOTE_DIRECT.en, /third-party AI provider \(DeepSeek\)/);
+  assert.match(HULU_PRIVACY_NOTE_DIRECT.en, /not stored by Daora/);
+  assert.ok(!HULU_PRIVACY_NOTE_DIRECT['zh-Hans'].includes('\n') && !HULU_PRIVACY_NOTE_DIRECT.en.includes('\n'));
+  assert.equal(privacyNoteForConfig(null), HULU_PRIVACY_NOTE);
+  assert.equal(privacyNoteForConfig({ provider: 'openrouter', outsideChina: true }), HULU_PRIVACY_NOTE);
+  assert.equal(privacyNoteForConfig({ provider: 'deepseek', outsideChina: false }), HULU_PRIVACY_NOTE_DIRECT);
+  assert.equal(privacyNoteForConfig({ provider: 'custom', outsideChina: false }), HULU_PRIVACY_NOTE_DIRECT);
+});
+
+test('loadHuluWorkerConfig switches the privacy note from the Worker config GET', async () => {
+  setHuluWorkerUrl('https://hulu.example/ask');
+  const openrouter = await loadHuluWorkerConfig({
+    force: true,
+    fetch: async () => new Response(JSON.stringify({ ok: true, provider: 'openrouter', outsideChina: true }), { status: 200 }),
+  });
+  assert.equal(openrouter.outsideChina, true);
+  assert.equal(privacyNoteForConfig(huluWorkerConfig()), HULU_PRIVACY_NOTE);
+  const direct = await loadHuluWorkerConfig({
+    force: true,
+    fetch: async () => new Response(JSON.stringify({ ok: true, provider: 'deepseek', outsideChina: false }), { status: 200 }),
+  });
+  assert.equal(direct.provider, 'deepseek');
+  assert.equal(direct.outsideChina, false);
+  assert.equal(privacyNoteForConfig(huluWorkerConfig()), HULU_PRIVACY_NOTE_DIRECT);
+  setHuluWorkerUrl(undefined);
+  assert.equal(huluWorkerConfig(), null);
 });
