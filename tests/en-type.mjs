@@ -16,7 +16,8 @@ const typography = [
 const entryParts = '.entry-script h1 > span, .entry-script > p, .entry-cta';
 const chrome = '#platform > .top, .wayfinding > a, .realm-trigger, .bottom-nav, #platform > .journey-guide > summary';
 const forbidden = /\b(?:energ(?:y|ies)|accurac(?:y|ies)|accurate(?:ly)?|guarantee[ds]?|doom(?:ed)?|disaster|bad luck|misfortune)\b|[%％]/iu;
-const firstFace = /^(?:["'])?(?:Cormorant Garamond|Source Sans 3)(?:["'])?(?:,|$)/;
+// Pass 13.2: Apple-style system stack first (SF Pro / PingFang are never bundled), Inter as the hosted fallback.
+const firstFace = /^-apple-system, (?:BlinkMacSystemFont|"system-ui"), "SF Pro Text", "SF Pro Display", "PingFang SC", "Daora Inter"/;
 const entries = ['/ask', '/divination', '/chart', '/tongling', '/ritual'];
 const routes = ['/', '/transition?frame=line', '/welcome?instant=1', '/birth?instant=1', '/world', '/space', ...entries, '/masters'];
 const views = [[390, 844], [1024, 768], [1440, 900]];
@@ -91,8 +92,8 @@ try {
         const parts = await boxes(page, entryParts);
         assert.equal(parts.length, 5, label);
         checkLayout([...parts, ...await boxes(page, chrome)], width, label, height);
-        const loaded = await page.evaluate(() => [...document.fonts].filter((font) => font.status === 'loaded').map((font) => font.family));
-        assert.ok(loaded.includes('Cormorant Garamond') && loaded.includes('Source Sans 3'), label);
+        const declared = await page.evaluate(() => [...document.fonts].map((font) => font.family));
+        assert.ok(declared.includes('Daora Inter') && !declared.some((f) => /Cormorant|WenKai|Noto Serif/.test(f)), label);
       }
       if (route === '/space') {
         const features = await boxes(page, '.tiba');

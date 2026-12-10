@@ -5,7 +5,7 @@
 .fs-grid{display:grid;gap:4px;max-width:21rem;margin:1rem 0}
 .fs-grid [role=row]{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .fs-cell{border:1px solid #c9a96b;padding:.6rem .3rem;text-align:center;background:rgba(212,175,110,.08)}
-.fs-cell b{display:block;font-family:'LXGW WenKai','Noto Serif SC',serif;font-size:1.2rem;color:#8a6427}
+.fs-cell b{display:block;font-family:serif;font-size:1.2rem;color:#8a6427}
 .fs-cell[data-palace=C]{background:rgba(212,175,110,.22)}
 .fs-list{padding-left:1rem;line-height:1.8}
 .ritual-tools{display:grid;gap:1rem;margin-top:1rem}
@@ -16,7 +16,7 @@
 .stick-mini{position:absolute;bottom:0;left:29px;width:3px;height:30px;background:#8a5a2b}
 @keyframes smoke{0%,100%{transform:translateY(4px) scaleX(1);opacity:.5}50%{transform:translateY(-6px) scaleX(1.15);opacity:.9}}
 html[data-journey-motion=reduce] .censer .smoke{animation:none}
-.breath-cue{font-family:'LXGW WenKai','Noto Serif SC',serif;font-size:1.4rem;color:#6b4a1f}
+.breath-cue{font-family:serif;font-size:1.4rem;color:#6b4a1f}
 .incense-stick{position:relative;width:5px;height:120px;background:linear-gradient(#8a5a2b,#5a3a1a);transform-origin:bottom;transform:scaleY(calc(1 - var(--burn)));transition:transform 1s linear}
 .incense-stick .ember{position:absolute;top:-4px;left:-2px;width:9px;height:9px;border-radius:50%;background:radial-gradient(#ffb35c,#c4521c);box-shadow:0 0 8px #ff9a3c}
 .incense-time{font-size:1.6rem;font-variant-numeric:tabular-nums}
@@ -24,15 +24,15 @@ html[data-journey-motion=reduce] .censer .smoke{animation:none}
 .sanqing{display:grid;grid-template-columns:repeat(3,minmax(0,8rem));gap:1rem;justify-content:center;padding:1rem;background:#1c1610;border:1px solid #d4af6e}
 .sanqing svg{width:100%;fill:none;stroke:#d4af6e;stroke-width:1.2}
 .sanqing .halo{stroke-dasharray:2 3;opacity:.6}
-.sanqing figcaption{color:#e8c98a;text-align:center;font-family:'LXGW WenKai','Noto Serif SC',serif;letter-spacing:.15em}
+.sanqing figcaption{color:#e8c98a;text-align:center;font-family:serif;letter-spacing:.15em}
 .sanqing-names{text-align:center;letter-spacing:.12em}
 .offered{display:block;min-height:1.5rem;text-align:center;color:#8a6427}
 .profile-list,.question-cards{list-style:none;padding:0;display:grid;gap:.8rem}
 .profile-card{display:flex;justify-content:space-between;gap:1rem;align-items:center;flex-wrap:wrap}
 .upgrade .price{font-size:1.4rem;color:#8a6427}
-.question-card .qc-question{font-family:'LXGW WenKai','Noto Serif SC',serif;font-size:1.2rem}
+.question-card .qc-question{font-family:serif;font-size:1.2rem}
 .layer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem}
-.layer-card h2{font-family:'LXGW WenKai','Noto Serif SC',serif;font-size:2rem;letter-spacing:.2em}
+.layer-card h2{font-family:serif;font-size:2rem;letter-spacing:.2em}
 .layer-card .basis{font-size:.9rem;line-height:1.7}
 .layers-form{display:flex;gap:.6rem;align-items:flex-end;flex-wrap:wrap}
 html[lang=en] .fengshui-page,html[lang=en] .ritual-tools,html[lang=en] .profiles-page{font-family:'Cormorant Garamond','EB Garamond',serif;writing-mode:horizontal-tb}
@@ -40,6 +40,31 @@ html[lang=en] .fengshui-page,html[lang=en] .ritual-tools,html[lang=en] .profiles
 .attach-view .attach-list{list-style:none;padding:0;display:grid;gap:.6rem}
 .attach-view .attach-list li,.attached-profile{display:flex;justify-content:space-between;gap:1rem;align-items:center;flex-wrap:wrap;border:1px solid rgba(212,175,110,.5);padding:.7rem 1rem;border-radius:8px}
 .attach-confirm{margin-top:1rem;border:1px solid #d4af6e;padding:1rem}
-.attach-confirm #attach-q{font-size:1.15rem;font-family:'LXGW WenKai','Noto Serif SC',serif}
+.attach-confirm #attach-q{font-size:1.15rem;font-family:serif}
 .tiba[data-feature=fengshui] .v{font-size:.74em;line-height:1.12}
 @media (max-width:1300px){html[lang=en] #platform .top nav a,html[lang=en] .top nav a{padding-inline:3px;letter-spacing:0;font-size:.9em;white-space:nowrap}}
+/* pass 13.2 · relations, pricing, 合盘 */
+.relation-tag{display:inline-block;margin-left:.4rem;padding:.05rem .5rem;border-radius:999px;font-size:.78rem;font-weight:500;background:rgba(217,180,106,.14);color:#d9b46a;border:1px solid rgba(217,180,106,.35);vertical-align:middle}
+.relation-tag[data-relation=本人]{background:rgba(217,180,106,.28);color:#f1d28f}
+.upgrade .price{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}.upgrade .price strong{font-size:2rem;font-weight:650}
+.buy-note{padding:.6rem .8rem;border-radius:10px;background:rgba(217,180,106,.12)}
+.consent-line{padding:.6rem .8rem;border:1px solid rgba(217,180,106,.45);border-radius:10px}
+.hp-picker{display:flex;flex-wrap:wrap;gap:.8rem;align-items:end}
+.hp-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}
+.hp-chart{margin:0;padding:1rem;border:1px solid rgba(217,180,106,.3);border-radius:14px;background:rgba(18,14,10,.6)}
+.hp-chart figcaption{font-weight:600;margin-bottom:.6rem}
+.hp-pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;text-align:center}
+.hp-pillar{display:grid;gap:.15rem;padding:.4rem 0;border-radius:10px}
+.hp-pillar b{font-size:1.5rem;font-weight:600}.hp-pillar.is-day{background:rgba(217,180,106,.14)}
+.hp-section{margin:.8rem 0}.hp-section h2{font-size:1.2rem;margin:0 0 .5rem}
+.hp-rel b,.hp-list b{color:#d9b46a;margin-right:.4rem}
+.hp-list{margin:0;padding-left:1.1rem}
+.hp-bars-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.hp-bar{display:block;position:relative;font-size:.85rem;padding:.1rem 0}
+.hp-bar i{display:inline-block;width:calc(var(--n) * 14px);height:6px;margin-right:.4rem;border-radius:3px;background:#d9b46a;vertical-align:middle}
+.hp-notes ul{margin:0;padding-left:1.1rem;display:grid;gap:.4rem}
+.chart-switcher{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.chart-switcher [aria-selected=true]{border-color:#d9b46a;color:#d9b46a}
+.attach-check{display:flex;gap:.6rem;align-items:flex-start}
+.hepan-pick{display:flex;flex-wrap:wrap;gap:.6rem;align-items:end;margin-top:1rem}
+@media (max-width:600px){.hp-pair,.hp-bars-pair{grid-template-columns:1fr}}

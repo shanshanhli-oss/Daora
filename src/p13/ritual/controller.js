@@ -38,8 +38,9 @@ export function mountRitual(root) {
   if (!rt) return;
   const stage = rt.querySelector('.rt-stage');
   if (stage) {
-    const burning = rt.dataset.sec === 'meditate' || ui.incense.session.step === 'burning';
-    const smoke = createSmoke(stage.querySelector('.rt-smoke'), { sources: burning ? [stickTip(stage)] : [], density: 0.8 });
+    const meditate = rt.dataset.sec === 'meditate';
+    const burning = ui.incense.session.step === 'burning';
+    const smoke = createSmoke(stage.querySelector('.rt-smoke'), { sources: meditate ? [[0.842, 0.636]] : burning ? [stickTip(stage)] : [], density: meditate ? 0.6 : 0.9, additive: true, scale: meditate ? 0.6 : 1 });
     stage._smoke = smoke;
     ui.smokes.push(smoke);
     if (rt.dataset.sec === 'incense') { stage.dataset.light = ui.incense.session.step === 'idle' ? 'idle' : ui.incense.session.step === 'done' ? 'done' : 'burning'; paintBurn(stage); }
@@ -59,7 +60,8 @@ function stickTip(stage) {
   return [(tip.left + tip.width / 2 - box.left) / box.width, (tip.top - box.top) / box.height];
 }
 function paintBurn(stage) {
-  const frac = stage.closest('.rt-meditate') ? 0.2 : burnFraction(ui.incense.session) * 0.8;
+  if (!stage || stage.closest('.rt-meditate')) return;
+  const frac = burnFraction(ui.incense.session) * 0.9;
   stage.style.setProperty('--burn', frac.toFixed(3));
   stage._smoke?.setSources(stage.dataset.light === 'burning' ? [stickTip(stage)] : []);
 }
@@ -259,7 +261,10 @@ export function installRitual(root, options) {
         break;
       case 'med-start': startMeditation(root); break;
       case 'med-stop': stopMeditation(root); break;
-      case 'muyu': sounds.muyu(); button.classList.remove('struck'); void button.offsetWidth; button.classList.add('struck'); break;
+      case 'muyu': case 'yinqing':
+        if (kind === 'muyu') sounds.muyu(); else sounds.bell();
+        root.querySelectorAll(`[data-ritual="${kind}"]`).forEach((b) => { b.classList.remove('struck'); void b.offsetWidth; b.classList.add('struck'); });
+        break;
       case 'kouchi': case 'tiangu': countTap(root, button); break;
       case 'wash': {
         if (ui.sq.step !== 'jingshou') break;

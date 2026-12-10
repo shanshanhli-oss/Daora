@@ -98,7 +98,7 @@ test('question cards save locally and update with the cast', () => {
   assert.equal(cards[0].no, 11);
 });
 
-test('档案库 keeps 10 free profiles and refuses the 11th', () => {
+test('档案库 keeps 15 free profiles and refuses the 16th', () => {
   const storage = memory();
   for (let i = 0; i < FREE_PROFILE_SLOTS; i += 1) assert.equal(saveProfile(storage, { name: `示例 ${i}`, gender: '女', date: '1990-01-01' }).ok, true);
   assert.equal(canAddProfile(storage), false);
@@ -107,7 +107,7 @@ test('档案库 keeps 10 free profiles and refuses the 11th', () => {
   assert.equal(saveProfile(storage, { ...first, name: '改名' }).ok, true);
   assert.equal(profiles(storage)[0].name, '改名');
   deleteProfile(storage, first.id);
-  assert.equal(profiles(storage).length, 9);
+  assert.equal(profiles(storage).length, FREE_PROFILE_SLOTS - 1);
   assert.equal(canAddProfile(storage), true);
 });
 

@@ -55,16 +55,17 @@ try {
               const overWeight = [...document.querySelectorAll('#shifu *')].filter((element) =>
                 element.checkVisibility({ checkVisibilityCSS: true, checkOpacity: true }) &&
                 [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim()) &&
-                Number(getComputedStyle(element).fontWeight) > 500,
+                // Apple-style hierarchy: titles may be bold (≤700); body text stays regular.
+                Number(getComputedStyle(element).fontWeight) > 700,
               );
-              const faces = [...document.fonts].filter((face) => face.family === 'Shifu Noto Serif SC');
+              const stack = getComputedStyle(document.querySelector('#shifu')).fontFamily;
               return {
                 overWeight: overWeight.map((element) => element.textContent.trim()),
-                loaded: faces.some((face) => face.status === 'loaded'),
+                loaded: /^-apple-system/.test(stack) && /PingFang SC/.test(stack) && /Daora Sans SC/.test(stack),
               };
             });
             assert.deepEqual(typography.overWeight, [], name);
-            assert.ok(typography.loaded, `${name} did not load Shifu Noto Serif SC`);
+            assert.ok(typography.loaded, `${name} does not use the Apple-style system stack`);
           }
           assert.equal(await page.locator('html').getAttribute('lang'), lang);
           assert.ok(

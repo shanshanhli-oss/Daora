@@ -186,3 +186,4 @@ bind();
 hero = mountHero($('#hero-mount'));
 const heroWatch = new IntersectionObserver(([entry]) => hero?.setPaused(!entry.isIntersecting), { threshold: 0.05 });
 heroWatch.observe($('.hero'));
+import '../fonts/apple.css';

@@ -1,0 +1,29 @@
+/*
+ * Pass 13.2 · Apple-style UI type, site-wide.
+ * System faces first (SF Pro / PingFang on Apple devices; never bundled), then self-hosted
+ * OFL fallbacks: Inter (Latin) and Noto Sans SC subset to the characters the site uses.
+ * HarmonyOS Sans SC was not used: its licence forbids modifying the font, which subsetting requires.
+ */
+@font-face { font-family: 'Daora Inter'; src: url('./inter-ui.woff2') format('woff2'); font-weight: 400 700; font-display: swap; unicode-range: U+0020-024F, U+0300-036F, U+2000-206F, U+20A0-20CF, U+2190-2199, U+2212; }
+@font-face { font-family: 'Daora Sans SC'; src: url('./noto-sans-sc-400.woff2') format('woff2'); font-weight: 300 450; font-display: swap; }
+@font-face { font-family: 'Daora Sans SC'; src: url('./noto-sans-sc-600.woff2') format('woff2'); font-weight: 451 900; font-display: swap; }
+
+:root {
+  --ui-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'PingFang SC', 'Daora Inter', 'Daora Sans SC', 'Noto Sans SC', sans-serif;
+  --journey-song: var(--ui-font);
+  --journey-kai: var(--ui-font);
+  --english-serif: var(--ui-font);
+  --english-ui: var(--ui-font);
+}
+html, body, body *:not(svg):not(svg *) {
+  font-family: var(--ui-font) !important;
+  letter-spacing: 0 !important;
+}
+body { font-weight: 400; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+h1, h2, h3, .brand, .rt-blessing { font-weight: 650 !important; }
+h1 { line-height: 1.15; }
+h4, strong, b, th { font-weight: 600; }
+html:not([lang^='zh']) h1, html:not([lang^='zh']) h2 { letter-spacing: -0.015em !important; font-style: normal; }
+html:not([lang^='zh']) h1 { letter-spacing: -0.022em !important; }
+.eyebrow, small, .muted { font-weight: 400; }
+p, li, label, input, textarea, select, button { line-height: 1.55; }

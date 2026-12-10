@@ -3,11 +3,11 @@
  * Pauses when the page is hidden or the canvas leaves the DOM; under prefers-reduced-motion it
  * draws one still, soft plume instead of animating.
  */
-export function createSmoke(canvas, { sources = [], density = 1, lifeScale = 1 } = {}) {
+export function createSmoke(canvas, { sources = [], density = 1, lifeScale = 1, additive = false, scale = 1 } = {}) {
   const ctx = canvas.getContext?.('2d');
   if (!ctx) return { setSources() {}, setDensity() {}, stop() {}, get running() { return false; } };
   const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
+  const dpr = Math.min(2, globalThis.devicePixelRatio || 1) * scale;
   let parts = [];
   let raf = 0;
   let last = 0;
@@ -26,12 +26,14 @@ export function createSmoke(canvas, { sources = [], density = 1, lifeScale = 1 }
   });
   const draw = (w, h) => {
     ctx.clearRect(0, 0, w, h);
+    ctx.globalCompositeOperation = additive ? 'lighter' : 'source-over';
     for (const p of parts) {
       const k = p.life / p.max;
-      const alpha = Math.min(1, k * 8) * Math.pow(1 - Math.min(1, k), 1.3) * 0.13 * Math.min(1.25, 0.6 + state.density * 0.3);
+      const alpha = Math.min(1, k * 8) * Math.pow(1 - Math.min(1, k), 1.3) * (additive ? 0.15 : 0.13) * Math.min(1.25, 0.6 + state.density * 0.3);
       const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
-      g.addColorStop(0, `rgba(236,232,224,${alpha})`);
-      g.addColorStop(1, 'rgba(236,232,224,0)');
+      g.addColorStop(0, `rgba(226,222,214,${alpha})`);
+      g.addColorStop(0.6, `rgba(210,206,200,${alpha * 0.35})`);
+      g.addColorStop(1, 'rgba(210,206,200,0)');
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);

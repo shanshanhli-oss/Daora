@@ -77,13 +77,15 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
   for (const name of ['三清道祖', '元始天尊', '灵宝天尊', '道德天尊']) assert.match(ritualText, new RegExp(name));
   await shot(page, `ritual-${tag}-zh`);
 
-  // 5. 档案库: 10 free, 11th upgrade.
+  // 5. 档案库: 15 free, 16th upgrade (pass 13.2).
   await go('/profiles');
-  for (let i = 0; i < 10; i += 1) {
+  for (let i = 0; i < 15; i += 1) {
     await page.locator('[data-action="profile-new"]').click();
     await page.waitForSelector('#profile-form');
     await page.fill('#profile-form input[name=name]', `示例档案 ${i + 1}`);
     await page.fill('#profile-form input[name=date]', '1992-03-0' + ((i % 9) + 1));
+    const consent = page.locator('#profile-form [data-consent]:not([hidden]) input');
+    if (await consent.count()) await consent.check();
     await page.locator('#profile-form button.primary').click();
     await page.waitForFunction((n) => document.querySelectorAll('.profile-card').length === n, i + 1);
   }
@@ -95,11 +97,11 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
   await shot(page, `profiles-${tag}-zh`);
   await page.locator('[data-action="profile-new"]').click();
   await page.waitForSelector('[data-upgrade]');
-  assert.match(await page.locator('[data-upgrade]').innerText(), /扩充名额[\s\S]*价格待定/);
+  assert.match(await page.locator('[data-upgrade]').innerText(), /扩充名额[\s\S]*每多一个档案 US\$2\.99/);
   await shot(page, `profiles-upgrade-${tag}-zh`);
   await go('/profiles');
   await page.locator('[data-action="profile-delete"]').last().click();
-  await page.waitForFunction(() => document.querySelectorAll('.profile-card').length === 9);
+  await page.waitForFunction(() => document.querySelectorAll('.profile-card').length === 14);
 
   // 6. Consultation consent.
   await page.goto(`${shifuBase}?role=client&room=demo&lang=zh-Hans#attach`);

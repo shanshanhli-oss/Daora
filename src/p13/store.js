@@ -1,7 +1,10 @@
 /** Local-only stores: question cards (一事一问) and 档案库 profiles. */
 export const QUESTION_KEY = 'daora-question-cards';
 export const PROFILE_KEY = 'daora-profiles';
-export const FREE_PROFILE_SLOTS = 10;
+export const FREE_PROFILE_SLOTS = 15;
+export const EXTRA_PROFILE_PRICE = 'US$2.99';
+export const RELATIONS = [['本人', 'Self'], ['伴侣', 'Partner'], ['家人', 'Family'], ['朋友', 'Friend'], ['同事', 'Colleague'], ['其他', 'Other']];
+const RELATION_KEYS = RELATIONS.map(([zh]) => zh);
 const read = (storage, key) => {
   try { const value = JSON.parse(storage.getItem(key) || '[]'); return Array.isArray(value) ? value : []; } catch { return []; }
 };
@@ -24,8 +27,15 @@ export function saveProfile(storage, profile) {
   const list = profiles(storage);
   const clean = { id: profile.id || `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
     name: String(profile.name || '').trim().slice(0, 40), gender: ['男', '女'].includes(profile.gender) ? profile.gender : '',
-    date: String(profile.date || ''), time: String(profile.time || ''), place: String(profile.place || '').slice(0, 60) };
+    date: String(profile.date || ''), time: String(profile.time || ''), place: String(profile.place || '').slice(0, 60),
+    relation: RELATION_KEYS.includes(profile.relation) ? profile.relation : '本人' };
   const index = list.findIndex((item) => item.id === clean.id);
+  const previous = index >= 0 ? list[index] : null;
+  if (clean.relation !== '本人') {
+    // Someone else's birth details need their agreement first.
+    if (!profile.consent && !previous?.consentAt) return { ok: false, reason: 'consent' };
+    clean.consentAt = previous?.consentAt || new Date().toISOString();
+  }
   if (index < 0 && list.length >= FREE_PROFILE_SLOTS) return { ok: false, reason: 'full' };
   if (index >= 0) list[index] = clean; else list.push(clean);
   write(storage, PROFILE_KEY, list);

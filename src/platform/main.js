@@ -37,7 +37,7 @@ import { bindPlacePicker, pickedPlace, placePicker, promptForPlace, updatePlaceS
 import { placeTime } from './place-time.js';
 import { linSample } from './data/lin-sample.js';
 import { displayName } from '../p13/person.js';
-import { fengshuiPage, layersPage, profilesPage, questionCardsPage } from '../p13/pages.js';
+import { fengshuiPage, hepanPage, layersPage, profilesPage, questionCardsPage } from '../p13/pages.js';
 import { installRitual, mountRitual, ritualBody, ritualSnapshot } from '../p13/ritual/controller.js';
 import { canAddProfile, deleteProfile, profiles, questionCards, saveProfile, saveQuestionCard } from '../p13/store.js';
 import { phaseWeights } from '../divination/dayun.js';
@@ -50,7 +50,7 @@ import lake from './assets/bg-ink-lake.jpg';
 import stars from './assets/bg-ink-stars.jpg';
 import bamboo from './assets/bg-ink-bamboo.jpg';
 import peak from './assets/bg-ink-peak.jpg';
-import incense from './assets/bg-ink-incense.jpg';
+import { dingJpg as incense } from '../p13/ritual/view.js';
 
 const portraits = Object.values(import.meta.glob('./assets/masters/avatar-*.jpg', {
   eager: true, import: 'default', query: '?url',
@@ -740,6 +740,7 @@ const usefulPhase = () => {
 };
 function other(path) {
   if (path === '/fengshui') return head(t('nav.divination'), fengshuiPage(fsSitting || query().get('sit') || ''));
+  if (path === '/hepan') return head(tr('因缘盘 · 合盘', 'Compare two charts'), hepanPage(profiles(localStorage), query().get('a') || '', query().get('b') || ''));
   if (path === '/cards') return head(tr('问事卡', 'Question cards'), questionCardsPage(questionCards(localStorage), hexName));
   if (path === '/profiles') {
     const full = query().get('upgrade') === '1';
@@ -785,7 +786,7 @@ function other(path) {
     ${link(mastersLink('', '', 'tongling', 'quiet'), tr('看看静心师傅 →', 'Browse practitioners →'), 'quiet')}
     <button data-action="reset-result">${tr('回到云峰', 'Back to the cloud peak')}</button></div>`);
   if (path === '/ritual' && (state.ritualDone || query().get('done') === '1'))
-    return head(t('nav.ritual'), `<h1><span class="ritual-seal" aria-hidden="true">成</span> ${tr('今日仪式 · 已完成', 'Today’s ritual is complete')}</h1>
+    return head(t('nav.ritual'), `<figure class="rt-done-hero"><img src="${incense}" alt="${tr('香鼎里一炷香静静燃着', 'A single stick of incense glowing in a bronze ding')}" width="720" height="1280"></figure><h1>${tr('今日仪式 · 已完成', 'Today’s ritual is complete')}</h1>
     <ul class="ritual-checklist"><li>${tr('一炷香', 'A moment for incense')}</li><li>${tr('三次深呼吸', 'Three deep breaths')}</li><li>${tr('一句今日心诀', 'A line for today')}</li></ul>
     <blockquote><small>${tr('今日心诀', 'Today’s line')}</small>${tr('上善若水。', 'The highest good is like water.')}<small>${tr('——《道德经》第八章', 'Tao Te Ching · Chapter 8')}</small></blockquote>
     <p>${tr('像水一样：今天遇到卡住的地方，先绕一绕。', 'Like water, gently flow around what stands in your way.')}</p>
@@ -1269,6 +1270,9 @@ root.addEventListener('click', (event) => {
     case 'profile-new':
       location.hash = canAddProfile(localStorage) ? '/profiles?edit=new' : '/profiles?upgrade=1';
       break;
+    case 'buy-slot':
+      root.querySelector('.buy-note').hidden = false;
+      break;
     case 'profile-delete':
       deleteProfile(localStorage, button.dataset.id);
       render();
@@ -1479,6 +1483,11 @@ root.addEventListener('input', (event) => {
     });
 });
 root.addEventListener('change', (event) => {
+  if (event.target.matches?.('#profile-form select[name=relation]')) {
+    const line = event.target.form.querySelector('[data-consent]');
+    const self = event.target.value === '本人';
+    if (line && !line.dataset.agreed) { line.hidden = self; line.querySelector('input').required = !self; }
+  }
   const field = event.target;
   if (field.form?.id === 'masters-filters' && field.type === 'checkbox') {
     state.masterFilterOpen = true;
@@ -1533,8 +1542,11 @@ root.addEventListener('submit', (event) => {
     rememberReading();
     location.hash = '/ask/cast';
   } else if (form.id === 'profile-form') {
-    const saved = saveProfile(localStorage, { id: form.dataset.id, name: fields.get('name'), gender: fields.get('gender'), date: fields.get('date'), time: fields.get('time'), place: fields.get('place') });
+    const saved = saveProfile(localStorage, { id: form.dataset.id, name: fields.get('name'), gender: fields.get('gender'), date: fields.get('date'), time: fields.get('time'), place: fields.get('place'), relation: fields.get('relation'), consent: fields.get('consent') === 'on' });
+    if (saved.reason === 'consent') { const line = form.querySelector('[data-consent]'); line.hidden = false; line.querySelector('input').required = true; line.querySelector('input').focus(); return; }
     location.hash = saved.ok ? '/profiles' : '/profiles?upgrade=1';
+  } else if (form.id === 'hepan-form') {
+    location.hash = `/hepan?a=${encodeURIComponent(fields.get('a'))}&b=${encodeURIComponent(fields.get('b'))}`;
   } else if (form.id === 'layers-form') {
     location.hash = `/chart/layers?date=${fields.get('date')}`;
   } else if (form.id === 'interest-form') {
@@ -1567,3 +1579,4 @@ window.addEventListener('hashchange', () => {
   root.querySelector('.tool-result[data-tool=divination] h1, .divination-tool')?.focus({ preventScroll: true });
 });
 render();
+import '../fonts/apple.css';

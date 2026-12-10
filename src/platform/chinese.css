@@ -1,21 +1,7 @@
-@font-face {
-  font-family: 'Journey Song';
-  src: url('../fonts/noto-serif-sc-journey.woff2') format('woff2');
-  font-weight: 400 700;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'LXGW WenKai';
-  src: url('../fonts/lxgw-wenkai-journey.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
-
 html[lang^='zh'] {
   #platform {
-    --journey-song: 'Journey Song', 'EB Garamond', 'Songti SC', 'Noto Serif SC', serif;
-    --journey-kai: 'LXGW WenKai', var(--journey-song);
+    --journey-song: 'Journey Song', 'EB Garamond', 'Songti SC', serif;
+    --journey-kai: var(--journey-song);
     font-family: var(--journey-song);
     line-height: 1.75;
   }

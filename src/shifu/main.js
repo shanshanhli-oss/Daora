@@ -1,4 +1,4 @@
-import { shareProfile, unshareProfile } from './attach.js';
+import { shareProfiles, unshareProfile } from './attach.js';
 import { profiles } from '../p13/store.js';
 import './style.css';
 import '../fonts/english.css';
@@ -309,14 +309,31 @@ root.addEventListener('click', ({ target }) => {
     state.refund = refund(state.refund, action.endsWith(':drop') ? 'line-drop' : action.split(':')[1]);
     return draw();
   }
-  if (action === 'attach-pick') { state.attachPending = trigger.dataset.id; return draw(); }
+  if (action === 'attach-pick') { state.attachChosen = [trigger.dataset.id]; state.attachPending = true; return draw(); }
+  if (action === 'attach-toggle') {
+    const id = trigger.dataset.id;
+    const set = new Set(state.attachChosen || []);
+    if (trigger.checked) set.add(id); else set.delete(id);
+    state.attachChosen = [...set];
+    return draw();
+  }
+  if (action === 'attach-many') { if ((state.attachChosen || []).length) state.attachPending = true; return draw(); }
   if (action === 'attach-cancel') { state.attachPending = null; return draw(); }
   if (action === 'attach-confirm') {
-    const chosen = profiles().find((item) => item.id === trigger.dataset.id);
-    if (chosen) shareProfile(localStorage, chosen);
+    const chosen = profiles().filter((item) => (state.attachChosen || []).includes(item.id));
+    if (chosen.length) shareProfiles(localStorage, chosen);
     state.attachPending = null;
-    toast(tr('档案已分享给这位师傅。', 'Profile shared with this practitioner.'));
+    state.attachChosen = [];
+    toast(tr('档案已分享给这位师傅。', 'Profiles shared with this practitioner.'));
     return draw();
+  }
+  if (action === 'attach-view') { state.attachView = trigger.dataset.id; state.hepanPair = null; return draw(); }
+  if (action === 'shifu-hepan') {
+    const form = trigger.closest('form');
+    const a = form.querySelector('[name=a]').value;
+    const b = form.querySelector('[name=b]').value;
+    if (a !== b) { state.hepanPair = [a, b]; draw(); document.querySelector('.shifu-hepan')?.scrollIntoView(); }
+    return undefined;
   }
   if (action === 'attach-withdraw') { unshareProfile(localStorage); return draw(); }
   if (action === 'report:advance') {
@@ -557,3 +574,4 @@ if (params.get('marks') === '1') {
   }
 }
 enter();
+import '../fonts/apple.css';

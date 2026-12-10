@@ -1,15 +1,3 @@
-@font-face {
-  font-family: 'Journey Serif';
-  src: url('../shifu/fonts/noto-serifsc-400.woff2') format('woff2');
-  font-weight: 400 500;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'EB Garamond';
-  src: url('../shifu/fonts/eb-garamond-400.woff2') format('woff2');
-  font-weight: 400 500;
-  font-display: swap;
-}
 #platform, #platform h1, #platform h2 {
   font-family: 'Journey Serif', 'EB Garamond', Georgia, serif;
 }
