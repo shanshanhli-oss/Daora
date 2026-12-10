@@ -41,7 +41,8 @@
     "test:birth-gender": "node tests/birth-gender.mjs",
     "test:pass12": "node tests/pass12.mjs",
     "test:pass13": "node tests/pass13.mjs",
-    "test:hulu-worker": "node --test tests/hulu-worker.test.mjs tests/hulu-answers.test.mjs tests/hulu-render.test.mjs"
+    "test:hulu-worker": "node --test tests/hulu-worker.test.mjs tests/hulu-answers.test.mjs tests/hulu-render.test.mjs",
+    "test:pass13b": "node tests/pass13b.mjs"
   },
   "dependencies": {
     "iztro": "^2.5.7",

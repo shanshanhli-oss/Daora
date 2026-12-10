@@ -37,9 +37,9 @@ import { bindPlacePicker, pickedPlace, placePicker, promptForPlace, updatePlaceS
 import { placeTime } from './place-time.js';
 import { linSample } from './data/lin-sample.js';
 import { displayName } from '../p13/person.js';
-import { fengshuiPage, layersPage, profilesPage, questionCardsPage, ritualTools } from '../p13/pages.js';
+import { fengshuiPage, layersPage, profilesPage, questionCardsPage } from '../p13/pages.js';
+import { installRitual, mountRitual, ritualBody, ritualSnapshot } from '../p13/ritual/controller.js';
 import { canAddProfile, deleteProfile, profiles, questionCards, saveProfile, saveQuestionCard } from '../p13/store.js';
-import { createWuxingAudio } from '../p13/wuxing-audio.js';
 import { phaseWeights } from '../divination/dayun.js';
 import { masters } from './data/masters-placeholder.json';
 import morning from './assets/s3-shanju-morning.png';
@@ -734,9 +734,6 @@ function directory(recommended = false) {
 }
 
 let fsSitting = '';
-let incenseTimer = { minutes: 30, left: 0, timer: null };
-let breathTimer = null;
-let audio = null;
 const usefulPhase = () => {
   const weights = phaseWeights(state.result?.chart ?? demoSpaceChart);
   return Object.keys(weights).find((key) => weights[key] === 2) || '土';
@@ -801,15 +798,7 @@ function other(path) {
     <form id="interest-form"><label>${tr('邮箱', 'Email')}<input name="email" type="email" required></label><label class="check"><input type="checkbox" required>
     ${tr('我同意在此浏览器上保存兴趣登记。', 'I agree to save my interest on this browser.')}</label><button>${tr('登记兴趣', 'Register interest')}</button></form><button data-action="finish-listening">${tr('结束静心', 'Finish quiet practice')}</button>${help('周易')}</section>`,
     );
-  if (path === '/ritual')
-    return head(
-      t('nav.ritual'),
-      `<section class="paper"><p>${tr('坐稳，慢慢呼吸。', 'Sit comfortably and let your breath settle.')}</p>
-    <button data-timer="180">${tr('三分钟静息', 'Three minutes of breathing')}</button><p id="timer" role="status"></p>
-    <blockquote>${tr('致虚极，守静笃。', 'Make room for quiet and stay with it.')}</blockquote>
-    <p>${tr('此刻有什么可以放一放？', 'What could you set aside for now?')}</p>${help('周易')}</section>
-    <div class="ritual-tools">${ritualTools(usefulPhase())}</div>`,
-    );
+  if (path === '/ritual') return head(t('nav.ritual'), ritualBody(query().get('sec'), usefulPhase()));
   if (path === '/me')
     return head(
       t('nav.me'),
@@ -964,6 +953,7 @@ function render() {
       }
     });
   }
+  if (path === '/ritual') mountRitual(root);
   if (path === '/') animateOpening(root.querySelector('#opening'), reduced());
   if (path === '/birth') playBirth(root.querySelector('.birth-page'), reduced() || query().get('instant') === '1');
   if (path === '/welcome') {
@@ -1121,6 +1111,8 @@ window.addEventListener('devicemotion', ({ acceleration, accelerationIncludingGr
   previousMotion = sample;
 });
 
+installRitual(root, { reduced, useful: usefulPhase });
+window.daoraRitual = ritualSnapshot;
 root.addEventListener('click', (event) => {
   const filterSummary = event.target.closest('.master-filter-rail summary');
   if (filterSummary) state.masterFilterOpen = !filterSummary.parentElement.open;
@@ -1281,61 +1273,6 @@ root.addEventListener('click', (event) => {
       deleteProfile(localStorage, button.dataset.id);
       render();
       break;
-    case 'breath-start': {
-      clearInterval(breathTimer);
-      const cue = root.querySelector('.breath-cue');
-      const started = Date.now();
-      const tick = () => {
-        const seconds = Math.floor((Date.now() - started) / 1000);
-        if (seconds >= 180 || !cue.isConnected) { clearInterval(breathTimer); if (cue.isConnected) cue.textContent = tr('三分钟到了。慢慢睁开眼。', 'Three minutes. Gently open your eyes.'); return; }
-        const phase = seconds % 10 < 4 ? tr('吸气 · 闻一缕香', 'Breathe in · notice the scent') : seconds % 10 < 5 ? tr('停一停', 'Pause') : tr('呼气 · 慢慢放下', 'Breathe out · let it settle');
-        cue.textContent = `${phase} · ${Math.floor((180 - seconds) / 60)}:${String((180 - seconds) % 60).padStart(2, '0')}`;
-      };
-      tick();
-      breathTimer = setInterval(tick, 1000);
-      break;
-    }
-    case 'incense-length':
-      incenseTimer.minutes = Number(button.dataset.minutes);
-      root.querySelectorAll('[data-action="incense-length"]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
-      root.querySelector('.incense-time').textContent = `${incenseTimer.minutes}:00`;
-      break;
-    case 'tone':
-      root.querySelectorAll('[data-action="tone"]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
-      audio?.setElement(button.dataset.element);
-      break;
-    case 'incense-start': {
-      clearInterval(incenseTimer.timer);
-      const total = incenseTimer.minutes * 60;
-      const end = Date.now() + total * 1000;
-      const stick = root.querySelector('.incense-stick');
-      const label = root.querySelector('.incense-time');
-      audio = audio || createWuxingAudio();
-      const tone = root.querySelector('[data-action="tone"][aria-pressed="true"]')?.dataset.element || usefulPhase();
-      audio.start(tone);
-      incenseTimer.timer = setInterval(() => {
-        const left = Math.max(0, Math.round((end - Date.now()) / 1000));
-        if (!stick.isConnected) { clearInterval(incenseTimer.timer); audio?.stop(); return; }
-        stick.style.setProperty('--burn', String(Math.min(0.92, (total - left) / total)));
-        label.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-        if (!left) { clearInterval(incenseTimer.timer); audio?.stop(); label.textContent = tr('一炷香已尽', 'The incense has burned down'); }
-      }, 1000);
-      break;
-    }
-    case 'incense-mute': {
-      audio = audio || createWuxingAudio();
-      const muted = audio.mute();
-      button.setAttribute('aria-pressed', String(muted));
-      button.textContent = muted ? tr('取消静音', 'Unmute') : tr('静音', 'Mute');
-      break;
-    }
-    case 'offer-incense': {
-      const node = root.querySelector('.offered');
-      const count = Math.min(3, Number(node.dataset.count) + 1);
-      node.dataset.count = String(count);
-      node.textContent = `${'丨'.repeat(count)} ${count < 3 ? tr(`已上 ${count} 炷香`, `${count} offered`) : tr('三炷清香已上，心安即是。', 'Three sticks offered. Rest in a quiet heart.')}`;
-      break;
-    }
     case 'reopen-reading': {
       const entry = state.history[Number(button.dataset.index)];
       restoreReading(entry);

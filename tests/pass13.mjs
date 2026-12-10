@@ -68,21 +68,13 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
   await shot(page, `fengshui-${tag}-zh`);
 
   // 3. 今日仪式.
+  // Redesigned in pass 13.1 (tests/pass13b.mjs covers the full flow).
   await go('/ritual?view=tool');
-  await page.locator('[data-action="breath-start"]').click();
-  assert.match(await page.locator('.breath-cue').innerText(), /吸气|呼气|停/);
-  await page.locator('[data-action="incense-length"][data-minutes="15"]').click();
-  assert.equal(await page.locator('.incense-time').innerText(), '15:00');
-  const defaultTone = await page.locator('[data-action="tone"][aria-pressed="true"]').count();
-  assert.equal(defaultTone, 1);
-  await page.locator('[data-action="incense-start"]').click();
-  await page.locator('[data-action="incense-mute"]').click();
-  assert.equal(await page.locator('[data-action="incense-mute"]').getAttribute('aria-pressed'), 'true');
-  for (let i = 0; i < 3; i += 1) await page.locator('[data-action="offer-incense"]').click();
-  assert.match(await page.locator('.offered').innerText(), /三炷/);
+  assert.equal(await page.locator('.rt-incense [data-ritual="minutes"][aria-pressed="true"]').count(), 1);
+  assert.equal(await page.locator('.rt-incense [data-ritual="tone"][aria-pressed="true"]').count(), 1);
+  await go('/ritual?view=tool&sec=sanqing');
   const ritualText = await page.locator('#main').innerText();
   for (const name of ['三清道祖', '元始天尊', '灵宝天尊', '道德天尊']) assert.match(ritualText, new RegExp(name));
-  assert.equal(await page.locator('.sanqing img').count(), 0);
   await shot(page, `ritual-${tag}-zh`);
 
   // 5. 档案库: 10 free, 11th upgrade.
