@@ -1,3 +1,4 @@
+import { attachView } from './attach.js';
 import { realmDiagram } from '../journey/realm.js';
 import {
   AudioLines,
@@ -722,7 +723,7 @@ function notice(s) {
     ['space', '空', '我的空间', 'My Space'],
     ['ask', '问', '一事一问', 'One Question'],
     ['chart', '盘', '命盘', 'My Chart'],
-    ['divination', '卜', '占卜', 'Divination'],
+    ['divination', '宅', '风水布局，趋吉避凶', 'Feng Shui Layout · Seek the Auspicious'],
     ['me', '⋯', '更多', 'More'],
   ];
   return `<main class="sheet notice-sheet">${key === 'reminder' ? '' : `<h1>${bilingualCopy('关于你最近一次咨询的提醒', 'A note about your recent consultation')}</h1>`}${noticeCard(key)}${s.reply ? replyForm() : ''}${demo(button(tr('查看下一步示例', 'Show next sample notice'), 'report:advance'))}
@@ -787,6 +788,7 @@ export function render(s) {
     'report-status': (state) => statuses(state, reportStates, 'report', bilingualCopy(...headlines['report-status'])),
     notice,
     consent: privacy,
+    attach: attachView,
   };
   const paying = s.billing.stage === 'billing';
   const isPrecall = s.route === 'precall';
@@ -801,6 +803,7 @@ export function render(s) {
     report: ['举报这位用户', 'Report this user'],
     consent: ['隐私', 'Privacy'],
     notice: ['消息', 'Messages'],
+    attach: ['附上档案', 'Attach a profile'],
   };
   const heading =
     headings[s.route] ??

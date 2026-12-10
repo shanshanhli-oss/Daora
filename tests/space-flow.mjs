@@ -105,7 +105,7 @@ try {
     await page.locator('dialog[data-tour="1"][open]').waitFor();
     const hulu = page.locator('dialog .space-guide summary');
     const tourCard = page.locator('dialog article');
-    for (const [index, id] of ['chart', 'ask', 'divination', 'tongling', 'ritual'].entries()) {
+    for (const [index, id] of ['chart', 'ask', 'fengshui', 'tongling', 'ritual'].entries()) {
       const target = await page.locator(`[data-feature="${id}"]`).boundingBox();
       await page.waitForTimeout(840);
       assert.ok(distance(target, await hulu.boundingBox()) < 230, `${width}: Hulu did not reach ${id}`);

@@ -15,7 +15,8 @@ const placeholders = (value) => [...value.matchAll(/\{(\w+)\}/g)].map((entry) =>
 test('locale dictionaries have matching keys and interpolation tokens', () => {
   assert.deepEqual(Object.keys(en).sort(), Object.keys(zh).sort());
   for (const key of Object.keys(en)) assert.deepEqual(placeholders(en[key]), placeholders(zh[key]), key);
-  assert.equal(en['nav.divination'], 'Divination');
+  assert.equal(en['nav.divination'], 'Feng Shui Layout · Seek the Auspicious');
+  assert.equal(zh['nav.divination'], '风水布局，趋吉避凶');
 });
 
 test('glossary matches all engine figures and the 384 indexed lines', () => {

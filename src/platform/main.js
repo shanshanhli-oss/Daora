@@ -36,6 +36,11 @@ import { chartTerms, english, ganzhi, html, setLanguage, sharedTerms, t, tr } fr
 import { bindPlacePicker, pickedPlace, placePicker, promptForPlace, updatePlaceSummary } from './place-picker.js';
 import { placeTime } from './place-time.js';
 import { linSample } from './data/lin-sample.js';
+import { displayName } from '../p13/person.js';
+import { fengshuiPage, layersPage, profilesPage, questionCardsPage, ritualTools } from '../p13/pages.js';
+import { canAddProfile, deleteProfile, profiles, questionCards, saveProfile, saveQuestionCard } from '../p13/store.js';
+import { createWuxingAudio } from '../p13/wuxing-audio.js';
+import { phaseWeights } from '../divination/dayun.js';
 import { masters } from './data/masters-placeholder.json';
 import morning from './assets/s3-shanju-morning.png';
 import hangu from './assets/scene-hangu.jpg';
@@ -728,7 +733,26 @@ function directory(recommended = false) {
   );
 }
 
+let fsSitting = '';
+let incenseTimer = { minutes: 30, left: 0, timer: null };
+let breathTimer = null;
+let audio = null;
+const usefulPhase = () => {
+  const weights = phaseWeights(state.result?.chart ?? demoSpaceChart);
+  return Object.keys(weights).find((key) => weights[key] === 2) || '土';
+};
 function other(path) {
+  if (path === '/fengshui') return head(t('nav.divination'), fengshuiPage(fsSitting || query().get('sit') || ''));
+  if (path === '/cards') return head(tr('问事卡', 'Question cards'), questionCardsPage(questionCards(localStorage), hexName));
+  if (path === '/profiles') {
+    const full = query().get('upgrade') === '1';
+    return head(tr('档案库', 'Profile library'), profilesPage(profiles(localStorage), query().get('edit') || '', full));
+  }
+  if (path === '/chart/layers') {
+    const value = query().get('date') || new Date().toISOString().slice(0, 10);
+    const [year, month, day] = value.split('-').map(Number);
+    return head(tr(`${birthLabel()} · 大运流年`, `${birthLabel()} · Cycles and flows`), layersPage(state.result?.chart ?? demoSpaceChart, { year, month, day }));
+  }
   if (path === '/chart')
     return state.result && query().get('entry') !== '1'
       ? chartPage(state)
@@ -740,20 +764,20 @@ function other(path) {
     const view = query().get('view');
     if (view === 'lot-reading') {
       const record = todayLot(localStorage);
-      if (record) return head(t('nav.divination'), lotReading(record, mastersLink('周易', '', 'divination', record.no)));
+      if (record) return head(tr('签 · 卦 · 梅花', 'Lots · coins · plum blossom'), lotReading(record, mastersLink('周易', '', 'divination', record.no)));
     }
     if ((view === 'plum-reading' && meihua) || query().get('result') === '1') {
       const result = query().get('result') === '1'
         ? meihuaByTime({ year: 2026, month: 11, day: 19, hour: 10, minute: 0 })
         : meihua;
-      return head(t('nav.divination'), plumReading(result, view === 'plum-reading' ? meihuaQuestion : '', {
+      return head(tr('签 · 卦 · 梅花', 'Lots · coins · plum blossom'), plumReading(result, view === 'plum-reading' ? meihuaQuestion : '', {
         figures, verse: gentleVerse, hexName, masterHref: mastersLink('梅花易数', '', 'divination', result.base.no),
       }));
     }
     if (view === 'lots' || view === 'lot-reading') {
       return head(tr('摇签', 'Shake a lot'), lotRitual(todayLot(localStorage)));
     }
-    return head(t('nav.divination'), view === 'tool' || view === 'plum-reading' ? methodChooser() : '');
+    return head(tr('签 · 卦 · 梅花', 'Lots · coins · plum blossom'), view === 'tool' || view === 'plum-reading' ? methodChooser() : '');
   }
   if (path === '/tongling' && (state.listeningDone || query().get('after') === '1'))
     return head(t('nav.tongling'), `<p class="eyebrow">${tr('静心感应 · 已完成', 'Quiet practice · Complete')}</p>
@@ -783,7 +807,8 @@ function other(path) {
       `<section class="paper"><p>${tr('坐稳，慢慢呼吸。', 'Sit comfortably and let your breath settle.')}</p>
     <button data-timer="180">${tr('三分钟静息', 'Three minutes of breathing')}</button><p id="timer" role="status"></p>
     <blockquote>${tr('致虚极，守静笃。', 'Make room for quiet and stay with it.')}</blockquote>
-    <p>${tr('此刻有什么可以放一放？', 'What could you set aside for now?')}</p>${help('周易')}</section>`,
+    <p>${tr('此刻有什么可以放一放？', 'What could you set aside for now?')}</p>${help('周易')}</section>
+    <div class="ritual-tools">${ritualTools(usefulPhase())}</div>`,
     );
   if (path === '/me')
     return head(
@@ -793,7 +818,7 @@ function other(path) {
     <div><strong>${hexName(entry.no)}</strong><p>${html(entry.question)}</p></div>
     ${entry.values?.length === 6 ? `<button data-action="reopen-reading" data-index="${index}">${tr('重看', 'Reopen')}</button>` : ''}
     ${link(mastersLink('六爻', '', 'me', entry.no), tr('找师傅细看', 'Talk it through'), 'quiet')}</article>`).join('')}</div>
-    <div class="actions">${link('/glossary', tr('术语', 'Glossary'))} ${link('/masters', tr('找师傅', 'Practitioners'))} ${connectLink()}
+    <div class="actions">${link('/profiles', tr('档案库', 'Profile library'))} ${link('/cards', tr('问事卡', 'Question cards'))} ${link('/chart/layers', tr('大运流年', 'Cycles and flows'))} ${link('/glossary', tr('术语', 'Glossary'))} ${link('/masters', tr('找师傅', 'Practitioners'))} ${connectLink()}
     <button data-action="motion" aria-pressed="${state.reduced}">${tr('减少动态效果', 'Reduce motion')}</button>
     <button data-action="delete">${tr('删除我的资料', 'Delete my data')}</button></div></section>`,
     );
@@ -844,9 +869,7 @@ function exampleChart() {
     (state.input.birthPlace?.cityId ?? '') === samplePlace(preset).cityId && !state.input.unknownTime && !state.input.useTrueSolar);
 }
 function birthLabel() {
-  if (!state.result || state.input?.preset === 'lin') return tr('示例·林小姐', 'Example · Ms Lin');
-  if (state.input?.preset === 'chen') return tr('示例·陈先生', 'Example · Mr Chen');
-  return state.input?.name || tr('我的命盘', 'My chart');
+  return displayName(state.input, Boolean(state.result), tr, tr('我的命盘', 'My chart'));
 }
 function huluContext() {
   const path = route();
@@ -857,9 +880,7 @@ function huluContext() {
   const day = path === '/space' && ['good', 'low', 'normal'].includes(override) ? override : rhythm.day;
   const record = todayLot(localStorage);
   const local = (field) => field[english ? 'en' : 'zh-Hans'];
-  const person = !state.result || state.input?.preset === 'lin'
-    ? tr('示例·林小姐', 'Example · Ms Lin')
-    : state.input?.preset === 'chen' ? tr('示例·陈先生', 'Example · Mr Chen') : state.input?.name || tr('你', 'you');
+  const person = displayName(state.input, Boolean(state.result), tr, tr('你', 'you'));
   return {
     route: path,
     title: root.querySelector('h1')?.textContent.trim(),
@@ -929,7 +950,8 @@ function render() {
       ? tr('点一行竖字，看看它通往哪里。', 'Choose a vertical sign to see where it leads.')
       : tr('慢慢来。随时可以回到我的空间。', 'Take your time. You can return to My Space anytime.');
   const guideMarkup = path === '/space' ? spaceGuide() : path === '/world' || path === '/transition' || guideInGrove ? '' : journeyGuide(tr('葫芦导引', 'Hulu guide'), guideText);
-  root.innerHTML = `${chrome(path)}${path === '/space' ? content.replace(/<main[^>]*>/, (openingTag) => openingTag + wayfinding(path)) : wayfinding(path) + content}${guideMarkup}<dialog id="panel"><article><button class="dismiss" data-action="close" aria-label="${tr('关闭', 'Close')}">×</button><div id="dialog-content"></div></article></dialog>`;
+  const cardsLink = path === '/space' ? `<a class="space-cards-link quiet" href="#/cards">${tr('问事卡', 'Question cards')} · ${questionCards(localStorage).length}</a>` : '';
+  root.innerHTML = `${chrome(path)}${path === '/space' ? content.replace(/<main[^>]*>/, (openingTag) => openingTag + wayfinding(path) + cardsLink) : wayfinding(path) + content}${guideMarkup}<dialog id="panel"><article><button class="dismiss" data-action="close" aria-label="${tr('关闭', 'Close')}">×</button><div id="dialog-content"></div></article></dialog>`;
   paintedHash = location.hash;
   if (path === '/transition') {
     playTransition(root.querySelector('.tx-root'), query().get('frame'), reduced(), ({ words, topic }) => {
@@ -1233,7 +1255,85 @@ root.addEventListener('click', (event) => {
       };
       cast = liuyao(state.values, wall);
       rememberReading(readingRecord());
+      if (state.cardId) saveQuestionCard(localStorage, { id: state.cardId, question: state.question, category: state.category, no: cast.base.no, values: [...state.values] });
       location.hash = query().get('from') === 'grove' ? '/ask/reading?from=grove' : '/ask/hexagram';
+      break;
+    }
+    case 'fs-sit':
+      fsSitting = button.dataset.dir;
+      render();
+      root.querySelector(`[data-dir="${fsSitting}"]`)?.focus();
+      break;
+    case 'reopen-card': {
+      const card = questionCards(localStorage).find((item) => item.id === button.dataset.id);
+      if (card) {
+        restoreReading({ question: card.question, category: card.category, values: card.values, wall: nowParts() });
+        castMeta = { wall: nowParts(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, ziRollover: 'midnight', engine: 'platform-v1' };
+        rememberReading(readingRecord());
+        location.hash = '/ask/hexagram';
+      }
+      break;
+    }
+    case 'profile-new':
+      location.hash = canAddProfile(localStorage) ? '/profiles?edit=new' : '/profiles?upgrade=1';
+      break;
+    case 'profile-delete':
+      deleteProfile(localStorage, button.dataset.id);
+      render();
+      break;
+    case 'breath-start': {
+      clearInterval(breathTimer);
+      const cue = root.querySelector('.breath-cue');
+      const started = Date.now();
+      const tick = () => {
+        const seconds = Math.floor((Date.now() - started) / 1000);
+        if (seconds >= 180 || !cue.isConnected) { clearInterval(breathTimer); if (cue.isConnected) cue.textContent = tr('三分钟到了。慢慢睁开眼。', 'Three minutes. Gently open your eyes.'); return; }
+        const phase = seconds % 10 < 4 ? tr('吸气 · 闻一缕香', 'Breathe in · notice the scent') : seconds % 10 < 5 ? tr('停一停', 'Pause') : tr('呼气 · 慢慢放下', 'Breathe out · let it settle');
+        cue.textContent = `${phase} · ${Math.floor((180 - seconds) / 60)}:${String((180 - seconds) % 60).padStart(2, '0')}`;
+      };
+      tick();
+      breathTimer = setInterval(tick, 1000);
+      break;
+    }
+    case 'incense-length':
+      incenseTimer.minutes = Number(button.dataset.minutes);
+      root.querySelectorAll('[data-action="incense-length"]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+      root.querySelector('.incense-time').textContent = `${incenseTimer.minutes}:00`;
+      break;
+    case 'tone':
+      root.querySelectorAll('[data-action="tone"]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+      audio?.setElement(button.dataset.element);
+      break;
+    case 'incense-start': {
+      clearInterval(incenseTimer.timer);
+      const total = incenseTimer.minutes * 60;
+      const end = Date.now() + total * 1000;
+      const stick = root.querySelector('.incense-stick');
+      const label = root.querySelector('.incense-time');
+      audio = audio || createWuxingAudio();
+      const tone = root.querySelector('[data-action="tone"][aria-pressed="true"]')?.dataset.element || usefulPhase();
+      audio.start(tone);
+      incenseTimer.timer = setInterval(() => {
+        const left = Math.max(0, Math.round((end - Date.now()) / 1000));
+        if (!stick.isConnected) { clearInterval(incenseTimer.timer); audio?.stop(); return; }
+        stick.style.setProperty('--burn', String(Math.min(0.92, (total - left) / total)));
+        label.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+        if (!left) { clearInterval(incenseTimer.timer); audio?.stop(); label.textContent = tr('一炷香已尽', 'The incense has burned down'); }
+      }, 1000);
+      break;
+    }
+    case 'incense-mute': {
+      audio = audio || createWuxingAudio();
+      const muted = audio.mute();
+      button.setAttribute('aria-pressed', String(muted));
+      button.textContent = muted ? tr('取消静音', 'Unmute') : tr('静音', 'Mute');
+      break;
+    }
+    case 'offer-incense': {
+      const node = root.querySelector('.offered');
+      const count = Math.min(3, Number(node.dataset.count) + 1);
+      node.dataset.count = String(count);
+      node.textContent = `${'丨'.repeat(count)} ${count < 3 ? tr(`已上 ${count} 炷香`, `${count} offered`) : tr('三炷清香已上，心安即是。', 'Three sticks offered. Rest in a quiet heart.')}`;
       break;
     }
     case 'reopen-reading': {
@@ -1490,10 +1590,16 @@ root.addEventListener('submit', (event) => {
   } else if (form.id === 'question-form') {
     state.question = fields.get('question');
     state.category = fields.get('category') || '';
+    state.cardId = saveQuestionCard(localStorage, { question: state.question, category: state.category }).id;
     state.values = [];
     cast = null;
     rememberReading();
     location.hash = '/ask/cast';
+  } else if (form.id === 'profile-form') {
+    const saved = saveProfile(localStorage, { id: form.dataset.id, name: fields.get('name'), gender: fields.get('gender'), date: fields.get('date'), time: fields.get('time'), place: fields.get('place') });
+    location.hash = saved.ok ? '/profiles' : '/profiles?upgrade=1';
+  } else if (form.id === 'layers-form') {
+    location.hash = `/chart/layers?date=${fields.get('date')}`;
   } else if (form.id === 'interest-form') {
     localStorage.setItem('daora-platform-interest', fields.get('email'));
     dialog(`<p>${tr('已保存在此浏览器。', 'Saved on this browser.')}</p>`);

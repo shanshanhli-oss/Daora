@@ -10,7 +10,7 @@ const rhythmIcon = `<svg aria-hidden="true" width="64" height="20" viewBox="0 0 
 export const features = [
   ['chart', 'nav.chart', '看你的五行', 'Explore your five phases', '盘', '星野', 'stars'],
   ['ask', 'nav.oneQuestion', '问一件心事', 'Bring a question', '问', '静湖', 'lake'],
-  ['divination', 'nav.divination', '签 · 卦 · 梅花', 'Lots or hexagrams', '卜', '竹林', 'bamboo'],
+  ['fengshui', 'nav.divination', '八宅 · 飞星', 'Eight Mansions · Stars', '宅', '竹林', 'bamboo'],
   ['tongling', 'nav.tongling', '静心感应', 'Listen inward', '灵', '云峰', 'peak'],
   ['ritual', 'nav.ritual', '一炷香的清晨', 'A quiet morning', '仪', '晨香', 'incense'],
 ];
@@ -29,8 +29,8 @@ export function featureIntro(path) {
   const placeName = t(`entry.${placeKey}.name`);
   return `<p class="eyebrow">${tr('葫芦带你看看', 'Explore with Hulu')}</p><h2>${t(key)}</h2>
     <p class="space-place">${tr('通往', 'A path to')} · ${placeName}</p>
-    <p>${id === 'divination' ? tr('在竹林里，用抽签、六爻或梅花易数问一问眼前的事。', 'In the bamboo grove, reflect with a lot, Six Lines or Plum Blossom.') : tr(zh, en)}</p>
-    ${id === 'divination' ? `<p class="space-benefits">${tr('你会得到', 'What you’ll find')}</p><ul><li>${tr('签文或卦象原文', 'The original lot or hexagram')}</li><li>${tr('白话解读，读得懂', 'A plain-language reading')}</li><li>${tr('一条今天就能做的小建议', 'A small suggestion for today')}</li></ul><p class="space-meta">${tr('约 2 分钟 · 免费', 'About 2 minutes · Free')}</p>` : `<p>${tr(...benefits[id])}</p>`}
+    <p>${id === 'fengshui' ? tr('选出房子的坐向，看看八宅与 2027 流年飞星的布局建议。', 'Choose your home’s sitting direction for Eight Mansions and 2027 flying-star suggestions.') : tr(zh, en)}</p>
+    ${id === 'fengshui' ? `<p class="space-benefits">${tr('你会得到', 'What you’ll find')}</p><ul><li>${tr('东四宅或西四宅', 'East or West group house')}</li><li>${tr('四个宜用的方位', 'Four favoured directions')}</li><li>${tr('2027 九宫飞星与摆设小建议', '2027 flying stars with small layout ideas')}</li></ul><p class="space-meta">${tr('约 2 分钟 · 免费', 'About 2 minutes · Free')}</p>` : `<p>${tr(...benefits[id])}</p>`}
     <a class="button primary" href="#/${id}">${tr('进入' + place, 'Enter ' + placeName)} →</a>`;
 }
 
@@ -49,7 +49,7 @@ export function space({ rhythm, isExample, day, draw }) {
     <div class="space-features">${features.map(([id, key, zh, en, seal], index) =>
       `<button class="tiba" data-feature="${id}" aria-controls="space-sheet" aria-expanded="false"
        style="--feature:${index}"><span class="line" aria-hidden="true"></span>
-      <span class="tiba-label"><span class="v">${t(key)}</span><span class="sub">${tr(zh, en)}</span></span><span class="yin" aria-hidden="true">${seal}</span></button>`,
+      <span class="tiba-label"><span class="v">${t(key).replace(/(，| · )/, '<br>')}</span><span class="sub">${tr(zh, en)}</span></span><span class="yin" aria-hidden="true">${seal}</span></button>`,
     ).join('')}</div>
     <div class="space-chips">
       ${day === 'normal' ? `<p class="space-quiet-line">${steady}</p>` : ''}

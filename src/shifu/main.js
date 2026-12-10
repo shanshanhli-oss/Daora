@@ -1,3 +1,5 @@
+import { shareProfile, unshareProfile } from './attach.js';
+import { profiles } from '../p13/store.js';
 import './style.css';
 import '../fonts/english.css';
 import './english.css';
@@ -307,6 +309,16 @@ root.addEventListener('click', ({ target }) => {
     state.refund = refund(state.refund, action.endsWith(':drop') ? 'line-drop' : action.split(':')[1]);
     return draw();
   }
+  if (action === 'attach-pick') { state.attachPending = trigger.dataset.id; return draw(); }
+  if (action === 'attach-cancel') { state.attachPending = null; return draw(); }
+  if (action === 'attach-confirm') {
+    const chosen = profiles().find((item) => item.id === trigger.dataset.id);
+    if (chosen) shareProfile(localStorage, chosen);
+    state.attachPending = null;
+    toast(tr('档案已分享给这位师傅。', 'Profile shared with this practitioner.'));
+    return draw();
+  }
+  if (action === 'attach-withdraw') { unshareProfile(localStorage); return draw(); }
   if (action === 'report:advance') {
     state.report = report(state.report ?? (state.route === 'notice' ? 'reminder' : 'received'), 'advance');
     return draw();

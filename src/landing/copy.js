@@ -48,7 +48,7 @@ export const copy = {
     zonesKicker: 'FOUR ZONES',
     zonesTitle: '四境 · 皆在夜色里',
     zoneTeaser: '占卜以六爻为准：三枚铜钱连掷六次，从初爻起，自下而上叠成六爻。老阴与老阳是动爻，阴阳互换后得到变卦。也可以摇签，从六十四卦中抽得一卦。',
-    zoneDivine: '占卜', zoneDivineEn: 'Divination',
+    zoneDivine: '风水布局，趋吉避凶', zoneDivineEn: 'Feng Shui Layout · Seek the Auspicious',
     zoneNatal: '命盘', zoneNatalEn: 'Natal chart',
     zoneFeng: '风水', zoneFengEn: 'Feng shui',
     zoneSpirit: '通灵', zoneSpiritEn: 'Stillness',

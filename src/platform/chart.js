@@ -1,3 +1,4 @@
+import { displayName } from '../p13/person.js';
 import { detailView } from './detail-view.js';
 import { baziDetail } from '../ai/detail.js';
 import { Solar } from 'lunar-javascript';
@@ -354,8 +355,7 @@ export function chartPage(state) {
   const yang = '甲丙戊庚壬'.includes(dayStem);
   const sampleReading = input.preset === 'lin' && !approximate && !alternate && !input.useTrueSolar &&
     ['date', 'time', 'timeZone'].every((key) => input[key] === linSample[key]) && dayStem === '辛';
-  const name = input.preset === 'lin' ? tr('示例 · 林小姐', 'Example · Ms Lin') :
-    input.preset === 'chen' ? tr('示例 · 陈先生', 'Example · Mr Chen') : input.name;
+  const name = displayName(input, true, tr, input.name || '');
   const practitioner = new URLSearchParams({ shushu: '八字命盘', from: 'mingpan' });
   return `<main id="main" class="chart-page ${monochrome ? 'mono' : ''}" style="--chart-sky:url('${stars}')">
     <header class="chart-hero">
