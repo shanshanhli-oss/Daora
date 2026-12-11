@@ -439,27 +439,6 @@ td strong {
   text-decoration: underline dotted;
   text-underline-offset: 4px;
 }
-.phase {
-  color: var(--phase);
-}
-.mono .phase {
-  color: var(--cream);
-}
-.phase-cycle {
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-.phase-cycle li {
-  list-style: none;
-  display: grid;
-  justify-items: center;
-  padding: 0.65rem;
-  min-width: 75px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-}
 .cycle-track {
   position: relative;
   width: var(--track-width);
@@ -678,28 +657,6 @@ dialog::backdrop {
 .taiji::after {
   bottom: 0;
   background: radial-gradient(circle, var(--gold) 0 13%, var(--bg) 14%);
-}
-.wuxing {
-  display: block;
-  width: min(100%, 240px);
-  margin: 0 auto;
-}
-.wuxing .generating,
-.wuxing .controlling {
-  fill: none;
-  stroke: #a7977a;
-  stroke-width: 0.6;
-}
-.wuxing .controlling {
-  stroke-dasharray: 2 2;
-}
-.wuxing .balance {
-  fill: #d4af6e33;
-  stroke: var(--gold);
-  stroke-width: 0.8;
-}
-.mono .wuxing circle {
-  fill: var(--cream);
 }
 .god-scale {
   height: 3px;

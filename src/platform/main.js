@@ -37,7 +37,7 @@ import { bindPlacePicker, pickedPlace, placePicker, promptForPlace, updatePlaceS
 import { placeTime } from './place-time.js';
 import { linSample } from './data/lin-sample.js';
 import { displayName } from '../p13/person.js';
-import { fengshuiPage, hepanPage, layersPage, profilesPage, questionCardsPage } from '../p13/pages.js';
+import { fengshuiPage, hepanPage, layersPage, profileChartView, profilesPage, questionCardsPage } from '../p13/pages.js';
 import { installRitual, mountRitual, ritualBody, ritualSnapshot } from '../p13/ritual/controller.js';
 import { canAddProfile, deleteProfile, profiles, questionCards, saveProfile, saveQuestionCard } from '../p13/store.js';
 import { phaseWeights } from '../divination/dayun.js';
@@ -744,6 +744,8 @@ function other(path) {
   if (path === '/cards') return head(tr('问事卡', 'Question cards'), questionCardsPage(questionCards(localStorage), hexName));
   if (path === '/profiles') {
     const full = query().get('upgrade') === '1';
+    const viewing = profiles(localStorage).find((p) => p.id === query().get('chart'));
+    if (viewing) return head(tr(`${viewing.name} · 命盘`, `${viewing.name} · Birth chart`), profileChartView(viewing));
     return head(tr('档案库', 'Profile library'), profilesPage(profiles(localStorage), query().get('edit') || '', full));
   }
   if (path === '/chart/layers') {
@@ -1113,6 +1115,13 @@ window.addEventListener('devicemotion', ({ acceleration, accelerationIncludingGr
 });
 
 installRitual(root, { reduced, useful: usefulPhase });
+// Phone: the floating 葫芦 fades out while the page scrolls, and returns when scrolling stops.
+let scrollRest = 0;
+addEventListener('scroll', () => {
+  root.dataset.scrolling = '1';
+  clearTimeout(scrollRest);
+  scrollRest = setTimeout(() => delete root.dataset.scrolling, 650);
+}, { passive: true, capture: true });
 window.daoraRitual = ritualSnapshot;
 root.addEventListener('click', (event) => {
   const filterSummary = event.target.closest('.master-filter-rail summary');

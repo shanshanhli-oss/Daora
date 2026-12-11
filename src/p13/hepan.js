@@ -106,11 +106,13 @@ export function notesFor(result) {
   return [...types].filter((t) => NOTE[t]).map((t) => ({ type: t, text: NOTE[t] }));
 }
 
-export function profilePillars(profile) {
+/** The full chart for a saved profile, computed exactly like the main 命盘. */
+export function profileChart(profile) {
   if (!profile?.date) return null;
   const [year, month, day] = profile.date.split('-').map(Number);
   const [hour, minute] = (profile.time || '12:00').split(':').map(Number);
   try {
-    return computeMingpan({ year, month, day, hour, minute, timeZone: 'Asia/Shanghai', gender: profile.gender, unknownTime: !profile.time }).chart.pillars;
+    return computeMingpan({ year, month, day, hour, minute, timeZone: 'Asia/Shanghai', gender: profile.gender, unknownTime: !profile.time }).chart;
   } catch { return null; }
 }
+export const profilePillars = (profile) => profileChart(profile)?.pillars ?? null;

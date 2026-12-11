@@ -4,7 +4,9 @@ import { DIRECTIONS, DIRECTION_ZH, DIRECTION_EN, FAVOURED_NOTE, STAR_NAME, STAR_
 import { flowLayers } from '../divination/flow-layers.js';
 import { FIVE_TONES } from './wuxing-audio.js';
 import { EXTRA_PROFILE_PRICE, FREE_PROFILE_SLOTS, RELATIONS } from './store.js';
-import { PHASES, hepan, notesFor, profilePillars } from './hepan.js';
+import { hepan, notesFor, profileChart } from './hepan.js';
+import { coloured, elements, heroPillars, phase } from '../platform/chart.js';
+import { BRANCH_ELEMENT, STEM_ELEMENT } from '../divination/core.js';
 
 const dir = (d) => tr(DIRECTION_ZH[d], DIRECTION_EN[d]);
 const PHASE_EN = { 木: 'Wood', 火: 'Fire', 土: 'Earth', 金: 'Metal', 水: 'Water' };
@@ -56,6 +58,12 @@ export function ritualTools(useful) {
 
 const PROFILE_EMPTY = { id: '', name: '', gender: '', date: '', time: '', place: '' };
 const relationTag = (value) => { const pair = RELATIONS.find(([zh]) => zh === value) || RELATIONS[0]; return `<span class="relation-tag" data-relation="${pair[0]}">${tr(pair[0], pair[1])}</span>`; };
+export function profileChartView(profile) {
+  const chart = profileChart(profile);
+  if (!chart) return `<section class="paper"><p>${tr('这份档案缺少出生日期。', 'This profile is missing its birth date.')}</p></section>`;
+  return `<div class="profile-chart-view">${personChart(chart, profile.name, { relation: relationTag(profile.relation) })}
+    <div class="actions"><a class="button quiet" href="#/profiles">${tr('返回档案库', 'Back to profiles')}</a><a class="button" href="#/hepan?a=${encodeURIComponent(profile.id)}">${tr('与他人合盘', 'Compare with someone')}</a></div></div>`;
+}
 export function profilesPage(list, editingId, full, buyNote = false) {
   if (full) return `<section class="paper upgrade" data-upgrade>
     <p class="eyebrow">${tr('档案库', 'Profile library')}</p><h2>${tr('扩充名额', 'More profile slots')}</h2>
@@ -78,32 +86,40 @@ export function profilesPage(list, editingId, full, buyNote = false) {
   return `<div class="profiles-page"><p class="muted">${tr(`档案只保存在这台浏览器 · 免费 ${Math.min(list.length, FREE_PROFILE_SLOTS)} / ${FREE_PROFILE_SLOTS}`, `Stored only in this browser · ${Math.min(list.length, FREE_PROFILE_SLOTS)} of ${FREE_PROFILE_SLOTS} free slots used`)}</p>
     ${form}<ul class="profile-list">${list.map((item) => `<li class="paper profile-card" data-profile="${html(item.id)}"><div><strong>${html(item.name)}</strong> ${relationTag(item.relation)}
       <p>${html(tr(item.gender, item.gender === '女' ? 'Female' : item.gender === '男' ? 'Male' : ''))} · ${html(item.date)} ${html(item.time)} · ${html(item.place)}</p></div>
-      <div class="actions"><a class="quiet" href="#/profiles?edit=${encodeURIComponent(item.id)}">${tr('编辑', 'Edit')}</a>
+      <div class="actions"><a class="quiet" href="#/profiles?chart=${encodeURIComponent(item.id)}">${tr('看命盘', 'View chart')}</a><a class="quiet" href="#/profiles?edit=${encodeURIComponent(item.id)}">${tr('编辑', 'Edit')}</a>
       <button data-action="profile-delete" data-id="${html(item.id)}">${tr('删除', 'Delete')}</button></div></li>`).join('')}</ul>
     ${editing ? '' : `<div class="actions"><button class="primary" data-action="profile-new">${tr('新建档案', 'New profile')}</button>
     ${list.length >= 2 ? `<a class="button" href="#/hepan">${tr('因缘盘 · 合盘', 'Compare two charts')}</a>` : ''}
     <a class="quiet" href="shifu.html?role=client&room=demo&lang=${tr('zh-Hans', 'en')}#attach">${tr('带档案去咨询 →', 'Bring profiles to a consultation →')}</a></div>`}</div>`;
 }
 
-const PHASE_NAME_EN = { 木: 'Wood', 火: 'Fire', 土: 'Earth', 金: 'Metal', 水: 'Water' };
 const REL_EN = { 合: 'combine', 比和: 'same element', 生: 'nourish', 克: 'check', 六合: 'six harmony', 三合: 'three harmony', 半合: 'half harmony', 六冲: 'clash', 相刑: 'punishment', 相害: 'harm' };
 const GOD_EN = { 比肩: 'Companion', 劫财: 'Rival', 食神: 'Eating God', 伤官: 'Hurting Officer', 偏财: 'Indirect Wealth', 正财: 'Direct Wealth', 七杀: 'Seven Killings', 正官: 'Direct Officer', 偏印: 'Indirect Resource', 正印: 'Direct Resource' };
-export function pillarsTable(pillars, name) {
-  const cols = [['year', '年柱', 'Year'], ['month', '月柱', 'Month'], ['day', '日柱', 'Day'], ['hour', '时柱', 'Hour']];
-  return `<figure class="hp-chart"><figcaption>${html(name)}</figcaption><div class="hp-pillars">${cols.map(([k, zh, en]) => `<div class="hp-pillar${k === 'day' ? ' is-day' : ''}"><small>${tr(zh, en)}</small><b>${pillars[k] ? [...pillars[k]][0] : '—'}</b><b>${pillars[k] ? [...pillars[k]][1] : '—'}</b></div>`).join('')}</div></figure>`;
+const stemC = (c) => coloured(c, STEM_ELEMENT[c]);
+const branchC = (c) => coloured(c, BRANCH_ELEMENT[c]);
+/** Anyone's chart, drawn with the main 命盘 components (五行-coloured 四柱 cards + 五行 panel). */
+const sealChar = (name) => [...String(name).replace(/^示例[·・]/, '').replace(/\s+·.*$/, '')][0] || '·';
+export function personChart(chart, name, { relation = '', withElements = true, second = false } = {}) {
+  // One visual system for every chart: the same 五行 colours, pillar cards and 五行 panel as the main 命盘.
+  // A second person is told apart by a name seal and a ring around the 日主, never by different colours.
+  return `<figure class="person-chart chart-page"${second ? ' data-second' : ''}><figcaption class="person-chart-name"><span class="name-seal" aria-hidden="true">${html(sealChar(name))}</span><strong>${html(name)}</strong>${relation}
+    <span class="muted">${tr('日主', 'Day master')} ${stemC(chart.pillars.day[0])} · ${phase(STEM_ELEMENT[chart.pillars.day[0]])}</span></figcaption>
+    ${heroPillars(chart)}${withElements ? elements(chart, !chart.pillars.hour, { link: false }) : ''}</figure>`;
 }
-export function hepanBody(a, b, pillarsA, pillarsB, result, notes) {
-  const sup = (list) => list.length ? list.map((p) => tr(p, PHASE_NAME_EN[p])).join(tr('、', ', ')) : tr('彼此相近', 'similar balance');
-  const bars = (counts) => PHASES.map((p) => `<span class="hp-bar" data-phase="${p}"><i style="--n:${counts[p]}"></i>${tr(p, PHASE_NAME_EN[p])} ${counts[p]}</span>`).join('');
-  return `<div class="hp-pair">${pillarsTable(pillarsA, a.name)}${pillarsTable(pillarsB, b.name)}</div>
-  <section class="paper hp-section" data-hp="day"><h2>${tr('日干', 'Day stems')}</h2><p class="hp-rel"><b>${result.day.type}</b> ${tr(result.day.detail, `${result.day.detail} · ${REL_EN[result.day.type]}`)}${result.day.transforms ? tr(` · 合化${result.day.transforms}`, ` · combines toward ${PHASE_NAME_EN[result.day.transforms]}`) : ''}</p></section>
-  <section class="paper hp-section" data-hp="branches"><h2>${tr('地支互动', 'Branch links')}</h2>${result.branches.length || result.sanhe.length ? `<ul class="hp-list">${result.sanhe.map((s) => `<li><b>${tr('三合', 'Three harmony')}</b> ${s.trio}${tr(`（${s.element}局）`, ` (${PHASE_NAME_EN[s.element]})`)}</li>`).join('')}${result.branches.map((x) => `<li><b>${tr(x.type, REL_EN[x.type])}</b> ${tr(x.label, `${x.a} ${x.pair[0]} · ${x.b} ${x.pair[1]}`)}</li>`).join('')}</ul>` : `<p class="muted">${tr('地支之间没有明显的合冲刑害，彼此各自安好。', 'No marked branch links: each keeps their own pace.')}</p>`}</section>
-  <section class="paper hp-section" data-hp="elements"><h2>${tr('五行互补', 'Five-phase balance')}</h2><div class="hp-bars-pair"><div><small>${html(a.name)}</small>${bars(result.counts.a)}</div><div><small>${html(b.name)}</small>${bars(result.counts.b)}</div></div>
-  <p>${tr(`${html(b.name)} 能为 ${html(a.name)} 补上：${sup(result.supplies.toA)}`, `${html(b.name)} brings ${html(a.name)}: ${sup(result.supplies.toA)}`)}</p>
-  <p>${tr(`${html(a.name)} 能为 ${html(b.name)} 补上：${sup(result.supplies.toB)}`, `${html(a.name)} brings ${html(b.name)}: ${sup(result.supplies.toB)}`)}</p></section>
+const pairChars = (pair) => [...pair].map((c) => (STEM_ELEMENT[c] ? stemC(c) : BRANCH_ELEMENT[c] ? branchC(c) : c)).join('');
+export function hepanBody(a, b, chartA, chartB, result, notes) {
+  const sup = (list) => list.length ? list.map((p) => phase(p)).join(tr('、', ', ')) : tr('彼此相近', 'similar balance');
+  const dayDetail = `${stemC(chartA.pillars.day[0])} · ${stemC(chartB.pillars.day[0])}`;
+  return `<div class="hp-pair">${personChart(chartA, a.name)}${personChart(chartB, b.name, { second: true })}</div>
+  <section class="paper hp-section" data-hp="day"><h2>${tr('日干', 'Day stems')}</h2><p class="hp-rel"><b>${tr(result.day.type, REL_EN[result.day.type])}</b> ${dayDetail}
+    <span class="muted">${tr(result.day.detail, REL_EN[result.day.type])}</span>${result.day.transforms ? ` · ${tr('合化', 'combines toward')} ${phase(result.day.transforms)}` : ''}</p></section>
+  <section class="paper hp-section" data-hp="branches"><h2>${tr('地支互动', 'Branch links')}</h2>${result.branches.length || result.sanhe.length ? `<ul class="hp-list">${result.sanhe.map((s) => `<li><b>${tr('三合', 'Three harmony')}</b> ${pairChars(s.trio)} · ${phase(s.element)}</li>`).join('')}${result.branches.map((x) => `<li><b>${tr(x.type, REL_EN[x.type])}</b> ${pairChars(x.pair)} <span class="muted">${tr(x.label, `${x.a} · ${x.b}`)}</span>${x.element ? ` · ${phase(x.element)}` : ''}</li>`).join('')}</ul>` : `<p class="muted">${tr('地支之间没有明显的合冲刑害，彼此各自安好。', 'No marked branch links: each keeps their own pace.')}</p>`}</section>
+  <section class="paper hp-section" data-hp="elements"><h2>${tr('五行互补', 'Five-phase balance')}</h2>
+  <p>${tr(`${html(b.name)} 能为 ${html(a.name)} 补上：`, `${html(b.name)} brings ${html(a.name)}: `)}${sup(result.supplies.toA)}</p>
+  <p>${tr(`${html(a.name)} 能为 ${html(b.name)} 补上：`, `${html(a.name)} brings ${html(b.name)}: `)}${sup(result.supplies.toB)}</p></section>
   <section class="paper hp-section" data-hp="tengods"><h2>${tr('十神', 'Ten gods')}</h2>
-  <p>${tr(`在 ${html(a.name)} 的盘里，${html(b.name)} 是「${result.tenGods.aSeesB}」`, `From ${html(a.name)}'s day master, ${html(b.name)} is ${GOD_EN[result.tenGods.aSeesB]}`)}</p>
-  <p>${tr(`在 ${html(b.name)} 的盘里，${html(a.name)} 是「${result.tenGods.bSeesA}」`, `From ${html(b.name)}'s day master, ${html(a.name)} is ${GOD_EN[result.tenGods.bSeesA]}`)}</p></section>
+  <p>${tr(`在 ${html(a.name)} 的盘里（日主 `, `From ${html(a.name)}'s day master (`)}${stemC(chartA.pillars.day[0])}${tr(`），${html(b.name)}（`, `), ${html(b.name)} (`)}${stemC(chartB.pillars.day[0])}${tr(`）是「${result.tenGods.aSeesB}」`, `) is ${GOD_EN[result.tenGods.aSeesB]}`)}</p>
+  <p>${tr(`在 ${html(b.name)} 的盘里（日主 `, `From ${html(b.name)}'s day master (`)}${stemC(chartB.pillars.day[0])}${tr(`），${html(a.name)}（`, `), ${html(a.name)} (`)}${stemC(chartA.pillars.day[0])}${tr(`）是「${result.tenGods.bSeesA}」`, `) is ${GOD_EN[result.tenGods.bSeesA]}`)}</p></section>
   <section class="paper hp-section hp-notes" data-hp="notes"><h2>${tr('相处小记', 'Getting along')}</h2><ul>${notes.map((n) => `<li>${tr(...n.text)}</li>`).join('')}<li>${tr('合盘只是一面镜子，看见彼此的不同，更能互相体谅、互相成全。', 'A chart comparison is only a mirror. Seeing your differences makes it easier to support each other.')}</li></ul></section>`;
 }
 export function hepanPage(list, aId, bId) {
@@ -111,12 +127,12 @@ export function hepanPage(list, aId, bId) {
   if (list.length < 2) return `<section class="paper"><p>${tr('合盘需要至少两份档案。', 'You need at least two profiles to compare.')}</p><a class="button" href="#/profiles">${tr('去档案库', 'Go to profiles')}</a></section>`;
   const a = list.find((p) => p.id === aId) || list[0];
   const b = list.find((p) => p.id === bId && p.id !== a.id) || list.find((p) => p.id !== a.id);
-  const pa = profilePillars(a);
-  const pb = profilePillars(b);
+  const ca = profileChart(a);
+  const cb = profileChart(b);
   const picker = `<form id="hepan-form" class="paper hp-picker"><label>${tr('甲方', 'First')}<select name="a">${options(a.id)}</select></label><label>${tr('乙方', 'Second')}<select name="b">${options(b.id)}</select></label><button class="primary">${tr('看合盘', 'Compare')}</button></form>`;
-  if (!pa || !pb) return `${picker}<p class="muted">${tr('有档案缺少出生日期。', 'A profile is missing its birth date.')}</p>`;
-  const result = hepan(pa, pb);
-  return `<div class="hepan-page">${picker}${hepanBody(a, b, pa, pb, result, notesFor(result))}</div>`;
+  if (!ca || !cb) return `${picker}<p class="muted">${tr('有档案缺少出生日期。', 'A profile is missing its birth date.')}</p>`;
+  const result = hepan(ca.pillars, cb.pillars);
+  return `<div class="hepan-page">${picker}${hepanBody(a, b, ca, cb, result, notesFor(result))}</div>`;
 }
 
 export function questionCardsPage(cards, hexName) {

@@ -3,7 +3,7 @@
 .chart-hero .actions { padding-top: 14px; }
 .chart-hero .actions :is(a,button), .chart-page .tabs button { border-radius: 24px; }
 #platform .chart-page .chart-hero .chart-name { font-size: clamp(28px, 4vw, 56px); margin-block: 12px; }
-#platform .chart-page .hero-pillars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.hero-pillars, #platform .chart-page .hero-pillars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .hero-pillar { display: grid; align-content: center; justify-items: center; gap: 8px; min-width: 0; padding: 12px 4px; border: 1px solid transparent; text-align: center; }
 .hero-pillar[data-pillar='day'] { border-color: #d4af6e65; border-radius: 14px; background: #d4af6e0f; }
 .pillar-character { color: var(--pillar-colour); font-weight: 500; }

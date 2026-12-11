@@ -107,7 +107,7 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
   await seed(4);
   await go('/hepan?a=s0&b=s1');
   for (const part of ['day', 'branches', 'elements', 'tengods', 'notes']) assert.equal(await page.locator(`[data-hp="${part}"]`).count(), 1);
-  assert.equal(await page.locator('.hp-chart').count(), 2);
+  assert.equal(await page.locator('.person-chart').count(), 2);
   const hp = await page.locator('#main').innerText();
   assert.doesNotMatch(hp, BANNED);
   await shot('12-hepan', true);
@@ -131,7 +131,7 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
   assert.equal(await page.locator('.chart-switcher [role=tab]').count(), 3);
   await page.locator('.chart-switcher [data-id="s1"]').click();
   assert.equal(await page.locator('.chart-switcher [data-id="s1"]').getAttribute('aria-selected'), 'true');
-  assert.match(await page.locator('.attach-view .hp-chart figcaption').innerText(), /示例·陈先生/);
+  assert.match(await page.locator('.attach-view .person-chart figcaption').innerText(), /示例·陈先生/);
   await shot('15-shifu-switcher');
   await page.locator('[data-action="shifu-hepan"]').click();
   await page.waitForSelector('.shifu-hepan');

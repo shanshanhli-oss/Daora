@@ -7,6 +7,7 @@ import { dayunCurve, phaseWeights } from '../divination/dayun.js';
 import { comparisonLine, startCopy, ukClockNote } from '../divination/clock-copy.js';
 import { HIDDEN_STEMS } from '../bazi.js';
 import { BRANCH_ELEMENT, STEM_ELEMENT } from '../divination/core.js';
+import './chart-shared.css';
 import './chart-journey.css';
 import { linSample } from './data/lin-sample.js';
 import stars from './assets/bg-ink-stars.jpg';
@@ -25,7 +26,7 @@ const phases = [
   ['金', 'Metal', '○', '#f5a623'],
   ['水', 'Water', '≋', '#7fa8dc'],
 ];
-const phase = (key) => {
+export const phase = (key) => {
   const [zh, en, mark, colour] = phases.find(([item]) => item === key);
   return `<span class="phase" style="--phase:${colour}">${mark} ${tr(zh, en)}</span>`;
 };
@@ -34,10 +35,11 @@ const masters = (topic, en, from = 'mingpan') => {
   const query = new URLSearchParams({ shushu: '八字命盘', topic, from, ref: '' });
   return `<a class="quiet" href="#/masters?${query}">${tr('找师傅聊聊', 'Talk with a practitioner')} · ${tr(topic, en)}</a>`;
 };
-const phaseColour = (key) => phases.find(([id]) => id === key)?.[3] ?? '#c9bfa8';
-const coloured = (value, element) =>
+export const phaseColour = (key) => phases.find(([id]) => id === key)?.[3] ?? '#c9bfa8';
+export const coloured = (value, element) =>
   `<span style="--pillar-colour:${phaseColour(element)}" class="pillar-character">${ganzhi(value)}</span>`;
-function heroPillars(chart) {
+/** The 四柱 cards used by every chart: the main 命盘, saved profiles, the 师傅 view and 合盘. */
+export function heroPillars(chart) {
   return `<div class="hero-pillars" aria-label="${tr('四柱', 'Four pillars')}">${positions.map(([key, zh, en]) => {
     const pillar = chart.pillars[key];
     return `<div class="hero-pillar" data-pillar="${key}"><small>${tr(zh + '柱', en)}</small>
@@ -120,7 +122,8 @@ function overview(chart, approximate) {
     ${masters('总览', 'Overview')}</section>`;
 }
 
-function elements(chart, approximate) {
+/** The 五行 distribution panel, shared by every chart view. */
+export function elements(chart, approximate, { link = true, title } = {}) {
   const seasonal = {
     1.6: ['当令', 'In season'],
     1.3: ['得助', 'Rising'],
@@ -142,22 +145,22 @@ function elements(chart, approximate) {
     return [50 + (x - 50) * ratio, 50 + (y - 50) * ratio];
   });
   return panel(
-    term('五行'),
+    title ?? term('五行'),
     `${approximate ? estimate() : ''}
     <svg class="wuxing" viewBox="0 0 100 100" aria-hidden="true">
       <polygon class="generating" points="${toSvg(reference)}"/>
       <polygon class="controlling" points="${toSvg([0, 2, 4, 1, 3].map((i) => reference[i]))}"/>
       <polygon class="balance" points="${toSvg(shape)}"/>
-      ${reference.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="2" fill="${phases[i][3]}"/>`).join('')}
+      ${reference.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="2" fill="${phases[i][3]}"${chart.strength.scores[phases[i][0]] ? '' : ' opacity=".45"'}/>`).join('')}
     </svg>
     <ol class="phase-cycle">${phases
       .map(([key]) => {
         const [zh, en] = seasonal[chart.strength.weights[key]];
-        return `<li>${phase(key)}<small>${tr(zh, en)}</small></li>`;
+        return `<li${chart.strength.scores[key] ? '' : ' data-quiet'}>${phase(key)}<small>${tr(zh, en)}</small></li>`;
       })
       .join('')}</ol>
     <p class="muted">${tr('天干、藏干与季节一并看，五行相生依木、火、土、金、水而行。', 'The reading considers stems, hidden stems and the season. Wood, Fire, Earth, Metal and Water form the generating cycle.')}</p>
-    ${masters('五行', 'Five phases')}`,
+    ${link ? masters('五行', 'Five phases') : ''}`,
   );
 }
 

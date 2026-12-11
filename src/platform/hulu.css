@@ -29,7 +29,10 @@
 #platform:has(#space-sheet:not([hidden])) [data-hulu-float] .space-guide-caption { display: none; }
 #platform [data-hulu-float] .guide-message::after { content: none !important; }
 @media (max-width: 700px) {
-  #platform [data-hulu-float] { --hulu-w: 50px; --hulu-h: 72px; }
+  #platform [data-hulu-float] { --hulu-w: 38px; --hulu-h: 54px; --hulu-right: 12px; --hulu-bottom: 92px; }
+  /* Fade away while the page scrolls so it never sits over content. */
+  #platform [data-hulu-float] summary { transition: opacity .25s ease, transform .25s ease; }
+  #platform[data-scrolling] [data-hulu-float]:not([open]):not([data-dragging]):not(:focus-within) summary { opacity: 0; transform: translateX(16px); pointer-events: none; }
 }
 html[data-journey-motion='reduce'] #platform [data-hulu-float] :is(summary, img) { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { #platform [data-hulu-float] :is(summary, img) { animation: none !important; } }

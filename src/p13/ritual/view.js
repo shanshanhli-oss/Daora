@@ -32,7 +32,7 @@ export function sectionNav(active, muted) {
 export function incenseSection({ minutes, element, left }) {
   return `<section class="rt-sec rt-incense" id="fenxiang" aria-labelledby="fx-title">
   <p class="eyebrow">${tr('焚香', 'Light incense')}</p><h2 id="fx-title">${tr('一炷清香', 'One stick of incense')}</h2>
-  <div class="rt-stage fx-scene" data-light="idle">${photo(dingWebp, dingJpg, tr('殿内一尊青铜香鼎，香灰平整，光从窗格斜照进来', 'A bronze incense ding in a dim temple hall, light slanting through a lattice window'))}
+  <div class="rt-stage fx-scene" data-light="idle">${photo(dingWebp, dingJpg, tr('素壁供案：青铜三足香鼎，香灰耙平，旁有玉杯与一枝白梅', 'A plain altar: a bronze three-legged censer with raked ash, a jade cup and a sprig of white plum'))}
     <i class="fx-vignette" aria-hidden="true"></i><div class="fx-stick" aria-hidden="true"><i class="rt-tip"></i></div>${lightRig}<canvas class="rt-smoke" aria-hidden="true"></canvas></div>
   <p class="rt-caption">${tr('上香不以口吹，以手扇灭', 'Incense is never blown out. Wave the flame out with your hand.')}</p>
   <p id="timer" class="rt-time" role="timer" aria-live="off">${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</p>

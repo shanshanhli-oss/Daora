@@ -40,7 +40,7 @@ export function mountRitual(root) {
   if (stage) {
     const meditate = rt.dataset.sec === 'meditate';
     const burning = ui.incense.session.step === 'burning';
-    const smoke = createSmoke(stage.querySelector('.rt-smoke'), { sources: meditate ? [[0.842, 0.636]] : burning ? [stickTip(stage)] : [], density: meditate ? 0.6 : 0.9, additive: true, scale: meditate ? 0.6 : 1 });
+    const smoke = createSmoke(stage.querySelector('.rt-smoke'), { sources: meditate ? [[0.842, 0.636]] : burning ? [stickTip(stage)] : [], density: meditate ? 0.6 : 0.9, additive: meditate, ink: !meditate, scale: meditate ? 0.6 : 1 });
     stage._smoke = smoke;
     ui.smokes.push(smoke);
     if (rt.dataset.sec === 'incense') { stage.dataset.light = ui.incense.session.step === 'idle' ? 'idle' : ui.incense.session.step === 'done' ? 'done' : 'burning'; paintBurn(stage); }

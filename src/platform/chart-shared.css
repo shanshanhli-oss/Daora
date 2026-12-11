@@ -1,0 +1,47 @@
+/* Shared chart visuals (五行 colours, phase cycle, 五行 figure): main 命盘, profiles, 师傅 view, 合盘. */
+.phase {
+  color: var(--phase);
+}
+.mono .phase {
+  color: var(--cream, #f2e8d5);
+}
+.phase-cycle {
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.phase-cycle li {
+  list-style: none;
+  display: grid;
+  justify-items: center;
+  padding: 0.65rem;
+  min-width: 75px;
+  border: 1px solid var(--line, #d4af6e40);
+  border-radius: 6px;
+}
+.wuxing {
+  display: block;
+  width: min(100%, 240px);
+  margin: 0 auto;
+}
+.wuxing .generating,
+.wuxing .controlling {
+  fill: none;
+  stroke: #a7977a;
+  stroke-width: 0.6;
+}
+.wuxing .controlling {
+  stroke-dasharray: 2 2;
+}
+.wuxing .balance {
+  fill: #d4af6e33;
+  stroke: var(--gold, #d4af6e);
+  stroke-width: 0.8;
+}
+.mono .wuxing circle {
+  fill: var(--cream, #f2e8d5);
+}
+
+/* an element with no count is shown softly, as a quieter phase rather than a lack */
+.phase-cycle li[data-quiet]{opacity:.55}

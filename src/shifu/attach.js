@@ -2,8 +2,8 @@
 import '../p13/p13.css';
 import { tr, html } from '../platform/format.js';
 import { profiles, RELATIONS } from '../p13/store.js';
-import { hepanBody, pillarsTable } from '../p13/pages.js';
-import { hepan, notesFor, profilePillars } from '../p13/hepan.js';
+import { hepanBody, personChart } from '../p13/pages.js';
+import { hepan, notesFor, profileChart } from '../p13/hepan.js';
 
 import { attachedProfiles } from './attach-store.js';
 export { ATTACH_KEY, attachedProfile, attachedProfiles, shareProfile, shareProfiles, unshareProfile } from './attach-store.js';
@@ -18,18 +18,18 @@ export function attachView(s) {
   if (s.shifu) {
     if (!shared.length) return `<main class="sheet attach-view" data-attach="shifu"><section class="card"><h1>${tr('客户附上的档案', 'Profiles shared by the client')}</h1><p>${tr('客户还没有附上档案。', 'The client has not attached a profile yet.')}</p></section></main>`;
     const current = shared.find((p) => p.id === s.attachView) || shared[0];
-    const pillars = profilePillars(current);
+    const chart = profileChart(current);
     const pair = s.hepanPair?.length === 2 ? s.hepanPair.map((id) => shared.find((p) => p.id === id)).filter(Boolean) : null;
     let hepanHtml = '';
     if (pair?.length === 2) {
-      const [pa, pb] = pair.map(profilePillars);
-      if (pa && pb) { const r = hepan(pa, pb); hepanHtml = `<section class="card shifu-hepan"><h2>${tr(`合盘 · ${html(pair[0].name)} 与 ${html(pair[1].name)}`, `Compare · ${html(pair[0].name)} and ${html(pair[1].name)}`)}</h2>${hepanBody(pair[0], pair[1], pa, pb, r, notesFor(r))}</section>`; }
+      const [ca, cb] = pair.map(profileChart);
+      if (ca && cb) { const r = hepan(ca.pillars, cb.pillars); hepanHtml = `<section class="card shifu-hepan"><h2>${tr(`合盘 · ${html(pair[0].name)} 与 ${html(pair[1].name)}`, `Compare · ${html(pair[0].name)} and ${html(pair[1].name)}`)}</h2>${hepanBody(pair[0], pair[1], ca, cb, r, notesFor(r))}</section>`; }
     }
     return `<main class="sheet attach-view" data-attach="shifu"><section class="card"><h1>${tr('客户附上的档案', 'Profiles shared by the client')}</h1>
       <small>${tr(`客户已同意本次分享 ${shared.length} 份档案`, `The client agreed to share ${shared.length} profile(s) for this session`)}</small>
       <div class="chart-switcher" role="tablist" aria-label="${tr('切换命盘', 'Switch chart')}">${shared.map((p) => `<button role="tab" data-action="attach-view" data-id="${html(p.id)}" aria-selected="${p.id === current.id}">${html(p.name)}</button>`).join('')}</div>
       <div class="attached-profile">${summary(current)}</div>
-      ${pillars ? pillarsTable(pillars, tr(`${current.name} · 八字`, `${current.name} · Four pillars`)) : `<p class="muted">${tr('缺少出生日期', 'Birth date missing')}</p>`}
+      ${chart ? personChart(chart, tr(`${current.name} · 八字`, `${current.name} · Four pillars`), { relation: rel(current.relation) }) : `<p class="muted">${tr('缺少出生日期', 'Birth date missing')}</p>`}
       ${shared.length >= 2 ? `<form class="hepan-pick" data-form="shifu-hepan"><label>${tr('合盘', 'Compare')}<select name="a">${shared.map((p, i) => `<option value="${html(p.id)}" ${i === 0 ? 'selected' : ''}>${html(p.name)}</option>`).join('')}</select></label>
       <select name="b" aria-label="${tr('第二份', 'Second')}">${shared.map((p, i) => `<option value="${html(p.id)}" ${i === 1 ? 'selected' : ''}>${html(p.name)}</option>`).join('')}</select>
       <button type="button" data-action="shifu-hepan">${tr('打开合盘', 'Open comparison')}</button></form>` : ''}</section>${hepanHtml}</main>`;

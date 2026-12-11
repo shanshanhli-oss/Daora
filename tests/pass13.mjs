@@ -89,7 +89,7 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
     await page.locator('#profile-form button.primary').click();
     await page.waitForFunction((n) => document.querySelectorAll('.profile-card').length === n, i + 1);
   }
-  await page.locator('.profile-card a').first().click();
+  await page.locator('.profile-card a[href*="edit="]').first().click();
   await page.fill('#profile-form input[name=name]', '示例档案 改');
   await page.locator('#profile-form button.primary').click();
   await page.waitForFunction(() => !document.querySelector('#profile-form') && document.querySelector('.profile-card')?.textContent.includes('改'));
