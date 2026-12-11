@@ -4,6 +4,7 @@
 import { BRANCH_ELEMENT, CONTROLS, GENERATES, STEM_ELEMENT } from '../divination/core.js';
 import { computeMingpan } from '../divination/bazi.js';
 import { tenGod } from '../divination/flow-layers.js';
+import { birthInput, profileBirth } from '../platform/birth-input.js';
 
 export const STEM_COMBINE = { 甲己: '土', 乙庚: '金', 丙辛: '水', 丁壬: '木', 戊癸: '火' };
 export const LIUHE = { 子丑: '土', 寅亥: '木', 卯戌: '火', 辰酉: '金', 巳申: '水', 午未: '土' };
@@ -106,13 +107,15 @@ export function notesFor(result) {
   return [...types].filter((t) => NOTE[t]).map((t) => ({ type: t, text: NOTE[t] }));
 }
 
-/** The full chart for a saved profile, computed exactly like the main 命盘. */
+/**
+ * The full chart for a saved profile, through the SAME pipeline as the main 命盘 (birthInput → computeMingpan):
+ * birthplace wall time + IANA zone → instant; 年/月 by solar terms in 北京时间; 日/时 by the zone's standard time
+ * (or 真太阳时 when switched on). Old profiles without a stored zone fall back to Beijing time, as they were entered.
+ */
 export function profileChart(profile) {
   if (!profile?.date) return null;
-  const [year, month, day] = profile.date.split('-').map(Number);
-  const [hour, minute] = (profile.time || '12:00').split(':').map(Number);
   try {
-    return computeMingpan({ year, month, day, hour, minute, timeZone: 'Asia/Shanghai', gender: profile.gender, unknownTime: !profile.time }).chart;
+    return computeMingpan(birthInput(profileBirth(profile))).chart;
   } catch { return null; }
 }
 export const profilePillars = (profile) => profileChart(profile)?.pillars ?? null;

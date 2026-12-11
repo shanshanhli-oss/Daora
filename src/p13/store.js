@@ -29,6 +29,19 @@ export function saveProfile(storage, profile) {
     name: String(profile.name || '').trim().slice(0, 40), gender: ['男', '女'].includes(profile.gender) ? profile.gender : '',
     date: String(profile.date || ''), time: String(profile.time || ''), place: String(profile.place || '').slice(0, 60),
     relation: RELATION_KEYS.includes(profile.relation) ? profile.relation : '本人' };
+  // Same birth data as the main chart stores for 本人 (place + zone + coordinates + chart settings).
+  const unknownTime = Boolean(profile.unknownTime) || !clean.time;
+  Object.assign(clean, {
+    unknownTime, time: unknownTime ? '' : clean.time,
+    placeZh: String(profile.placeZh || '').slice(0, 60),
+    timeZone: String(profile.timeZone || ''),
+    longitude: Number.isFinite(profile.longitude) ? profile.longitude : null,
+    birthPlace: profile.birthPlace && typeof profile.birthPlace === 'object' ? profile.birthPlace : null,
+    useTrueSolar: Boolean(profile.useTrueSolar), ziRule: profile.ziRule === 'next_day' ? 'next_day' : 'same_day',
+    ...(profile.dstChoice ? { dstChoice: profile.dstChoice } : {}),
+    ...(profile.xinjiangClock ? { xinjiangClock: profile.xinjiangClock } : {}),
+  });
+  if (!clean.timeZone) for (const key of ['timeZone', 'placeZh', 'longitude', 'birthPlace']) if (!profile[key]) delete clean[key];
   const index = list.findIndex((item) => item.id === clean.id);
   const previous = index >= 0 ? list[index] : null;
   if (clean.relation !== '本人') {

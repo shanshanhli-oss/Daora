@@ -1,6 +1,16 @@
 // Pass 13.2: realistic ritual scenes, Apple-style type, relation-tagged profiles, multi-attach, 合盘.
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
+
+// Pass 13.4: the profile form is the shared birth entry (sex, place picker, 不知道时辰).
+async function birthBasics(page) {
+  await page.locator('#profile-form input[name=gender][value="女"]').check({ force: true });
+  await page.locator('#profile-form input[name=unknownTime]').check();
+  await page.locator('#country-search').fill('中国');
+  await page.locator('#country-search-list').getByRole('option', { name: /\bCN$/ }).first().click();
+  await page.locator('#city-search').fill('北京');
+  await page.locator('#city-search-list').getByRole('option', { name: /Beijing.*Asia\/Shanghai/ }).first().click();
+}
 import { chromium } from 'playwright';
 
 const base = process.env.PLATFORM_URL || 'http://127.0.0.1:5195/platform.html';
@@ -93,6 +103,7 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
   await page.selectOption('#profile-form select[name=relation]', '朋友');
   await page.fill('#profile-form input[name=name]', '示例·小B');
   await page.fill('#profile-form input[name=date]', '1991-04-12');
+  await birthBasics(page);
   assert.equal(await page.locator('[data-consent]').isVisible(), true);
   assert.match(await page.locator('[data-consent]').innerText(), /请确认对方同意你保存其出生信息/);
   await page.locator('#profile-form button.primary').click();

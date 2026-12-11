@@ -26,18 +26,18 @@ import { lotStorageKey, shakeLot, todayLot } from '../divination/lots.js';
 import { methodChooser, plumReading } from './divination.js';
 import { realmDiagram } from '../journey/realm.js';
 import { computeMingpan } from '../divination/bazi.js';
-import { clockReassurance, gapCopy } from '../divination/clock-copy.js';
 import { castCoins, liuyao } from '../divination/liuyao.js';
 import { meihuaByNumbers, meihuaByTime } from '../divination/meihua.js';
 import { readingRules } from '../divination/reading-rules.js';
 import { TRIGRAMS } from '../divination/core.js';
 import { chartPage } from './chart.js';
 import { chartTerms, english, ganzhi, html, setLanguage, sharedTerms, t, tr } from './format.js';
-import { bindPlacePicker, pickedPlace, placePicker, promptForPlace, updatePlaceSummary } from './place-picker.js';
-import { placeTime } from './place-time.js';
+import { bindPlacePicker, promptForPlace } from './place-picker.js';
+import { birthFields, captureBirth, updateBirthFields, validateBirth } from './birth-entry.js';
+import { birthInput } from './birth-input.js';
 import { linSample } from './data/lin-sample.js';
 import { displayName } from '../p13/person.js';
-import { fengshuiPage, hepanPage, layersPage, profileChartView, profilesPage, questionCardsPage } from '../p13/pages.js';
+import { fengshuiPage, hepanPage, kinRow, layersPage, profileChartView, profilesPage, questionCardsPage } from '../p13/pages.js';
 import { installRitual, mountRitual, ritualBody, ritualSnapshot } from '../p13/ritual/controller.js';
 import { canAddProfile, deleteProfile, profiles, questionCards, saveProfile, saveQuestionCard } from '../p13/store.js';
 import { phaseWeights } from '../divination/dayun.js';
@@ -236,32 +236,10 @@ function wayfinding(path) {
 
 }
 
-function inputFor(data) {
-  const [year, month, day] = data.date.split('-').map(Number);
-  const [hour, minute] = (data.time || '').split(':').map(Number);
-  return { ...data, year, month, day, hour, minute, xinjiang: data.timeZone === 'Asia/Urumqi' };
-}
+const inputFor = birthInput;
 
 function capture(form) {
-  const fields = new FormData(form);
-  const selection = pickedPlace(form);
-  return {
-    name: fields.get('name'),
-    preset: form.dataset.birthPreset || undefined,
-    date: fields.get('date'),
-    time: form.elements.time.value,
-    place: fields.get('place'),
-    placeZh: fields.get('placeZh'),
-    birthPlace: selection,
-    timeZone: fields.get('timeZone').trim() || selection?.tz || '',
-    longitude: fields.get('longitude') === '' ? null : Number(fields.get('longitude')),
-    dstChoice: fields.get('dstChoice'),
-    gender: fields.get('gender'),
-    xinjiangClock: fields.get('xinjiangClock') || draft?.xinjiangClock,
-    unknownTime: fields.has('unknownTime'),
-    useTrueSolar: fields.has('useTrueSolar'),
-    ziRule: fields.get('ziRule'),
-  };
+  return { name: new FormData(form).get('name'), preset: form.dataset.birthPreset || undefined, ...captureBirth(form, draft) };
 }
 
 function samplePlace(data) {
@@ -294,32 +272,9 @@ function welcome() {
   return `<main id="main" class="scene welcome" style="--scene:url('${morning}')">
     <section class="paper welcome-card"><p class="eyebrow">WELCOME</p><h1>${tr('树洞 · 清静空间 · 真人咨询', 'Reflection · Quiet space · Consultation')}</h1>
     <div class="welcome-hairline" aria-hidden="true"></div><p class="welcome-helper">${t('welcome.lead')}</p>
-    <form id="birth-form" class="form-grid" data-birth-preset="${html(formData.preset)}" novalidate>
+    <form id="birth-form" class="form-grid birth-entry" data-birth-preset="${html(formData.preset)}" novalidate>
       <label class="wide">${t('welcome.nickname')}<input name="name" maxlength="60" value="${html(formData.name)}"></label>
-      <fieldset class="birth-date-time wide"><legend>${tr('出生日期 · 时辰', 'Birth date · Time')}</legend>
-      <span class="birth-display"><input name="date" type="date" aria-label="${tr('出生日期', 'Birth date')}" min="1800-01-01" max="2099-12-31" required value="${html(date)}"><span aria-hidden="true"></span></span>
-      <span class="birth-display"><input name="time" type="time" aria-label="${tr('出生时间', 'Birth time')}" value="${html(time)}" ${unknownTime ? 'disabled' : 'required'}><span aria-hidden="true"></span></span></fieldset>
-      <fieldset class="birth-gender wide" aria-describedby="birth-gender-note birth-gender-error">
-        <legend>${tr('性别', 'Sex (for the chart)')}</legend>
-        <div class="birth-gender-options">${[['男', 'Male'], ['女', 'Female']].map(([value, label]) =>
-          `<label><input type="radio" name="gender" value="${value}" required ${checked(gender === value)}><span>${tr(value, label)}</span></label>`
-        ).join('')}</div>
-        <p class="muted" id="birth-gender-note">${tr('用于大运顺逆和紫微排布，资料只保存在此浏览器。', 'This sets the direction of the traditional luck cycles and the Zi Wei layout. Your details stay in this browser.')}</p>
-        <p id="birth-gender-error" aria-live="polite"></p>
-      </fieldset>
-      <div id="xinjiang" class="wide"></div>
-      <label class="wide check"><input name="unknownTime" type="checkbox" ${checked(unknownTime)}> ${t('welcome.unknownTime')}</label>
-      ${placePicker(formData.birthPlace, tr(placeZh || place, place))}
-      <input type="hidden" name="place" value="${html(place)}"><input type="hidden" name="placeZh" value="${html(placeZh)}">
-      <div class="wide" id="birth-clock" hidden aria-live="polite"></div>
-      <details class="wide welcome-settings"><!-- Engine controls are available for unusual birth times. --><summary>${tr('排盘设置', 'Chart settings')}</summary><div class="form-grid"><label class="wide">${tr('时区（IANA）', 'Time zone (IANA)')}<input name="timeZone" value="${html(timeZone)}" placeholder="Europe/London"></label>
-      <label>${tr('经度', 'Longitude')}<input name="longitude" type="number" min="-180" max="180" step="any" value="${html(longitude)}"></label>
-      <label class="wide check"><input name="useTrueSolar" type="checkbox" ${checked(useTrueSolar)}> ${tr('真太阳时', 'Local solar time')}</label>
-      <label class="wide">${tr('子时规则', 'Late-night hour rule')}<select name="ziRule"><option value="same_day">${tr('晚子时不换日', 'Day changes at midnight')}</option>
-      <option value="next_day" ${selected('next_day', ziRule)}>${tr('子时换日', 'Day changes at 23:00')}</option></select></label>
-      </div></details>
-      <div class="wide" id="clock-settings"></div>
-      <div class="wide" id="birth-preview" aria-live="polite"></div>
+      ${birthFields(formData)}
       <button class="primary wide" type="submit">${state.result ? tr('保存生辰', 'Save birth details') : tr('进入我的空间', 'Enter My Space')}</button>
       <small class="muted wide privacy">${t('welcome.privacy')} · ${tr('保存在此浏览器。', 'Stored on this browser.')}</small>
     </form><div class="actions sample-controls">
@@ -329,69 +284,7 @@ function welcome() {
 
 function updateBirth() {
   const form = document.querySelector('#birth-form');
-  if (!form) return null;
-  const time = form.elements.time;
-  time.disabled = form.elements.unknownTime.checked;
-  time.required = !time.disabled;
-  const date = form.elements.date;
-  const [year, month, day] = date.value.split('-').map(Number);
-  const dateDisplay = date.value && tr(`${year}年${month}月${day}日`, date.value);
-  date.nextElementSibling.textContent = dateDisplay;
-  time.nextElementSibling.textContent = time.disabled ? '' : time.value;
-  const data = capture(form);
-  const xinjiang = document.querySelector('#xinjiang');
-  if (data.timeZone === 'Asia/Urumqi') {
-    if (!xinjiang.firstElementChild)
-      xinjiang.innerHTML = `<label>${tr('新疆常用北京时间登记。此记录用：', 'Birth records in Xinjiang are usually kept in Beijing time. This record uses:')}
-      <select name="xinjiangClock"><option value="beijing">${tr('北京时间（UTC+8）', 'Beijing time (UTC+8)')}</option>
-      <option value="local" ${selected('local', data.xinjiangClock)}>${tr('新疆时间（UTC+6）', 'Xinjiang time (UTC+6)')}</option></select></label><small class="muted"></small>`;
-    xinjiang.querySelector('small').textContent = data.useTrueSolar
-      ? ''
-      : tr(
-          '与东经 120° 相差约两小时，可以试试真太阳时。',
-          'The longitude differs from 120°E by roughly two hours. You can try local solar time.',
-        );
-  } else xinjiang.innerHTML = '';
-  const preview = document.querySelector('#birth-preview');
-  const clock = document.querySelector('#clock-settings');
-  const clockLine = document.querySelector('#birth-clock');
-  clockLine.hidden = true;
-  updatePlaceSummary(form);
-  if (!data.date || !data.place || !data.timeZone || (!data.unknownTime && !data.time)) {
-    preview.textContent = '';
-    clock.innerHTML = '';
-    return null;
-  }
-  if (data.useTrueSolar && data.longitude === null) {
-    preview.textContent = tr('请填写出生地经度。', 'Please enter the birthplace longitude.');
-    return null;
-  }
-  try {
-    const live = capture(form);
-    const result = computeMingpan(inputFor({ ...live, dstChoice: live.dstChoice || draft?.dstChoice }));
-    if (result.status === 'ambiguous') {
-      if (!clock.querySelector('select'))
-        clock.innerHTML = `<label>${tr('这段时钟读数出现过两次。', 'The clock showed this time twice.')}
-        <select name="dstChoice"><option value="unknown">${tr('不确定 · 按第一次读法排 · 可改', 'Unsure · Use the first reading for now')}</option>
-        <option value="earlier">${tr('第一次', 'First reading')}</option><option value="later">${tr('第二次', 'Second reading')}</option></select></label><p></p>`;
-      if (!data.dstChoice && draft?.dstChoice) clock.querySelector('select').value = draft?.dstChoice;
-      clock.querySelector('p').textContent = clockReassurance(result, english);
-    } else if (result.status === 'nonexistent') {
-      clock.innerHTML = `<p>${tr(gapCopy.zh, gapCopy.en)} ${clockReassurance(result, english)}</p>`;
-    } else clock.innerHTML = '';
-    updatePlaceSummary(form, data.unknownTime || result.status === 'nonexistent' ? null : result);
-    const conversion = placeTime({ ...live, place: [live.placeZh || live.place, live.place] }, result);
-    clockLine.innerHTML = `
-      ${conversion ? `<div>${html(tr(conversion.zh, conversion.en))}</div>` : ''}
-      ${conversion && data.useTrueSolar && result.solar ? `<div>${tr('真太阳时', 'Local solar time')} ${result.solar.slice(11)}</div>` : ''}
-      ${conversion?.chinaDst ? `<div>${tr('当时中国实行夏令时，已按标准时 UTC+8 换算。', 'China observed daylight saving time then. Beijing time is shown at UTC+8.')}</div>` : ''}`;
-    clockLine.hidden = !conversion;
-    preview.innerHTML = `<small>${t('welcome.pillarsPreview')}</small><div class="welcome-pillars">${Object.values(result.chart.pillars).map((value, index) => `<div><small>${tr(['年','月','日','时'][index], ['Year','Month','Day','Hour'][index])}</small><strong>${ganzhi(value)}</strong></div>`).join('')}</div>`;
-    return result;
-  } catch {
-    preview.textContent = tr('请检查出生日期、时间和时区。', 'Check the birth date, time and time zone.');
-    return null;
-  }
+  return form ? updateBirthFields(form, draft) : null;
 }
 
 const stories = [
@@ -926,7 +819,7 @@ function render() {
           : path === '/world'
             ? world()
             : path === '/space'
-              ? space({ rhythm, isExample, day, draw: dailyCard() })
+              ? space({ rhythm, isExample, day, draw: dailyCard() }) + kinRow(profiles(localStorage))
               : path.startsWith('/ask')
                 ? ask(path)
                 : path === '/masters'
@@ -959,6 +852,13 @@ function render() {
   if (path === '/ritual') mountRitual(root);
   if (path === '/') animateOpening(root.querySelector('#opening'), reduced());
   if (path === '/birth') playBirth(root.querySelector('.birth-page'), reduced() || query().get('instant') === '1');
+  if (path === '/profiles') {
+    const form = root.querySelector('#profile-form');
+    if (form) {
+      bindPlacePicker(form, profiles(localStorage).find((p) => p.id === form.dataset.id)?.birthPlace ?? null, () => updateBirthFields(form));
+      updateBirthFields(form);
+    }
+  }
   if (path === '/welcome') {
     const form = root.querySelector('#birth-form');
     if (form) {
@@ -1478,12 +1378,13 @@ root.addEventListener('pointerout', (event) => {
 });
 root.addEventListener('input', (event) => {
   const field = event.target;
-  if (field.form?.id === 'birth-form' && field.name) {
+  if (['birth-form', 'profile-form'].includes(field.form?.id) && field.name) {
     if (field.name === 'gender') {
       field.closest('fieldset').removeAttribute('aria-invalid');
       field.form.querySelector('#birth-gender-error').textContent = '';
     }
-    updateBirth();
+    if (field.form.id === 'birth-form') updateBirth();
+    else if (field.name !== 'name' && field.name !== 'consent') updateBirthFields(field.form);
   }
   if (field.form?.id === 'question-form' && field.name === 'question') document.querySelector('#question-count').textContent = `${field.value.length} / 60`;
   if (field.id === 'glossary-search')
@@ -1515,24 +1416,7 @@ root.addEventListener('submit', (event) => {
   const form = event.target;
   const fields = new FormData(form);
   if (form.id === 'birth-form') {
-    const missingGender = !['男', '女'].includes(fields.get('gender'));
-    const group = form.querySelector('.birth-gender');
-    if (missingGender) {
-      group.setAttribute('aria-invalid', 'true');
-      group.querySelector('#birth-gender-error').textContent = tr(
-        '请先选择男或女，再继续。', 'Please choose Male or Female to continue.',
-      );
-    }
-    if (!form.elements.place.value) {
-      form.querySelector(promptForPlace(form)).focus();
-      return;
-    }
-    if (missingGender) {
-      form.elements.gender[0].focus();
-      return;
-    }
-    if (!form.elements.longitude.validity.valid) form.querySelector('.welcome-settings').open = true;
-    if (![form.elements.date, form.elements.time, form.elements.longitude].every((field) => field.reportValidity())) return;
+    if (!validateBirth(form)) return;
     const result = updateBirth();
     if (!result) return;
     const returning = Boolean(state.result);
@@ -1551,7 +1435,9 @@ root.addEventListener('submit', (event) => {
     rememberReading();
     location.hash = '/ask/cast';
   } else if (form.id === 'profile-form') {
-    const saved = saveProfile(localStorage, { id: form.dataset.id, name: fields.get('name'), gender: fields.get('gender'), date: fields.get('date'), time: fields.get('time'), place: fields.get('place'), relation: fields.get('relation'), consent: fields.get('consent') === 'on' });
+    // Same checks and the same chart pipeline as the welcome form (本人).
+    if (!form.elements.name.reportValidity() || !validateBirth(form) || !updateBirthFields(form)) return;
+    const saved = saveProfile(localStorage, { id: form.dataset.id, name: fields.get('name'), relation: fields.get('relation'), consent: fields.get('consent') === 'on', ...captureBirth(form) });
     if (saved.reason === 'consent') { const line = form.querySelector('[data-consent]'); line.hidden = false; line.querySelector('input').required = true; line.querySelector('input').focus(); return; }
     location.hash = saved.ok ? '/profiles' : '/profiles?upgrade=1';
   } else if (form.id === 'hepan-form') {

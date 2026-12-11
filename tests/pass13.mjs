@@ -1,6 +1,16 @@
 // Pass 13: user name everywhere, 风水布局, 今日仪式 tools, 档案库, consult consent, 大运流年 layers, 问事卡.
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
+
+// Pass 13.4: the profile form is the shared birth entry (sex, place picker, 不知道时辰).
+async function birthBasics(page) {
+  await page.locator('#profile-form input[name=gender][value="女"]').check({ force: true });
+  await page.locator('#profile-form input[name=unknownTime]').check();
+  await page.locator('#country-search').fill('中国');
+  await page.locator('#country-search-list').getByRole('option', { name: /\bCN$/ }).first().click();
+  await page.locator('#city-search').fill('北京');
+  await page.locator('#city-search-list').getByRole('option', { name: /Beijing.*Asia\/Shanghai/ }).first().click();
+}
 import { chromium } from 'playwright';
 
 const base = process.env.PLATFORM_URL || 'http://127.0.0.1:5195/platform.html';
@@ -80,10 +90,22 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
   // 5. 档案库: 15 free, 16th upgrade (pass 13.2).
   await go('/profiles');
   for (let i = 0; i < 15; i += 1) {
+    if (i === 2) {
+      // Two through the shared form; the rest seeded to reach the 15 free slots quickly.
+      await page.evaluate(() => {
+        const list = JSON.parse(localStorage.getItem('daora-profiles'));
+        for (let n = 3; n <= 15; n += 1) list.push({ id: `seed${n}`, name: `示例档案 ${n}`, relation: '家人', gender: '女', date: '1992-03-0' + (((n - 1) % 9) + 1), time: '', unknownTime: true, place: '', consentAt: '2026-12-01T00:00:00Z' });
+        localStorage.setItem('daora-profiles', JSON.stringify(list));
+      });
+      await page.reload();
+      await page.waitForFunction(() => document.querySelectorAll('.profile-card').length === 15);
+      break;
+    }
     await page.locator('[data-action="profile-new"]').click();
     await page.waitForSelector('#profile-form');
     await page.fill('#profile-form input[name=name]', `示例档案 ${i + 1}`);
     await page.fill('#profile-form input[name=date]', '1992-03-0' + ((i % 9) + 1));
+    await birthBasics(page);
     const consent = page.locator('#profile-form [data-consent]:not([hidden]) input');
     if (await consent.count()) await consent.check();
     await page.locator('#profile-form button.primary').click();

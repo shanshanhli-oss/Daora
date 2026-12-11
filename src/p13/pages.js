@@ -7,6 +7,10 @@ import { EXTRA_PROFILE_PRICE, FREE_PROFILE_SLOTS, RELATIONS } from './store.js';
 import { hepan, notesFor, profileChart } from './hepan.js';
 import { coloured, elements, heroPillars, phase } from '../platform/chart.js';
 import { BRANCH_ELEMENT, STEM_ELEMENT } from '../divination/core.js';
+import { birthFields } from '../platform/birth-entry.js';
+import { birthInput, profileBirth } from '../platform/birth-input.js';
+import { placeTime } from '../platform/place-time.js';
+import { computeMingpan } from '../divination/bazi.js';
 
 const dir = (d) => tr(DIRECTION_ZH[d], DIRECTION_EN[d]);
 const PHASE_EN = { 木: 'Wood', 火: 'Fire', 土: 'Earth', 金: 'Metal', 水: 'Water' };
@@ -57,11 +61,22 @@ export function ritualTools(useful) {
 }
 
 const PROFILE_EMPTY = { id: '', name: '', gender: '', date: '', time: '', place: '' };
+/** Prefill for the shared birth fields. Old profiles (no stored zone) ask for the place again rather than guessing. */
+const formBirth = (p) => (p.timeZone ? profileBirth(p) : { date: p.date, time: p.time, gender: p.gender, unknownTime: Boolean(p.id) && !p.time, place: '', placeZh: '', timeZone: '', birthPlace: null });
 const relationTag = (value) => { const pair = RELATIONS.find(([zh]) => zh === value) || RELATIONS[0]; return `<span class="relation-tag" data-relation="${pair[0]}">${tr(pair[0], pair[1])}</span>`; };
 export function profileChartView(profile) {
   const chart = profileChart(profile);
   if (!chart) return `<section class="paper"><p>${tr('这份档案缺少出生日期。', 'This profile is missing its birth date.')}</p></section>`;
-  return `<div class="profile-chart-view">${personChart(chart, profile.name, { relation: relationTag(profile.relation) })}
+  const birth = profileBirth(profile);
+  let clockLine = '';
+  try {
+    const reading = computeMingpan(birthInput(birth));
+    const line = placeTime({ ...birth, place: [birth.placeZh || birth.place, birth.place || birth.placeZh] }, reading);
+    clockLine = birth.legacy
+      ? tr('这份旧档案还没有选出生地，暂按北京时间排盘。编辑时选好出生地即可。', 'This older profile has no birthplace yet, so it is read in Beijing time. Choose the place when you edit it.')
+      : line ? tr(line.zh, line.en) : birth.unknownTime ? tr('不知道出生时辰 · 不排时柱', 'Birth time unknown · no hour pillar') : '';
+  } catch { /* the chart below shows what it can */ }
+  return `<div class="profile-chart-view">${clockLine ? `<p class="profile-clock muted" data-profile-clock>${html(clockLine)}</p>` : ''}${personChart(chart, profile.name, { relation: relationTag(profile.relation) })}
     <div class="actions"><a class="button quiet" href="#/profiles">${tr('返回档案库', 'Back to profiles')}</a><a class="button" href="#/hepan?a=${encodeURIComponent(profile.id)}">${tr('与他人合盘', 'Compare with someone')}</a></div></div>`;
 }
 export function profilesPage(list, editingId, full, buyNote = false) {
@@ -74,18 +89,15 @@ export function profilesPage(list, editingId, full, buyNote = false) {
     <p class="buy-note" role="status" ${buyNote ? '' : 'hidden'}>${tr('即将推出：付款功能还在准备中，暂不收费。', 'Coming soon: payment is not available yet, and nothing is charged.')}</p></section>`;
   const editing = list.find((item) => item.id === editingId) || (editingId === 'new' ? PROFILE_EMPTY : null);
   const relation = editing?.relation || (editingId === 'new' && list.some((p) => (p.relation || '本人') === '本人') ? '家人' : '本人');
-  const form = editing ? `<form id="profile-form" class="paper form-grid" data-id="${html(editing.id)}">
-    <label>${tr('称呼', 'Name')}<input name="name" required maxlength="40" value="${html(editing.name)}"></label>
-    <label>${tr('关系', 'Relation')}<select name="relation">${RELATIONS.map(([zh, en]) => `<option value="${zh}" ${zh === relation ? 'selected' : ''}>${tr(zh, en)}</option>`).join('')}</select></label>
-    <fieldset><legend>${tr('性别', 'Sex')}</legend>${[['女', 'Female'], ['男', 'Male']].map(([zh, en]) => `<label class="check"><input type="radio" name="gender" value="${zh}" ${editing.gender === zh ? 'checked' : ''}>${tr(zh, en)}</label>`).join('')}</fieldset>
-    <label>${tr('出生日期', 'Birth date')}<input type="date" name="date" value="${html(editing.date)}" required></label>
-    <label>${tr('出生时间', 'Birth time')}<input type="time" name="time" value="${html(editing.time)}"></label>
-    <label class="wide">${tr('出生地', 'Birthplace')}<input name="place" maxlength="60" value="${html(editing.place)}"></label>
+  const form = editing ? `<form id="profile-form" class="paper form-grid birth-entry" data-id="${html(editing.id)}" novalidate>
+    <label class="wide">${tr('称呼', 'Name')}<input name="name" required maxlength="40" value="${html(editing.name)}"></label>
+    <label class="wide">${tr('关系', 'Relation')}<select name="relation">${RELATIONS.map(([zh, en]) => `<option value="${zh}" ${zh === relation ? 'selected' : ''}>${tr(zh, en)}</option>`).join('')}</select></label>
+    ${birthFields(formBirth(editing))}
     <label class="check wide consent-line" data-consent ${editing.consentAt ? "data-agreed" : ""} ${relation === '本人' || editing.consentAt ? 'hidden' : ''}><input type="checkbox" name="consent" ${relation === '本人' || editing.consentAt ? '' : 'required'}>${tr('请确认对方同意你保存其出生信息', 'Please confirm this person agreed to you saving their birth details')}</label>
     <div class="actions wide"><button class="primary">${tr('保存档案', 'Save profile')}</button><a class="quiet" href="#/profiles">${tr('取消', 'Cancel')}</a></div></form>` : '';
   return `<div class="profiles-page"><p class="muted">${tr(`档案只保存在这台浏览器 · 免费 ${Math.min(list.length, FREE_PROFILE_SLOTS)} / ${FREE_PROFILE_SLOTS}`, `Stored only in this browser · ${Math.min(list.length, FREE_PROFILE_SLOTS)} of ${FREE_PROFILE_SLOTS} free slots used`)}</p>
     ${form}<ul class="profile-list">${list.map((item) => `<li class="paper profile-card" data-profile="${html(item.id)}"><div><strong>${html(item.name)}</strong> ${relationTag(item.relation)}
-      <p>${html(tr(item.gender, item.gender === '女' ? 'Female' : item.gender === '男' ? 'Male' : ''))} · ${html(item.date)} ${html(item.time)} · ${html(item.place)}</p></div>
+      <p>${html(tr(item.gender, item.gender === '女' ? 'Female' : item.gender === '男' ? 'Male' : ''))} · ${html(item.date)} ${html(item.time || tr('时辰未知', 'time unknown'))} · ${html(tr(item.placeZh || item.place, item.place || item.placeZh))}</p></div>
       <div class="actions"><a class="quiet" href="#/profiles?chart=${encodeURIComponent(item.id)}">${tr('看命盘', 'View chart')}</a><a class="quiet" href="#/profiles?edit=${encodeURIComponent(item.id)}">${tr('编辑', 'Edit')}</a>
       <button data-action="profile-delete" data-id="${html(item.id)}">${tr('删除', 'Delete')}</button></div></li>`).join('')}</ul>
     ${editing ? '' : `<div class="actions"><button class="primary" data-action="profile-new">${tr('新建档案', 'New profile')}</button>
@@ -156,4 +168,21 @@ export function layersPage(chart, date) {
     ${start ? `<p class="muted">${tr(`大运${start.forward ? '顺' : '逆'}排，按${start.term}计，约 ${start.years} 岁 ${start.months} 个月起运（${start.start}）。`, `Cycles run ${start.forward ? 'forward' : 'backward'} from ${start.term}; they begin about ${start.years} years ${start.months} months after birth (${start.start}).`)}</p>` : ''}
     <div class="layer-grid">${[data.dayun, data.liunian, data.liuyue, data.liuri].map(card).join('')}</div>
     <p class="muted">${tr('流年以立春为界，流月以节气交节为界。只是一面镜子，慢慢看就好。', 'The year turns at Lichun and each month at its solar term. Treat it as a mirror, not a verdict.')}</p>`;
+}
+
+/** 我的空间 · 「亲友的盘」: compact cards under the user's own chart area. Same seal + 五行 colours as every chart. */
+export function kinRow(list) {
+  const kin = list.filter((p) => (p.relation || '本人') !== '本人');
+  const cards = kin.map((p) => {
+    const stem = profileChart(p)?.pillars.day[0];
+    return `<li><a class="kin-card" href="#/profiles?chart=${encodeURIComponent(p.id)}"><span class="name-seal" aria-hidden="true">${html(sealChar(p.name))}</span>
+      <span class="kin-text"><span class="kin-name"><strong>${html(p.name)}</strong>${relationTag(p.relation)}</span>
+      <small>${tr('日主', 'Day master')} ${stem ? `${stemC(stem)} · ${phase(STEM_ELEMENT[stem])}` : '—'}</small></span></a></li>`;
+  }).join('');
+  const empty = `<p class="kin-empty">${tr('这里还空着。征得对方同意后，可以把家人、朋友的生辰存进来，随时看看彼此的盘。', 'Nothing here yet. With their agreement, you can keep a family member’s or friend’s birth details here and look at their chart any time.')}</p>`;
+  return `<section class="space-kin" aria-labelledby="kin-title"><div class="space-kin-inner">
+    <div class="kin-head"><h2 id="kin-title">${tr('亲友的盘', 'Charts of family and friends')}</h2><small class="muted">${tr('只保存在这台浏览器', 'Kept only on this browser')}</small></div>
+    ${kin.length ? `<ul class="kin-row">${cards}</ul>` : empty}
+    <div class="kin-actions">${list.length >= 2 ? `<a class="button quiet" href="#/hepan">${tr('因缘盘 · 合盘', 'Compare two charts')}</a>` : ''}<a class="button quiet" href="#/profiles?edit=new">＋ ${tr('添加', 'Add')}</a>${kin.length ? `<a class="quiet" href="#/profiles">${tr('档案库', 'Profile library')} →</a>` : ''}</div>
+  </div></section>`;
 }

@@ -44,7 +44,8 @@
     "test:hulu-worker": "node --test tests/hulu-worker.test.mjs tests/hulu-answers.test.mjs tests/hulu-render.test.mjs",
     "test:pass13b": "node tests/pass13b.mjs",
     "test:pass13c": "node tests/pass13c.mjs",
-    "test:pass13d": "node tests/pass13d.mjs"
+    "test:pass13d": "node tests/pass13d.mjs",
+    "test:pass13e": "node tests/pass13e.mjs"
   },
   "dependencies": {
     "iztro": "^2.5.7",
