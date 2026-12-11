@@ -134,3 +134,28 @@ test('台面 v4 tap areas are at least 44px and never overlap', async () => {
   assert.equal(sceneTime(new Date(2026, 0, 1, 18, 0)), 'night');
   assert.equal(sceneTime(new Date(2026, 0, 1, 12, 0), 'night'), 'night');
 });
+
+test('inline band crop: tap areas recomputed for the crop, ≥44px, no overlap, labels have room', async () => {
+  const { bandLayout, BAND } = await import('../src/p14/hitboxes.js');
+  const { aspect, image, areas } = bandLayout();
+  const bandH = 844 * (BAND.bottom - BAND.top) / 100;
+  assert.equal(aspect, `390 / ${bandH.toFixed(1)}`);
+  assert.ok(Math.abs(image.top + BAND.top / (BAND.bottom - BAND.top) * 100) < 1e-9);
+  areas.forEach((a) => { assert.ok(a.width / 100 * 390 >= 43.9); assert.ok(a.height / 100 * bandH >= 43.9); assert.ok(a.top >= 0 && a.top + a.height <= 92); });
+  for (let i = 0; i < 4; i += 1) assert.ok(areas[i].left + areas[i].width <= areas[i + 1].left + 1e-9);
+  // 铜钱 keeps its place: full-image centre y 65.03 % → band (65.03 − 44)/33.
+  const coins = areas.find((a) => a.id === 'tongqian');
+  assert.ok(Math.abs((coins.top + coins.height / 2) - ((62.75 + 4.56 / 2 - BAND.top) / (BAND.bottom - BAND.top)) * 100) < 1e-6);
+});
+
+test('一事一问 order: built methods first, 即将推出 after, 师傅 last; unbuilt never recommended', async () => {
+  const { methodOrder, BUILT, SOON } = await import('../src/p14/recommend.js');
+  for (const draft of [{}, { question: '明年春天要不要换到上海的工作？', topic: '工作' }, { question: '什么时候搬家好？', topic: '住处' }, { question: '和她的关系', people: ['self', 'p1'] }]) {
+    const { order, recs } = methodOrder(draft);
+    assert.deepEqual(order.slice(0, 3).sort(), [...BUILT].sort());
+    assert.deepEqual(order.slice(3, 5).sort(), [...SOON].sort());
+    assert.equal(order.at(-1), 'shifu');
+    assert.ok(recs.length >= 1 && recs.every((m) => BUILT.includes(m)));
+    assert.equal(order[0], recs[0]);
+  }
+});

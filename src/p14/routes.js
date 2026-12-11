@@ -9,13 +9,16 @@ import { coinCast, yarrowCast, jiaobeiCast, drawStick } from './casting.js';
 import { LUZU_SAMPLE } from './luzu-sample.js';
 import { reminderPrefs, saveReminderPrefs, reminderDue, nextReminderAt, notificationSupport, REMINDER_COPY, REMINDER_SHOWN_KEY } from './reminder.js';
 import * as sound from './sound.js';
-import { todayCard, todayPage, tablePage, resultPage, resultBody, reminderSection, askPage, soonPage, meihuaAskPage, recommend, toolName, meihuaPlain } from './views.js';
+import { resultBody, reminderSection, askPage, soonPage, meihuaAskPage, recommend, toolName, meihuaPlain, todayInline } from './views.js';
+import { sceneTime } from './hitboxes.js';
 
 const HULU_KEY = 'daora-hulu-daily';
 const store = () => localStorage;
 let revealed = 0;
 let askDraft = { people: ['self'] };
 let meihuaCast = null;
+let selectedTool = '';
+let lastToday = null;
 
 const wall = (d = new Date()) => ({ year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), hour: d.getHours(), minute: d.getMinutes(), second: d.getSeconds() });
 const query = () => new URLSearchParams(location.hash.split('?')[1] || '');
@@ -53,25 +56,66 @@ function finish(tool, intent = '') {
   if (intent && !record.intent) updateDraw(store(), { intent });
   saveCard(todayDraw(store()));
   revealed = 0;
+  selectedTool = '';
   sound.qing();
-  location.hash = '/today/result';
+  refreshToday(true);
+}
+
+/** Re-render only the inline 今日运势 section, in place. */
+function refreshToday(toResult = false) {
+  const el = document.getElementById('p14-today');
+  if (!el || !lastToday) return;
+  el.outerHTML = p14Today(...lastToday);
+  if (toResult) document.querySelector('#p14-today [data-result]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  guideAvoid();
 }
 
 export function p14Today(chart, isExample) {
-  const { stem } = todayStem();
-  return todayCard({ todayStem: stem, selfStem: chart?.dayMaster ?? chart?.pillars?.day?.[0], drawn: Boolean(todayDraw(store())), isExample });
+  lastToday = [chart, isExample];
+  const { stem, gz } = todayStem();
+  const q = query();
+  const draw = todayDraw(store());
+  const hulu = JSON.parse(store().getItem(HULU_KEY) || 'null');
+  if (!selectedTool && q.get('tool') && !draw) selectedTool = ['qian', 'liuyao', 'shicao', 'jiaobei'].includes(q.get('tool')) ? q.get('tool') : '';
+  return todayInline({ todayStem: stem, todayGz: gz, selfStem: chart?.pillars?.day?.[0], draw, tool: selectedTool, time: sceneTime(new Date(), q.get('scene') || ''),
+    revealed, isExample, plainFor, huluLeft: hulu?.day !== localDay() });
+}
+
+/** Old deep links (#/today, #/today/table, #/today/result) open the inline section in 我的空间. */
+export function todayDeepLink() {
+  const path = (location.hash.slice(1) || '/').split('?')[0];
+  if (!['/today', '/today/table', '/today/result'].includes(path)) return false;
+  const q = query();
+  const next = new URLSearchParams({ today: '1' });
+  for (const k of ['tool', 'scene']) if (q.get(k)) next.set(k, q.get(k));
+  history.replaceState(null, '', `#/space?${next}`);
+  return true;
+}
+export function afterTodayRender() {
+  if (query().get('today') === '1') {
+    const toToday = () => { const el = document.getElementById('p14-today'); if (el) window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 64); };
+    requestAnimationFrame(() => requestAnimationFrame(toToday));
+    setTimeout(toToday, 120);
+  }
+  guideAvoid();
+}
+
+/** Hide the floating 葫芦 while it would sit over the 台面 band, the inline panel or the 一事一问 method rows. */
+export function guideAvoid() {
+  const guide = document.querySelector('#platform > .journey-guide');
+  if (!guide) return;
+  if (guide.open) { guide.classList.remove('p14-guide-away'); return; }
+  guide.classList.remove('p14-guide-away');
+  const g = guide.getBoundingClientRect();
+  const hit = [...document.querySelectorAll('.tm-band, .tm-chips, .tm-panel, .p14-inline-result, .p14-method')].some((el) => {
+    const r = el.getBoundingClientRect();
+    return r.width && g.left < r.right && g.right > r.left && g.top < r.bottom && g.bottom > r.top;
+  });
+  guide.classList.toggle('p14-guide-away', hit);
 }
 
 export function p14Page(path, { chart, isExample, head }) {
   const q = query();
-  const draw = todayDraw(store());
-  if (path === '/today') { const { stem, gz } = todayStem(); return todayPage({ todayStem: stem, todayGz: gz, selfStem: chart?.dayMaster ?? chart?.pillars?.day?.[0], draw, isExample }); }
-  if (path === '/today/table') return tablePage({ force: q.get('scene') || '', draw, tool: q.get('tool') || '', revealed });
-  if (path === '/today/result') {
-    if (!draw) return tablePage({ force: q.get('scene') || '', draw: null, tool: '' });
-    const hulu = JSON.parse(store().getItem(HULU_KEY) || 'null');
-    return resultPage(draw, { plainFor, huluLeft: hulu?.day !== localDay(), cardId: draw.cardId });
-  }
   if (path === '/ask' && !q.has('view')) return askPage({ people: profiles(store()).filter((p) => p.relation !== '本人'), draft: askDraft });
   if (path === '/ask/meihua') { const card = questionCards(store()).find((c) => c.id === q.get('card')); return meihuaAskPage(card, meihuaCast && meihuaCast.card === card?.id ? meihuaCast.fig : null); }
   if (path === '/ask/soon') return soonPage(q.get('m') === 'qimen' ? 'qimen' : 'ziwei', `<a class="button" href="#/chart">${tr('先看我的命盘', 'See my chart')}</a>`);
@@ -157,7 +201,8 @@ export function installP14(rerender) {
     const el = event.target.closest('[data-p14]');
     if (!el) return;
     const act = el.dataset.p14;
-    if (act === 'tool') { revealed = 0; location.hash = `/today/table?tool=${el.dataset.tool}${query().get('scene') ? '&scene=' + query().get('scene') : ''}`; }
+    if (act === 'tool') { if (todayDraw(store())) return; revealed = 0; selectedTool = el.dataset.tool; refreshToday(); document.querySelector('#p14-today .tm-panel')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    else if (act === 'tool-close') { selectedTool = ''; refreshToday(); }
     else if (act === 'cast') cast(el.dataset.tool);
     else if (act === 'motion') motion(el.dataset.tool);
     else if (act === 'fill') { lockDraw(store(), 'liuyao', make.liuyao); revealed = 6; finish('liuyao', intent()); }
@@ -190,6 +235,9 @@ export function installP14(rerender) {
     }
   });
   function keepAsk() { const f = document.getElementById('ask14-form'); if (f) askDraft.question = f.question.value; const m = f?.querySelector('input[name=method]:checked'); if (m && askDraft.method) askDraft.method = m.value; rerender(); }
+  window.addEventListener('scroll', () => requestAnimationFrame(guideAvoid), { passive: true });
+  window.addEventListener('resize', guideAvoid);
+  document.addEventListener('toggle', guideAvoid, true);
   scheduleReminder();
 }
 

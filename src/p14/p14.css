@@ -11,8 +11,7 @@
 .p14-draw-entry{display:grid;gap:10px;justify-items:start}
 .p14-table{max-width:430px;margin:0 auto;padding:12px 0 calc(104px + env(safe-area-inset-bottom))}
 .p14-table-title{font-size:1.25rem;text-align:center;margin:8px 0}
-.tm-scene{position:relative;width:100%;overflow:hidden;border-radius:12px;background:#1d1a16}
-.tm-scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
 .tm-spot{position:absolute;min-width:44px;min-height:44px;border:0;background:transparent;border-radius:12px;cursor:pointer;padding:0}
 .tm-spot span{position:absolute;left:50%;bottom:-1.6em;transform:translateX(-50%);font-size:.75rem;color:#fff8e8;text-shadow:0 1px 3px #000;white-space:nowrap}
 .tm-spot:hover,.tm-spot:focus-visible{outline:2px solid rgba(245,166,35,.85);background:rgba(255,240,200,.12)}
@@ -55,15 +54,33 @@
 @media (prefers-reduced-motion:reduce){.tm-hold.is-holding i,.tm-stalks i{transition:none}}
 
 /* 台面 route: the floating 葫芦 stays out of the way of the five tools. */
-#platform[data-route='/today/table'] > .journey-guide{display:none}
+#platform > .journey-guide.p14-guide-away{opacity:0;pointer-events:none;transition:opacity .2s}
 /* Scene labels stay inside the art (first and last are edge-aligned). */
 .tm-spot[data-spot=qiantong] span{left:2px;transform:none}
 .tm-spot[data-spot=jiaobei] span{left:auto;right:2px;transform:none}
-/* Phone: crop the tall art so the table and its five items sit in the middle-to-lower part of what is left
-   after the header and the bottom bar (bar + safe area reserved). Hotspots stay aligned: only the frame crops. */
-@media (max-width:550px){
-  .p14-table{--tm-top:150px;--tm-bar:calc(92px + env(safe-area-inset-bottom));--tm-h:max(420px, calc(100svh - var(--tm-top) - var(--tm-bar)))}
-  .p14-table-title{font-size:1.05rem;margin:2px 0 6px}
-  .tm-frame{position:relative;overflow:hidden;height:var(--tm-h);border-radius:12px}
-  .tm-frame .tm-scene{position:absolute;left:0;right:0;border-radius:0;top:calc(var(--tm-h) * .58 - 100vw * 844 / 390 * .60)}
-}
+
+/* 我的空间 · 今日运势 inline: the 台面 as a compact horizontal band (tabletop + five items, a little cloud above). */
+.p14-today-card{padding:16px 16px 18px}
+.p14-today-head{margin-bottom:10px}.p14-today-head h2{margin:0;font-size:1.15rem;letter-spacing:.08em}
+.tm-band{position:relative;width:calc(100% + 32px);margin:0 -16px;overflow:hidden;background:#15120f;max-height:36svh}
+.tm-band img{position:absolute;left:0;width:100%;object-fit:cover;pointer-events:none}
+.tm-band .tm-spot span{bottom:auto;top:calc(100% + 2px);font-size:.78rem}
+.tm-band[data-drawn] img{filter:saturate(.55) brightness(.62)}
+.tm-done-note{position:absolute;inset:auto 12px 12px;display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:rgba(20,18,15,.72);color:#f5efe2}
+.tm-done-note span{color:#F5A623}.tm-done-note small{color:#e6dcc8}
+.p14-today .tm-chips{margin:10px 0 0;gap:6px;justify-content:flex-start}
+.p14-today .p14-chip-btn{min-height:36px;padding:0 12px;font-size:.85rem}
+.p14-today .tm-panel{margin:12px 0 0;background:rgba(250,246,236,.06);color:inherit;border:1px solid #d4af6e44}
+.p14-today .tm-panel .p14-intent input{background:#0f0d0b;color:#f5efe2}
+.tm-hint{margin:10px 0 0;font-size:.85rem}
+.p14-inline-result{margin-top:14px;display:grid;gap:10px;padding-top:12px;border-top:1px solid #d4af6e33}
+.p14-inline-result h3{margin:0;font-size:1.3rem}
+.p14-inline-result .p14-hex .yao i{background:#f5efe2}
+.p14-inline-result .p14-hex .yin i{background:linear-gradient(90deg,#f5efe2 42%,transparent 42% 58%,#f5efe2 58%)}
+.p14-inline-result .p14-hex .moving i{background:#F5A623}
+.p14-today-rel{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;font-size:.9rem}
+.p14-today-rel small{margin-left:4px;color:#e6dcc8}.p14-rel-line{flex-basis:100%;color:#e6dcc8}
+.p14-today-card .p14-hulu{background:transparent;border:1px solid #d4af6e33;border-radius:12px;padding:12px}
+.p14-today-card .muted,.p14-today-card .eyebrow{color:#e6dcc8}
+@media (max-width:550px){.p14-today{padding:0 12px}.p14-today-card{padding:14px 14px 16px}.tm-band{width:calc(100% + 28px);margin:0 -14px}}
+.p14-method-text{min-width:0}

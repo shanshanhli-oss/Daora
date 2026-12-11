@@ -36,3 +36,18 @@ export function sceneTime(now = new Date(), force = '') {
   const h = now.getHours();
   return h >= 6 && h < 18 ? 'dawn' : 'night';
 }
+
+/**
+ * The inline band in 我的空间: the art cropped to the tabletop and the five items, with a little cloud above.
+ * top/bottom are % of the full image height (the five items span 52.9–67.8 %, labels sit just below them).
+ */
+export const BAND = { top: 42, bottom: 75 };
+
+/** Where the full image sits inside the band (in % of the band), and the tap areas recomputed for the crop. */
+export function bandLayout(crop = BAND, hotspots = HOTSPOTS, [w, h] = SIZE, min = 44) {
+  const span = crop.bottom - crop.top;
+  const bandH = (h * span) / 100;
+  const image = { top: (-crop.top / span) * 100, height: (100 / span) * 100 };
+  const inBand = hotspots.map((s) => ({ ...s, y: ((s.y - crop.top) / span) * 100, h: (s.h / span) * 100 }));
+  return { aspect: `${w} / ${bandH.toFixed(1)}`, image, areas: hitAreas(inBand, [w, bandH], min) };
+}

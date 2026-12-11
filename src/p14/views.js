@@ -4,6 +4,8 @@ import { html, tr } from '../platform/format.js';
 import { coloured, phase } from '../platform/chart.js';
 import { GENERATES, CONTROLS, STEM_ELEMENT, TRIGRAMS, hexagramFromLines } from '../divination/core.js';
 import { TAIMIAN, hitAreas, sceneTime } from './scene.js';
+import { bandLayout } from './hitboxes.js';
+import { methodOrder } from './recommend.js';
 import { LUZU_SAMPLE, LUZU_SOURCE, GRADES } from './luzu-sample.js';
 import { JIAOBEI } from './casting.js';
 import { relationTagFor } from './people.js';
@@ -23,72 +25,12 @@ export function dayRelation(todayStem, selfStem) {
   return { key: 'steady', word: tr('克', 'Shapes'), line: tr(`今天外面的节奏快一些，先稳住自己的步子，不必事事应承。`, 'The world moves faster today. Keep your own pace; you need not say yes to everything.') };
 }
 
-export function todayCard({ todayStem, selfStem, drawn, isExample }) {
-  const rel = dayRelation(todayStem, selfStem);
-  return `<section class="p14-today" aria-labelledby="p14-today-title"><a class="p14-today-card${drawn ? ' is-drawn' : ''}" href="#/today">
-    <span class="p14-today-head"><span class="eyebrow" id="p14-today-title">${tr('今日运势', 'Today')}</span><span class="p14-chip">${drawn ? tr('今日已抽', 'Drawn today') : tr('今日未抽', 'Not drawn yet')}</span></span>
-    <strong>${rel ? rel.line.replace(/（.*?）/, '') : tr('台面已摆好，得空时来摇一支。', 'The table is set.')}</strong>
-    <span class="p14-today-seals">${stemC(todayStem)} <small>${tr('今日', 'Today')}</small> <b>${rel?.word ?? ''}</b> ${selfStem ? `${stemC(selfStem)} <small>${tr('你的日主', 'Your day master')}${isExample ? tr(' · 示例', ' · example') : ''}</small>` : ''}<span class="p14-go">${drawn ? tr('再读一遍 →', 'Read again →') : tr('上台面 →', 'To the table →')}</span></span></a></section>`;
-}
-
-export function todayPage({ todayStem, todayGz, selfStem, draw, isExample }) {
-  const rel = dayRelation(todayStem, selfStem);
-  return `<main id="main" class="p14-page p14-todaypage"><p class="eyebrow">${tr('今日运势', 'Today')} · ${html(todayGz)}${tr('日', ' day')}</p>
-    <h1>${html(todayGz)}${tr('日', '')}</h1>
-    <section class="paper p14-rel"><div class="p14-rel-seals"><span class="seal-big">${stemC(todayStem)}<small>${tr('今日天干', 'Today')}</small></span>
-      <span class="p14-rel-word">${phase(STEM_ELEMENT[todayStem])} ${rel?.word ?? ''} ${selfStem ? phase(STEM_ELEMENT[selfStem]) : ''}</span>
-      ${selfStem ? `<span class="seal-big">${stemC(selfStem)}<small>${tr('你的日主', 'Your day master')}</small></span>` : ''}</div>
-      <p>${rel?.line ?? ''}</p><p class="muted">${tr('只是一个视角，今天怎么过，还在你自己。', 'Just one way of looking. How today goes is still up to you.')}${isExample ? tr(' · 示例日主', ' · example day master') : ''}</p></section>
-    <section class="paper p14-draw-entry"><p class="eyebrow">${tr('今日一抽', 'Daily draw')}</p>
-      ${draw ? `<p>${tr('今天的已经在这里了。', 'Today’s is already here.')}</p><a class="button primary" href="#/today/result">${tr('再读一遍', 'Read again')}</a>`
-    : `<p>${tr('每天一次，随手一抽。抽到的会存成问事卡。', 'Once a day. Whatever you draw is saved as a question card.')}</p>
-      <a class="button primary" href="#/today/table" data-p14-go="table">${tr('上台面', 'To the table')}</a>
-      <button class="quiet" data-p14="meihua-today">${tr('或者，起一卦看看今天', 'Or cast one for today')}</button>
-      <small class="muted">${tr('「起一卦」也算今天的一次。', 'Casting counts as today’s one draw.')}</small>`}</section>
-    <p class="actions"><a class="quiet" href="#/space">← ${tr('回到我的空间', 'Back to My Space')}</a></p></main>`;
-}
-
 const toolGuide = {
   qian: [tr('握住手机，像握着签筒', 'Hold the phone like a lot tube'), tr('轻轻前后摇，直到一支签落下。', 'Shake gently back and forth until one stick falls.')],
   liuyao: [tr('合掌捧壳，摇三下，倒出', 'Cup the shell, shake three times, pour'), tr('每摇一次是一爻，自下而上，共六次。', 'Each shake is one line, from the bottom up. Six in all.')],
   shicao: [tr('五十根蓍草，其用四十有九', 'Fifty stalks; forty-nine are used'), tr('分二、挂一、揲四、归奇，三变成一爻，十八变成卦。', 'Divide, hang one, count by fours, set aside: three changes per line, eighteen in all.')],
   jiaobei: [tr('双手合起筊杯，心里默念一件事', 'Hold the blocks and think of one matter'), tr('想好一句可以回答「是或否」的话，再掷。', 'Frame it as a yes-or-no question, then cast.')],
 };
-
-export function tablePage({ now = new Date(), force = '', draw, tool, revealed = 0 }) {
-  const time = sceneTime(now, force);
-  const img = TAIMIAN.images[time];
-  const [w, h] = TAIMIAN.size;
-  const spots = hitAreas().map(({ id, tool: t, label, left, top, width, height }) =>
-    `<button class="tm-spot" data-p14="tool" data-tool="${t}" data-spot="${id}" style="left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;width:${width.toFixed(2)}%;height:${height.toFixed(2)}%" aria-label="${tr(...label)}"${draw ? ' disabled' : ''}><span>${tr(...label)}</span></button>`).join('');
-  const chips = TAIMIAN.hotspots.map(({ id, tool: t, label }) => `<button class="p14-chip-btn" data-p14="tool" data-tool="${t}" data-chip="${id}" aria-pressed="${tool === t}"${draw ? ' disabled' : ''}>${tr(...label)}</button>`).join('');
-  let panel = '';
-  if (draw) {
-    panel = `<section class="tm-panel tm-done" data-done><p class="eyebrow">${tr('今日一抽 · 已抽', 'Daily draw · done')}</p><h2>${tr('今天的已经在这里了', 'Today’s is already here')}</h2>
-      <p class="muted">${tr('一天一次。明天早上，台面会重新摆好。', 'Once a day. The table is set again tomorrow morning.')}</p>
-      <div class="actions"><a class="button primary" href="#/today/result">${tr('再读一遍', 'Read again')}</a><a class="quiet" href="#/ask">${tr('写进一事一问', 'Write it into One Question')}</a><a class="quiet" href="#/masters">${tr('找师傅聊聊', 'Talk with a practitioner')}</a></div></section>`;
-  } else if (tool) {
-    const [title, line] = toolGuide[tool];
-    const six = tool === 'liuyao';
-    panel = `<section class="tm-panel" data-tool-panel="${tool}"><p class="eyebrow">${toolName(tool)}</p><h2>${title}</h2><p>${line}</p>
-      <label class="p14-intent">${tr('今天想带着什么来？（可不写）', 'Anything on your mind today? (optional)')}<input name="intent" maxlength="40" placeholder="${tr('只看今天', 'Just today')}"></label>
-      ${six ? `<ol class="tm-lines" aria-label="${tr('六爻', 'Six lines')}">${[0, 1, 2, 3, 4, 5].map((i) => `<li data-line="${i}"${i < revealed ? ' class="on"' : ''}></li>`).join('')}</ol>` : ''}
-      ${tool === 'shicao' ? `<div class="tm-stalks" aria-hidden="true">${'<i></i>'.repeat(24)}</div>` : ''}
-      <div class="tm-gesture">
-        ${tool === 'shicao' ? `<button class="primary" data-p14="cast" data-tool="shicao">${tr('开始分蓍', 'Begin the count')}</button>`
-    : `<button class="primary tm-hold" data-p14="hold" data-tool="${tool}">${six ? tr('长按 · 摇一爻', 'Press and hold · one line') : tr('长按 · 摇', 'Press and hold to shake')}<i aria-hidden="true"></i></button>
-        <button class="quiet" data-p14="motion" data-tool="${tool}">${tr('用摇一摇', 'Use motion')}</button>
-        ${six ? `<button class="quiet" data-p14="fill" data-tool="liuyao">${tr('补齐剩余', 'Fill the rest')}</button>` : ''}`}
-      </div><p class="muted tm-note" role="status">${tr('结果在你开始时已定，摇多摇少都一样。', 'The result is set when you begin; shaking harder changes nothing.')}</p></section>`;
-  } else {
-    panel = `<section class="tm-panel tm-hint"><p>${tr('轻触台面上的一样东西，或从下面选。', 'Tap something on the table, or choose below.')}</p></section>`;
-  }
-  return `<main id="main" class="p14-table" data-time="${time}" data-art="${TAIMIAN.version}"${draw ? ' data-drawn' : ''}>
-    <h1 class="p14-table-title">${tr('今天，用哪一样？', 'Which one today?')}</h1>
-    <div class="tm-frame"><div class="tm-scene" style="aspect-ratio:${w}/${h}"><img src="${img}" srcset="${img} 390w, ${TAIMIAN.images2x[time]} 720w" sizes="(min-width: 600px) 430px, 100vw" alt="${tr('台面：签筒、龟甲、铜钱、蓍草、筊杯', 'The table: lot tube, shell, coins, yarrow, moon blocks')}" decoding="async" loading="lazy">${spots}</div></div>
-    <div class="tm-chips" role="group" aria-label="${tr('台面上的五样', 'The five tools')}">${chips}</div>
-    ${panel}<p class="tm-back"><a class="quiet" href="#/today">← ${tr('今日运势', 'Today')}</a></p></main>`;
-}
 
 const lineRow = (v) => `<li class="yao ${v % 2 ? 'yang' : 'yin'}${v === 6 || v === 9 ? ' moving' : ''}"><i></i></li>`;
 function hexFigure(values) {
@@ -144,18 +86,6 @@ export function resultBody(record, { plainFor } = {}) {
       ${tool === 'shicao' ? `<p class="muted">${tr('大衍筮法：四十九根，三变成一爻，十八变成卦。老阴、老阳为动爻（金色）。', 'Yarrow method: 49 stalks, three changes a line, eighteen in all. Old yin and old yang move (gold).')}</p>` : `<p class="muted">${tr('三枚铜钱，六次成卦，自下而上。动爻为金色。', 'Three coins, six tosses, bottom to top. Moving lines are gold.')}</p>`}` };
 }
 
-export function resultPage(record, { plainFor, huluLeft, cardId }) {
-  const body = resultBody(record, { plainFor });
-  return `<main id="main" class="p14-page p14-result" data-tool="${record.tool}"><p class="eyebrow">${tr('今日一抽', 'Daily draw')} · ${toolName(record.tool)}</p>
-    <div class="p14-result-head"><h1>${html(body.title)}</h1><span class="p14-chip">${html(body.chip)}</span></div>
-    <article class="paper p14-result-card">${body.html}${record.intent ? `<p class="muted">${tr('带来的心事', 'On your mind')}：${html(record.intent)}</p>` : ''}</article>
-    <p class="p14-saved" data-saved>${cardId ? tr('已存为问事卡 · 在档案库 › 问事卡', 'Saved as a question card · Profiles › Question cards') : ''}</p>
-    <section class="paper p14-hulu" data-hulu-reading>${record.hulu ? `<p class="eyebrow">${tr('葫芦说', 'Hulu says')}</p><p data-hulu-text>${html(record.hulu)}</p>`
-    : `<p class="muted">${tr('想听听葫芦怎么看？每天一次，免费，只在你想听的时候。', 'Want Hulu’s view? Once a day, free, only if you ask.')}</p>
-      <button data-p14="hulu" ${huluLeft ? '' : 'disabled'}>${huluLeft ? tr('请葫芦说说', 'Ask Hulu') : tr('今天已经听过了', 'Already heard today')}</button>`}</section>
-    <div class="actions"><a class="button" href="#/cards">${tr('看问事卡', 'Question cards')}</a><a class="quiet" href="#/masters">${tr('带去问师傅', 'Take it to a practitioner')}</a><a class="quiet" href="#/space">${tr('回我的空间', 'Back to My Space')}</a></div></main>`;
-}
-
 export function reminderSection(prefs, support) {
   const note = support === 'unsupported' ? tr('这个浏览器不支持通知，打开 DAORA 时会在页面上提醒你。', 'This browser has no notifications; DAORA will remind you on the page when you open it.')
     : support === 'denied' ? tr('通知已被浏览器关闭，可在浏览器设置里重新打开。', 'Notifications are blocked in this browser; you can allow them in its settings.')
@@ -175,23 +105,14 @@ export const METHODS = {
   hepan: { zh: '亲友合盘 · 一起看', en: 'Compare two charts', note: ['和某个人有关的事，看看两个人的盘。', 'For matters with someone: look at both charts.'], seal: '合' },
   shifu: { zh: '和一位师傅一起看', en: 'Look with a practitioner', note: ['想好了再约，不约也没关系。', 'Book when ready, or not at all.'], seal: '师' },
 };
-/** Simple, explainable routing rules (no AI verdicts). Returns up to three methods, then 师傅 last. */
-export function recommend({ question = '', topic = '', people = [] }) {
-  const q = question;
-  const picks = [];
-  const add = (m) => { if (!picks.includes(m)) picks.push(m); };
-  if (people.some((p) => p !== 'self')) add('hepan');
-  if (/什么时候|何时|哪天|几月|明年|今年|下个月|春天|夏天|秋天|冬天|when/i.test(q)) add('qimen');
-  if (/工作|搬|迁|住|换城市|出国|要不要.*(去|换)|job|move/i.test(q) || ['工作', '住处'].includes(topic)) add('ziwei');
-  if (/这几年|适合|一辈子|性格|大运|years|suit/i.test(q)) add('bazi');
-  add('meihua');
-  if (picks.length < 3) add('bazi');
-  return [...picks.slice(0, 3), 'shifu'];
-}
+export { recommend } from './recommend.js';
 
 export function askPage({ people = [], draft = {} }) {
-  const recs = recommend(draft);
+  const { order, recs } = methodOrder(draft);
   const chosen = draft.method || recs[0];
+  const row = (key) => { const m = METHODS[key]; const rec = recs.includes(key);
+    return `<label class="p14-method${rec ? ' is-rec' : ''}" data-method="${key}"><input type="radio" name="method" value="${key}" ${chosen === key ? 'checked' : ''}>
+      <span class="p14-method-text"><strong>${tr(m.zh, m.en)}</strong>${m.soon ? ` <em class="p14-soon">${tr('即将推出', 'Coming soon')}</em>` : ''}${rec ? ` <em class="p14-rec">${tr('推荐', 'Suggested')}</em>` : ''}<small>${tr(...m.note)}</small></span></label>`; };
   return `<main id="main" class="p14-page p14-ask"><p class="eyebrow">${tr('一事一问 · 静湖', 'One Question · Quiet lake')}</p><h1>${tr('写下一件事', 'Write one thing')}</h1>
     <p class="muted">${tr('只写一件。写清楚了，心里也清楚一半。问题只保存在这台浏览器。', 'Just one. Writing it clearly is half the clarity. It stays on this browser.')}</p>
     <form id="ask14-form" class="paper p14-askform" novalidate>
@@ -201,8 +122,8 @@ export function askPage({ people = [], draft = {} }) {
       <fieldset class="p14-chips"><legend>${tr('和谁有关', 'Who it involves')}</legend><button type="button" data-p14="person" data-value="self" aria-pressed="${(draft.people || ['self']).includes('self')}">${tr('我自己', 'Me')}</button>
         ${people.map((p) => `<button type="button" data-p14="person" data-value="${html(p.id)}" aria-pressed="${(draft.people || []).includes(p.id)}">${html(p.name)} ${relationTagFor(p.relation)}</button>`).join('')}
         <a class="quiet p14-add" href="#/profiles?edit=new">＋ ${tr('添一位', 'Add someone')}</a></fieldset>
-      <fieldset class="p14-methods"><legend>${tr('可以这样看', 'Ways to look at it')} <small class="muted">${tr('（已按你的问题推荐，也可自己选）', '(recommended from your question; choose freely)')}</small></legend>
-        ${Object.entries(METHODS).sort(([a], [b]) => (a === 'shifu') - (b === 'shifu') || (recs.indexOf(a) < 0) - (recs.indexOf(b) < 0) || recs.indexOf(a) - recs.indexOf(b)).map(([key, m]) => `<label class="p14-method${recs.includes(key) && key !== 'shifu' ? ' is-rec' : ''}"><input type="radio" name="method" value="${key}" ${chosen === key ? 'checked' : ''}><span><strong>${tr(m.zh, m.en)}</strong>${m.soon ? ` <em class="p14-soon">${tr('即将推出', 'Coming soon')}</em>` : ''}${recs.includes(key) && key !== 'shifu' ? ` <em class="p14-rec">${tr('推荐', 'Suggested')}</em>` : ''}<small>${tr(...m.note)}</small></span></label>`).join('')}</fieldset>
+      <fieldset class="p14-methods"><legend>${tr('可以这样看', 'Ways to look at it')} <small class="muted">${tr('（已按你的问题推荐，也可自己选）', '(suggested from your question; choose freely)')}</small></legend>
+        ${order.map(row).join('')}</fieldset>
       <button class="primary" type="submit">${tr('放下这件事', 'Set it down')}</button>
       <button class="quiet" type="button" data-p14="ask-save">${tr('先存着，以后再看', 'Save it for later')}</button>
     </form></main>`;
@@ -228,4 +149,57 @@ export function meihuaAskPage(card, fig) {
     <p class="p14-plain">${plain.text}</p><p class="muted">${tr('体为自己，用为这件事。只是一个视角，怎么做还在你。', 'Body is you; use is the matter. One view only; what you do is yours.')}</p></article>
     <section class="paper p14-hulu" data-hulu-reading data-card="${html(card?.id || '')}"><p class="muted">${tr('想听葫芦用白话说说？', 'Want Hulu to explain in plain words?')}</p><button data-p14="hulu-card" data-card="${html(card?.id || '')}">${tr('请葫芦说说', 'Ask Hulu')}</button></section>
     <div class="actions"><a class="button" href="#/cards">${tr('看问事卡', 'Question cards')}</a><a class="quiet" href="#/masters">${tr('带去问师傅', 'Take it to a practitioner')}</a></div></main>`;
+}
+
+/** The 台面 band: the art cropped to the tabletop, tap areas recomputed for the crop, labels inside. */
+export function tableBand({ time, draw, tool, summary = '' }) {
+  const { aspect, image, areas } = bandLayout();
+  const img = TAIMIAN.images[time];
+  const spots = areas.map(({ id, tool: t, label, left, top, width, height }) =>
+    `<button class="tm-spot" data-p14="tool" data-tool="${t}" data-spot="${id}" style="left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;width:${width.toFixed(2)}%;height:${height.toFixed(2)}%" aria-pressed="${tool === t}"${draw ? ' disabled' : ''}><span>${tr(...label)}</span></button>`).join('');
+  return `<div class="tm-band" data-time="${time}" data-art="${TAIMIAN.version}" style="aspect-ratio:${aspect}"${draw ? ' data-drawn' : ''}>
+    <img src="${img}" srcset="${img} 390w, ${TAIMIAN.images2x[time]} 720w" sizes="(min-width: 600px) 600px, 100vw" alt="" decoding="async" loading="lazy" style="top:${image.top.toFixed(2)}%;height:${image.height.toFixed(2)}%">
+    ${draw ? `<div class="tm-done-note" data-done><strong>${tr('今天的已经在这里了', 'Today’s is already here')}</strong><span>${html(summary)}</span><small>${tr('明天早上，台面会重新摆好。', 'The table is set again tomorrow morning.')}</small></div>` : spots}</div>`;
+}
+
+export function toolPanel(tool, revealed = 0) {
+  const [title, line] = toolGuide[tool];
+  const six = tool === 'liuyao';
+  return `<section class="tm-panel" data-tool-panel="${tool}"><p class="eyebrow">${toolName(tool)}</p><h3>${title}</h3><p>${line}</p>
+      <label class="p14-intent">${tr('今天想带着什么来？（可不写）', 'Anything on your mind today? (optional)')}<input name="intent" maxlength="40" placeholder="${tr('只看今天', 'Just today')}"></label>
+      ${six ? `<ol class="tm-lines" aria-label="${tr('六爻', 'Six lines')}">${[0, 1, 2, 3, 4, 5].map((i) => `<li data-line="${i}"${i < revealed ? ' class="on"' : ''}></li>`).join('')}</ol>` : ''}
+      ${tool === 'shicao' ? `<div class="tm-stalks" aria-hidden="true">${'<i></i>'.repeat(24)}</div>` : ''}
+      <div class="tm-gesture">
+        ${tool === 'shicao' ? `<button class="primary" data-p14="cast" data-tool="shicao">${tr('开始分蓍', 'Begin the count')}</button>`
+    : `<button class="primary tm-hold" data-p14="hold" data-tool="${tool}">${six ? tr('长按 · 摇一爻', 'Press and hold · one line') : tr('长按 · 摇', 'Press and hold to shake')}<i aria-hidden="true"></i></button>
+        <button class="quiet" data-p14="motion" data-tool="${tool}">${tr('用摇一摇', 'Use motion')}</button>
+        ${six ? `<button class="quiet" data-p14="fill" data-tool="liuyao">${tr('补齐剩余', 'Fill the rest')}</button>` : ''}`}
+        <button class="quiet" data-p14="tool-close">${tr('换一样', 'Choose another')}</button>
+      </div><p class="muted tm-note" role="status">${tr('结果在你开始时已定，摇多摇少都一样。', 'The result is set when you begin; shaking harder changes nothing.')}</p></section>`;
+}
+
+export function resultInline(record, { plainFor, huluLeft, cardId }) {
+  const body = resultBody(record, { plainFor });
+  return `<article class="p14-inline-result" data-result data-tool="${record.tool}"><div class="p14-result-head"><p class="eyebrow">${toolName(record.tool)}</p><h3>${html(body.title)}</h3><span class="p14-chip">${html(body.chip)}</span></div>
+    ${body.html}${record.intent ? `<p class="muted">${tr('带来的心事', 'On your mind')}：${html(record.intent)}</p>` : ''}
+    <p class="p14-saved" data-saved>${cardId ? tr('已存为问事卡', 'Saved as a question card') : ''}</p>
+    <section class="p14-hulu" data-hulu-reading>${record.hulu ? `<p class="eyebrow">${tr('葫芦说', 'Hulu says')}</p><p data-hulu-text>${html(record.hulu)}</p>`
+    : `<p class="muted">${tr('想听听葫芦怎么看？每天一次，免费，只在你想听的时候。', 'Want Hulu’s view? Once a day, free, only if you ask.')}</p>
+      <button data-p14="hulu" ${huluLeft ? '' : 'disabled'}>${huluLeft ? tr('请葫芦说说', 'Ask Hulu') : tr('今天已经听过了', 'Already heard today')}</button>`}</section>
+    <div class="actions"><a class="button" href="#/cards">${tr('看问事卡', 'Question cards')}</a><a class="quiet" href="#/ask">${tr('写进一事一问', 'Into One Question')}</a><a class="quiet" href="#/masters">${tr('找师傅聊聊', 'Talk with a practitioner')}</a></div></article>`;
+}
+
+/** 我的空间 · 今日运势: the 台面 band first, then the tool panel or today's result, all in one card. */
+export function todayInline({ todayStem, todayGz, selfStem, draw, tool, time, revealed, isExample, plainFor, huluLeft }) {
+  const rel = dayRelation(todayStem, selfStem);
+  const summary = draw ? `${toolName(draw.tool)} · ${resultBody(draw, { plainFor }).title}` : '';
+  const chips = TAIMIAN.hotspots.map(({ id, tool: t, label }) => `<button class="p14-chip-btn" data-p14="tool" data-tool="${t}" data-chip="${id}" aria-pressed="${tool === t}">${tr(...label)}</button>`).join('');
+  return `<section id="p14-today" class="p14-today" aria-labelledby="p14-today-title"><div class="p14-today-card${draw ? ' is-drawn' : ''}">
+    <div class="p14-today-head"><h2 id="p14-today-title">${tr('今日运势', 'Today')}</h2><span class="p14-chip">${draw ? tr('今日已抽', 'Drawn today') : tr('一日一次', 'Once a day')}</span></div>
+    ${tableBand({ time, draw, tool, summary })}
+    ${draw ? '' : `<div class="tm-chips" role="group" aria-label="${tr('台面上的五样', 'The five tools')}">${chips}<button class="p14-chip-btn" data-p14="meihua-today">${tr('起一卦', 'Cast one')}</button></div>`}
+    ${draw ? resultInline(draw, { plainFor, huluLeft, cardId: draw.cardId }) : tool ? toolPanel(tool, revealed) : `<p class="tm-hint muted">${tr('轻触台面上的一样，在这里抽今天的一次。', 'Tap one of the five to draw today’s one.')}</p>`}
+    <p class="p14-today-rel"><span>${stemC(todayStem)}<small>${tr('今日', 'Today')}${todayGz ? ' ' + html(todayGz) : ''}</small></span> <b>${rel?.word ?? ''}</b> ${selfStem ? `<span>${stemC(selfStem)}<small>${tr('你的日主', 'Your day master')}${isExample ? tr(' · 示例', ' · example') : ''}</small></span>` : ''}
+      <span class="p14-rel-line">${rel ? rel.line.replace(/（.*?）/, '') : ''} ${tr('只是一个视角，今天怎么过，还在你自己。', 'Just one view; how today goes is up to you.')}</span></p>
+  </div></section>`;
 }

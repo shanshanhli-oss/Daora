@@ -51,7 +51,7 @@ import stars from './assets/bg-ink-stars.jpg';
 import bamboo from './assets/bg-ink-bamboo.jpg';
 import peak from './assets/bg-ink-peak.jpg';
 import { dingJpg as incense } from '../p13/ritual/view.js';
-import { installP14, p14Me, p14Page, p14Today } from '../p14/routes.js';
+import { afterTodayRender, installP14, p14Me, p14Page, p14Today, todayDeepLink } from '../p14/routes.js';
 import { deleteAllDaora } from '../p14/keys.js';
 
 const portraits = Object.values(import.meta.glob('./assets/masters/avatar-*.jpg', {
@@ -435,7 +435,7 @@ function initialSpace(day, firstFortune) {
   if ([1, 2, 3].includes(chapter)) {
     state.tour = [0, 5, 6][chapter - 1];
     showTour();
-  } else if (!localStorage.getItem('daora-tour-seen') && !['day', 'intro', 'draw', 'wuxing'].some((key) => review.has(key))) {
+  } else if (!localStorage.getItem('daora-tour-seen') && !['day', 'intro', 'draw', 'wuxing', 'today'].some((key) => review.has(key))) {
     state.tour = 0;
     tourTimer = setTimeout(showTour, day === 'normal' ? 400 : 2550);
   }
@@ -637,7 +637,7 @@ const usefulPhase = () => {
 function fengshuiEntry() {
   return `<p class="p14-quiet-row"><a class="quiet" href="#/fengshui">${tr('风水布局 · 看看家里怎么摆', 'Feng shui layout · arranging your home')} →</a></p>`;
 }
-const P14_ROUTES = ['/today', '/today/table', '/today/result', '/ask', '/ask/meihua', '/ask/soon'];
+const P14_ROUTES = ['/ask', '/ask/meihua', '/ask/soon'];
 function p14Html(path) {
   if (!P14_ROUTES.includes(path)) return null;
   const body = p14Page(path, { chart: state.result?.chart ?? demoSpaceChart, isExample: exampleChart() });
@@ -801,6 +801,7 @@ setupHulu({
 });
 let paintedHash;
 function render() {
+  todayDeepLink();
   setLanguage(language);
   document.documentElement.dataset.journeyMotion = reduced() ? 'reduce' : 'full';
   const path = route();
@@ -817,7 +818,7 @@ function render() {
   const override = query().get('day');
   const day = ['good', 'low', 'normal'].includes(override) ? override : rhythm?.day;
   const today = `${dailyIndex()}:${override || 'chart'}`;
-  const firstFortune = path === '/space' && !seenFortunes.has(today) && !['tour', 'intro', 'draw', 'wuxing'].some((key) => query().has(key));
+  const firstFortune = path === '/space' && !seenFortunes.has(today) && !['tour', 'intro', 'draw', 'wuxing', 'today'].some((key) => query().has(key));
   if (firstFortune) seenFortunes.add(today);
   const isExample = exampleChart();
   const p14 = p14Html(path);
@@ -889,6 +890,7 @@ function render() {
   if (path === '/space') initialSpace(day, firstFortune);
   document.title = path === '/' ? 'DAORA' : `${root.querySelector('h1').textContent} · DAORA`;
   afterRenderHulu();
+  afterTodayRender();
 }
 function finishStatement() {
   state.statement = true;
