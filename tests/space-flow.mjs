@@ -150,7 +150,7 @@ try {
     const sign = page.locator('[data-feature=ritual]');
     const resting = await page.locator('.space-guide summary').boundingBox();
     if (width === 390) await sign.tap();
-    else await sign.hover();
+    else await sign.hover({ force: true }); // the wide-screen stage opens over the sign, so skip the covered-by check
     // Pass 14d: 今日仪式 in the art opens the one 今日运势 (台面 first).
     await assertSheet('rhythm');
     await page.waitForTimeout(840);

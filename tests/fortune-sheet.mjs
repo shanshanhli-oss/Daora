@@ -27,10 +27,13 @@ async function freezeEffect(effect) {
 }
 
 async function checkGold(page, effect) {
+  // The wide-screen 今日运势 stage is centred over the sky; look at the effect itself, not at what stands in front of it.
+  await page.evaluate(() => { const sh = document.querySelector('#space-sheet'); if (sh) sh.style.visibility = 'hidden'; });
   const before = await effect.screenshot();
   await effect.evaluate((svg) => { svg.style.opacity = '0'; });
   const after = await effect.screenshot();
   await effect.evaluate((svg) => { svg.style.opacity = ''; });
+  await page.evaluate(() => { const sh = document.querySelector('#space-sheet'); if (sh) sh.style.visibility = ''; });
   const count = await page.evaluate(async (screenshots) => {
     const [lit, dark] = await Promise.all(screenshots.map(async (source) => {
       const img = new Image();

@@ -125,7 +125,7 @@ try {
     assert.ok(rest.x + rest.width > width - 90 && rest.y > (phone ? 844 : 900) * 0.45, `${width}: resting bottom-right`);
     const sign = page.locator('[data-feature="ritual"]');
     if (phone) await sign.tap();
-    else await sign.hover();
+    else await sign.hover({ force: true });
     await page.waitForTimeout(900);
     const after = await box(summary);
     assert.ok(Math.abs(after.x - rest.x) < 2 && Math.abs(after.y - rest.y) < 2, 'resting 葫芦 does not wander');

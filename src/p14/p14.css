@@ -106,3 +106,26 @@
 #space-sheet .p14-title-row #fortune-title{margin:0}
 .p14-cast-one{font-size:.78rem;font-weight:400;letter-spacing:0;min-height:32px;min-width:44px;padding:0 10px;color:#e6dcc8;border:1px solid #d4af6e44;border-radius:999px;background:transparent}
 @media (prefers-reduced-motion:reduce){.tm-band .tm-spot{transition:none}.tm-band .tm-spot:is(:hover,.is-pressed,:active){transform:none}}
+
+/* Pass 14f: wide screens (iPad and desktop) — the 今日运势 sheet becomes a centred, immersive stage: the band is ≈52% of the viewport height
+   where the width allows (the band's aspect is 1.405), capped so it never stretches past its art. Phones keep the docked sheet above the bar. */
+@media (min-width:701px){
+  #space-sheet[data-active='rhythm']:not([hidden]):has(#p14-today){
+    --band-w: clamp(520px, min(calc(100vw - 72px), 73svh, 960px), 960px);
+    inset: 70px 0 auto 0; margin-inline: auto; bottom: auto;
+    width: calc(var(--band-w) + 0px); max-height: calc(100svh - 70px - 120px);
+    padding-inline: 0;
+  }
+  #space-sheet .day-note .tm-band{border-radius:12px;box-shadow:0 12px 40px #0008, inset 0 0 0 1px #d4af6e33}
+  #space-sheet .day-note #fortune-title{font-size:1.35rem}
+  .space-stage[data-sheet-open] :is(.space-draw,.space-rhythm,.space-element,.space-quiet-line){opacity:.2}
+}
+@media (min-width:701px) and (max-height:700px){
+  #space-sheet[data-active='rhythm']:not([hidden]):has(#p14-today){inset-block-start:60px;max-height:calc(100svh - 60px - 110px)}
+}
+@media (min-width:701px){#space-sheet .p14-today{max-width:none;margin:0;padding:0}}
+#space-sheet .p14-today{max-width:none}
+@media (min-width:701px){
+  /* The centred stage covers the middle of the sky; the hanging scrolls wait behind it (nothing overlaps) and return when it closes. */
+  .space-stage:has(#space-sheet[data-active='rhythm']:not([hidden])) .tiba{visibility:hidden}
+}

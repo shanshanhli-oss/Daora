@@ -96,6 +96,8 @@ try {
         assert.ok(declared.includes('Daora Inter') && !declared.some((f) => /Cormorant|WenKai|Noto Serif/.test(f)), label);
       }
       if (route === '/space') {
+        // Wide screens open the centred 今日运势 stage over the sky; the scrolls wait behind it, so close it to measure them.
+        if (await page.locator('#space-sheet').isVisible()) { await page.locator('.space-sheet-close').click(); await page.waitForTimeout(500); }
         const features = await boxes(page, '.tiba');
         assert.equal(features.length, 5, label);
         checkLayout(features, width, label, height);
@@ -105,7 +107,8 @@ try {
         }
         await page.locator('.tiba').first().click();
         const [sheet] = await boxes(page, '#space-sheet');
-        assert.ok(sheet && features.every((feature) => !intersects(feature, sheet)), `${label}: sheet overlaps feature labels`);
+        const stillShown = await boxes(page, '.tiba'); // wide screens hide the scrolls behind the centred 今日运势 stage
+        assert.ok(sheet && stillShown.every((feature) => !intersects(feature, sheet)), `${label}: sheet overlaps feature labels`);
         await page.locator('.space-sheet-close').click();
         await page.evaluate(() => { location.hash = '/space?tour=1'; });
         await page.locator('dialog[data-tour][open] article').waitFor();

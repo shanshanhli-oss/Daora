@@ -153,12 +153,12 @@ export function meihuaAskPage(card, fig) {
 
 /** The 台面 band: the whole art width, only the objects are tappable (no visible labels); a quiet done state once drawn. */
 export function tableBand({ time, draw, tool, summary = '' }) {
-  const { images, size: [fullW, h], hotspots, version, side = 0 } = BAND_ART;
+  const { images, imagesLg, size: [fullW, h], hotspots, version, side = 0 } = BAND_ART;
   const w = Math.round(fullW * (1 - (2 * side) / 100));
   const spots = bandAreas(trimSides(hotspots[time] || hotspots.dawn, side), [w, h]).map(({ id, tool: t, label, left, top, width, height }) =>
     `<button type="button" class="tm-spot" data-p14="tool" data-tool="${t}" data-spot="${id}" style="left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;width:${width.toFixed(2)}%;height:${height.toFixed(2)}%" aria-label="${tr(...label)}" aria-pressed="${tool === t}" data-tip="${tr(...label)}"></button>`).join('');
   return `<div class="tm-band" data-time="${time}" data-art="${version}" style="aspect-ratio:${w} / ${h}"${draw ? ' data-drawn' : ''} role="group" aria-label="${tr('台面：轻触一样，抽今天的一次', 'The table: tap one to draw today’s one')}">
-    <img src="${images[time]}" width="${fullW}" height="${h}" alt="" decoding="async">
+    <img src="${images[time]}" srcset="${images[time]} 780w, ${imagesLg[time]} 1170w" sizes="(max-width: 700px) 100vw, 660px" width="${fullW}" height="${h}" alt="" decoding="async">
     ${draw ? `<div class="tm-done-note" data-done><strong>${tr('今天的已经在这里了', 'Today’s is already here')}</strong><span>${html(summary)}</span><small>${tr('明天早上，台面会重新摆好。', 'The table is set again tomorrow morning.')}</small></div>` : spots}</div>`;
 }
 
