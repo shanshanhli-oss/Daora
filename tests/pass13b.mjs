@@ -8,6 +8,10 @@ const output = process.env.PASS13B_OUTPUT || 'test-results/p13b/stills';
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 const BANNED = /能量|\benergy\b|[%％]|准确|精准|灵验|accuracy|guarantee|厄运|灾|破财|祸|凶|煞/u;
+// Pass 15: 煞 may appear only inside the expandable 专业层 ([data-classical]); plain copy stays strict.
+const BANNED_CLASSICAL = /能量|\benergy\b|[%％]|准确|精准|灵验|accuracy|guarantee|厄运|灾|破财|祸|凶/u;
+const plainText = (page) => page.locator('#main').evaluate((m) => { const c = m.cloneNode(true); c.querySelectorAll('[data-classical]').forEach((x) => x.remove()); document.body.append(c); const t = c.innerText; c.remove(); return t; });
+const classicalText = (page) => page.locator('#main [data-classical]').allTextContents().then((a) => a.join(' '));
 const WISH = '示例·愿家人平安喜乐';
 
 for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]) {
@@ -75,7 +79,7 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
   await page.locator('[data-ritual="mute"]').click();
   assert.equal(await page.locator('[data-ritual="mute"]').getAttribute('aria-pressed'), 'true');
   await page.locator('[data-ritual="mute"]').click();
-  assert.doesNotMatch(await page.locator('#main').innerText(), BANNED);
+  assert.doesNotMatch(await plainText(page), BANNED); assert.doesNotMatch(await classicalText(page), BANNED_CLASSICAL);
 
   // 2. 静心冥想
   await go('/ritual?view=tool&sec=meditate');
@@ -99,7 +103,7 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
   const beforeEnd = await page.evaluate(() => window.__audio.oscillators);
   await page.locator('[data-ritual="med-stop"]').click();
   assert.ok(await page.evaluate(() => window.__audio.oscillators) - beforeEnd >= 4, '引磬 rings at the end');
-  assert.doesNotMatch(await page.locator('#main').innerText(), BANNED);
+  assert.doesNotMatch(await plainText(page), BANNED); assert.doesNotMatch(await classicalText(page), BANNED_CLASSICAL);
 
   // 3. 敬三清
   await go('/ritual?view=tool&sec=sanqing');
@@ -147,7 +151,7 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
   await shot('13-sanqing-blessing');
   assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem('daora-sanqing-wish'))).text, WISH);
   assert.ok(!sent.some((line) => line.includes(WISH) || line.includes(encodeURIComponent(WISH))), 'wish never leaves the device');
-  assert.doesNotMatch(await page.locator('#main').innerText(), BANNED);
+  assert.doesNotMatch(await plainText(page), BANNED); assert.doesNotMatch(await classicalText(page), BANNED_CLASSICAL);
 
   // English
   for (const sec of ['incense', 'meditate', 'sanqing']) {

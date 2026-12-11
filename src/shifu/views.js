@@ -723,7 +723,7 @@ function notice(s) {
     ['space', '空', '我的空间', 'My Space'],
     ['ask', '问', '一事一问', 'One Question'],
     ['chart', '盘', '命盘', 'My Chart'],
-    ['divination', '宅', '风水布局，趋吉避凶', 'Feng Shui Layout · Seek the Auspicious'],
+    ['divination', '宅', '风水布局，安居顺气', 'Feng Shui Layout · Seek the Auspicious'],
     ['me', '⋯', '更多', 'More'],
   ];
   return `<main class="sheet notice-sheet">${key === 'reminder' ? '' : `<h1>${bilingualCopy('关于你最近一次咨询的提醒', 'A note about your recent consultation')}</h1>`}${noticeCard(key)}${s.reply ? replyForm() : ''}${demo(button(tr('查看下一步示例', 'Show next sample notice'), 'report:advance'))}

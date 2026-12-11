@@ -194,7 +194,7 @@ function routeAsk(form) {
   const method = form.querySelector('input[name=method]:checked')?.value || recommend({ ...askDraft, question })[0];
   const card = saveQuestionCard(store(), { question, category: askDraft.topic || '' });
   askDraft = { people: ['self'] };
-  const target = { meihua: `/ask/meihua?card=${card.id}`, qimen: '/ask/soon?m=qimen', ziwei: '/ask/soon?m=ziwei', bazi: '/chart', hepan: '/hepan', shifu: `/masters?topic=${encodeURIComponent(question)}` }[method];
+  const target = { meihua: `/ask/meihua?card=${card.id}`, qimen: `/ask/qimen?card=${card.id}`, ziwei: `/ask/ziwei?card=${card.id}`, bazi: '/chart', hepan: '/hepan', shifu: `/masters?topic=${encodeURIComponent(question)}` }[method];
   location.hash = target;
 }
 

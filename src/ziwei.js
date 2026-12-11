@@ -1,7 +1,9 @@
 /**
- * Zi Wei Dou Shu via iztro (MIT). The solar date and shichen index are the
- * already-normalised Beijing civil clock, or the true-solar clock when that
- * option is on. iztro's default 晚子时 rule (dayDivide "current") keeps
+ * Zi Wei Dou Shu via iztro (MIT, pinned to exactly 2.5.7). Platform callers use `ziweiFromClock` with the
+ * `clock` of `computeMingpan` (birthplace standard time, or true solar time when chosen) — never the old
+ * Beijing-clock `computeChart`. Pass 15 rules (问道罗浮 2026-12-11): 正月初一 year boundary, 闰月 中分 (divide),
+ * 通行全书/中州 四化 (iztro default), 晚子时 23:00–23:59 → next day 子时, 虚岁 大限 with Gregorian years.
+ * The legacy `computeZiwei` below keeps the old Beijing-clock inputs for the v1 sanctuary page. iztro's default 晚子时 rule (dayDivide "current") keeps
  * 23:00–23:59 on the same solar date. fixLeap follows iztro: in a leap
  * month, days after the 15th are read as the next month when fixLeap is true.
  * Gender is the traditional algorithm input for luck direction. It is not
@@ -108,5 +110,47 @@ export function locateHoroscope({ year, month, day, hour, minute = 0, gender, fi
     decadal: decadal?.name || '',
     decadalRange: decadal?.decadal?.range ? [...decadal.decadal.range] : [],
     yearly: yearly?.name || '',
+  };
+}
+
+const PALACE_NAME = { 仆役: '交友' };
+export const palaceLabel = (name) => { const n = PALACE_NAME[name] || name; return n.endsWith('宫') ? n : `${n}宫`; };
+const pad2 = (n) => String(n).padStart(2, '0');
+const STEMS10 = '甲乙丙丁戊己庚辛壬癸'; const BRANCH12 = '子丑寅卯辰巳午未申酉戌亥';
+const yearGz = (y) => STEMS10[(((y - 4) % 10) + 10) % 10] + BRANCH12[(((y - 4) % 12) + 12) % 12];
+
+/**
+ * 紫微 from the canonical pillar clock ('YYYY-MM-DD HH:MM'). Returns a stable, versioned object (no iztro types).
+ * `baziYear` (the 八字 年柱) lets the view explain 立春 vs 正月初一 births.
+ */
+export function ziweiFromClock(clock, gender, { today = new Date(), baziYear = '' } = {}) {
+  const [date, time] = String(clock).split(' ');
+  let [y, m, d] = date.split('-').map(Number);
+  const [h, min] = (time || '').split(':').map(Number);
+  if (!time || !Number.isInteger(h)) { const e = new Error('Birth hour is required'); e.code = 'unknown-hour'; throw e; }
+  if (gender !== '男' && gender !== '女') return { available: false, reason: 'gender-required', engine: ZIWEI_ENGINE };
+  const lateZi = h === 23;
+  let index = lateZi ? 0 : shichenIndex(h, min);
+  if (lateZi) { const next = new Date(Date.UTC(y, m - 1, d + 1)); y = next.getUTCFullYear(); m = next.getUTCMonth() + 1; d = next.getUTCDate(); index = 0; }
+  const chart = astro.bySolar(`${y}-${m}-${d}`, index, gender, true, 'zh-CN');
+  const lunar = chart.rawDates.lunarDate;
+  const horo = chart.horoscope(new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate(), 12)));
+  const palaces = chart.palaces.map((palace, i) => {
+    const range = palace.decadal?.range ? [...palace.decadal.range] : [];
+    return {
+      index: i, name: palaceLabel(palace.name), branch: palace.earthlyBranch, stem: palace.heavenlyStem,
+      isBody: Boolean(palace.isBodyPalace),
+      major: palace.majorStars.map(starBrief), minor: palace.minorStars.map(starBrief), adjective: palace.adjectiveStars.map(starBrief),
+      decadal: { range, years: range.length ? [lunar.lunarYear + range[0] - 1, lunar.lunarYear + range[1] - 1] : [] },
+    };
+  });
+  return {
+    available: true, engine: ZIWEI_ENGINE,
+    rules: { yearDivide: '正月初一', leap: '闰月十五日中分', mutagen: '通行全书/中州四化', lateZi: '晚子时入次日' },
+    clock, lateZi, shichen: chart.time, timeRange: chart.timeRange, lunarDate: chart.lunarDate, isLeapMonth: Boolean(lunar.isLeap),
+    lunarYearGz: yearGz(lunar.lunarYear), yearBoundaryNote: Boolean(baziYear) && baziYear !== yearGz(lunar.lunarYear),
+    fiveElementsClass: chart.fiveElementsClass, soul: chart.soul, body: chart.body, gender,
+    decadalIndex: horo.decadal?.index ?? -1, yearlyIndex: horo.yearly?.index ?? -1,
+    palaces,
   };
 }

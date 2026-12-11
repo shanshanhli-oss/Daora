@@ -149,11 +149,23 @@ export function hepanPage(list, aId, bId) {
   return `<div class="hepan-page">${picker}${hepanBody(a, b, ca, cb, result, notesFor(result))}</div>`;
 }
 
-export function questionCardsPage(cards, hexName) {
+const KIND_LABEL = { daily: ['今日一抽', 'Daily draw'], meihua: ['梅花易数', 'Plum blossom'], ziwei: ['紫微斗数', 'Zi Wei Dou Shu'], qimen: ['奇门遁甲', 'Qi Men Dun Jia'] };
+function cardBody(card, hexName, profileList) {
+  const missing = card.kind === 'ziwei' && card.ref?.profileId && card.ref.profileId !== 'sample' && !profileList.some((p) => p.id === card.ref.profileId);
+  if (card.title || card.summary) {
+    const kind = KIND_LABEL[card.kind];
+    return `${kind ? `<p class="qc-kind eyebrow">${tr(...kind)}</p>` : ''}${card.title ? `<p class="qc-title">${html(card.title)}</p>` : ''}${card.summary ? `<p class="qc-summary">${html(card.summary)}</p>` : ''}
+      ${missing ? `<p class="muted qc-gone">${tr('档案已删除', 'Profile deleted')}</p>` : ''}
+      ${card.kind === 'ziwei' && !missing ? `<a class="quiet" href="#/chart?sys=ziwei${card.ref?.profileId && card.ref.profileId !== 'sample' ? `&p=${html(card.ref.profileId)}` : ''}&focus=${html(card.ref?.focusPalace || '')}">${tr('回到紫微盘', 'Back to the chart')} →</a>` : ''}
+      ${card.kind === 'qimen' ? `<a class="quiet" href="#/ask/qimen?card=${html(card.id)}">${tr('回看这一局', 'Review this plate')} →</a>` : ''}`;
+  }
+  return card.no ? `<p class="qc-hex">${html(hexName(card.no))}</p>` : `<p class="muted">${tr('尚未起卦', 'Not cast yet')}</p>`;
+}
+export function questionCardsPage(cards, hexName, profileList = []) {
   if (!cards.length) return `<section class="paper"><p>${tr('还没有问事卡。去「一事一问」写下一件事吧。', 'No question cards yet. Start with One Question.')}</p><a class="button" href="#/ask">${tr('一事一问', 'One Question')}</a></section>`;
   return `<ul class="question-cards">${cards.map((card) => `<li class="paper question-card" data-card="${html(card.id)}">
     <small>${html(card.at.slice(0, 10))}${card.category ? ' · ' + html(card.category) : ''}</small><p class="qc-question">${html(card.question)}</p>
-    ${card.no ? `<p class="qc-hex">${html(hexName(card.no))}</p>` : `<p class="muted">${tr('尚未起卦', 'Not cast yet')}</p>`}
+    ${cardBody(card, hexName, profileList)}
     ${card.values?.length === 6 ? `<button data-action="reopen-card" data-id="${html(card.id)}">${tr('回看', 'Review')}</button>` : ''}</li>`).join('')}</ul>`;
 }
 

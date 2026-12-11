@@ -7,7 +7,7 @@ import { tr } from './format.js';
 const tools = [
   ['ask', '一事一问', 'One Question', '一个问题，一层看见', 'Bring one question', '先了解', 'Learn more'],
   ['chart', '命盘', 'My Chart', '八字 · 紫微 · 先看基础盘', 'Four Pillars · Zi Wei', '基础免费', 'Free basic chart'],
-  ['divination', '风水布局，趋吉避凶', 'Feng Shui Layout · Seek the Auspicious', '坐向 · 八宅 · 飞星', 'Sitting direction · Eight Mansions · Flying stars', '今日免费', 'Free today'],
+  ['divination', '风水布局，安居顺气', 'Feng Shui Layout · Seek the Auspicious', '坐向 · 八宅 · 飞星', 'Sitting direction · Eight Mansions · Flying stars', '今日免费', 'Free today'],
   ['tongling', '通灵', 'Inner Listening', '真人连线 · 先了解再预约', 'Explore before booking', '先了解', 'Learn more'],
   ['ritual', '今日仪式', 'Daily Ritual', '冥想三分钟 · 一段书 · 今日之气', 'Three minutes of stillness · a passage', '免费', 'Free'],
 ];

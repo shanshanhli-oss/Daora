@@ -14,7 +14,9 @@ export function questionCards(storage = localStorage) { return read(storage, QUE
 export function saveQuestionCard(storage, card) {
   const cards = questionCards(storage);
   const entry = { id: card.id || `q${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, at: card.at || new Date().toISOString(),
-    question: String(card.question || '').slice(0, 60), category: card.category || '', no: card.no ?? null, values: card.values ?? null };
+    question: String(card.question || '').slice(0, 80), category: card.category || '', no: card.no ?? null, values: card.values ?? null };
+  // Pass 15: what was cast. A 紫微 card keeps only a `ref` to the profile; a 奇门 card keeps its `plate` (never recomputed).
+  for (const key of ['kind', 'tool', 'title', 'summary', 'ref', 'topic', 'plate']) if (card[key] != null) entry[key] = card[key];
   const index = cards.findIndex((item) => item.id === entry.id);
   if (index >= 0) cards[index] = { ...cards[index], ...entry }; else cards.unshift(entry);
   write(storage, QUESTION_KEY, cards.slice(0, 100));

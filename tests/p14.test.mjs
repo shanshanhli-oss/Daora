@@ -159,14 +159,24 @@ test('v5 band: tap areas ≥44px at the narrowest phone band, inside the band, n
   }
 });
 
-test('一事一问 order: built methods first, 即将推出 after, 师傅 last; unbuilt never recommended', async () => {
+test('一事一问 order: built methods first, 师傅 last; unbuilt never recommended', async () => {
   const { methodOrder, BUILT, SOON } = await import('../src/p14/recommend.js');
   for (const draft of [{}, { question: '明年春天要不要换到上海的工作？', topic: '工作' }, { question: '什么时候搬家好？', topic: '住处' }, { question: '和她的关系', people: ['self', 'p1'] }]) {
     const { order, recs } = methodOrder(draft);
-    assert.deepEqual(order.slice(0, 3).sort(), [...BUILT].sort());
-    assert.deepEqual(order.slice(3, 5).sort(), [...SOON].sort());
+    assert.deepEqual(order.slice(0, BUILT.length).sort(), [...BUILT].sort());
+    assert.equal(SOON.length, 0, 'Pass 15: 紫微 and 奇门 are built');
     assert.equal(order.at(-1), 'shifu');
     assert.ok(recs.length >= 1 && recs.every((m) => BUILT.includes(m)));
     assert.equal(order[0], recs[0]);
   }
+});
+
+test('Pass 15: 今年/明年 questions go to 紫微/八字, not 奇门; 什么时候/往哪 go to 奇门', async () => {
+  const { methodOrder } = await import('../src/p14/recommend.js');
+  for (const question of ['明年要不要换工作？', '今年适合做什么？']) {
+    const { recs } = methodOrder({ question });
+    assert.ok(['ziwei', 'bazi'].includes(recs[0]), question); assert.ok(!recs.includes('qimen'), question);
+  }
+  assert.equal(methodOrder({ question: '什么时候出门谈比较好？' }).recs[0], 'qimen');
+  assert.equal(methodOrder({ question: '这次往哪个方向找房？' }).recs[0], 'qimen');
 });

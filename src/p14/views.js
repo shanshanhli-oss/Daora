@@ -1,3 +1,4 @@
+import { MARK_QIMEN, MARK_ZIWEI } from '../p15/copy.js';
 /** Pass 14 views: 今日运势 card + page, the 台面, tool results, 问葫芦, reminder, and the one-screen 一事一问. */
 import './p14.css';
 import { html, tr } from '../platform/format.js';
@@ -99,8 +100,8 @@ export function reminderSection(prefs, support) {
 const TOPICS = [['感情', 'Love'], ['工作', 'Work'], ['家人', 'Family'], ['住处', 'Home'], ['身体', 'Health'], ['其他', 'Other']];
 export const METHODS = {
   meihua: { zh: '梅花易数 · 就此刻', en: 'Plum blossom · this moment', note: ['不用摇，以此刻或三个数起卦，白话看体用。', 'No shaking: cast from this moment or three numbers; a plain body-and-use reading.'], seal: '梅' },
-  qimen: { zh: '奇门 · 看时机与方向', en: 'Qi Men · timing and direction', note: ['「什么时候、往哪边」这类问题。', 'For “when” and “which way” questions.'], seal: '奇', soon: true },
-  ziwei: { zh: '紫微斗数 · 看人生各宫', en: 'Zi Wei · life areas', note: ['工作、迁移、住处这类长远的事。', 'For work, moving and other long-range matters.'], seal: '紫', soon: true },
+  qimen: { zh: '奇门 · 看时机与方向', en: 'Qi Men · timing and direction', note: ['「什么时候、往哪边」这类问题。', 'For “when” and “which way” questions.'], seal: '奇', mark: MARK_QIMEN },
+  ziwei: { zh: '紫微斗数 · 看人生各宫', en: 'Zi Wei · life areas', note: ['工作、迁移、住处这类长远的事。', 'For work, moving and other long-range matters.'], seal: '紫', mark: MARK_ZIWEI },
   bazi: { zh: '八字 · 看大运流年', en: 'Four Pillars · cycles', note: ['「这几年、我适合」这类问题。', 'For “these years” and “what suits me”.'], seal: '八' },
   hepan: { zh: '亲友合盘 · 一起看', en: 'Compare two charts', note: ['和某个人有关的事，看看两个人的盘。', 'For matters with someone: look at both charts.'], seal: '合' },
   shifu: { zh: '和一位师傅一起看', en: 'Look with a practitioner', note: ['想好了再约，不约也没关系。', 'Book when ready, or not at all.'], seal: '师' },
@@ -112,7 +113,7 @@ export function askPage({ people = [], draft = {} }) {
   const chosen = draft.method || recs[0];
   const row = (key) => { const m = METHODS[key]; const rec = recs.includes(key);
     return `<label class="p14-method${rec ? ' is-rec' : ''}" data-method="${key}"><input type="radio" name="method" value="${key}" ${chosen === key ? 'checked' : ''}>
-      <span class="p14-method-text"><strong>${tr(m.zh, m.en)}</strong>${m.soon ? ` <em class="p14-soon">${tr('即将推出', 'Coming soon')}</em>` : ''}${rec ? ` <em class="p14-rec">${tr('推荐', 'Suggested')}</em>` : ''}<small>${tr(...m.note)}</small></span></label>`; };
+      <span class="p14-method-text"><strong>${m.mark || ''}${tr(m.zh, m.en)}</strong>${m.soon ? ` <em class="p14-soon">${tr('即将推出', 'Coming soon')}</em>` : ''}${rec ? ` <em class="p14-rec">${tr('推荐', 'Suggested')}</em>` : ''}<small>${tr(...m.note)}</small></span></label>`; };
   return `<main id="main" class="p14-page p14-ask"><p class="eyebrow">${tr('一事一问 · 静湖', 'One Question · Quiet lake')}</p><h1>${tr('写下一件事', 'Write one thing')}</h1>
     <p class="muted">${tr('只写一件。写清楚了，心里也清楚一半。问题只保存在这台浏览器。', 'Just one. Writing it clearly is half the clarity. It stays on this browser.')}</p>
     <form id="ask14-form" class="paper p14-askform" novalidate>

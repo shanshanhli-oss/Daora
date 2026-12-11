@@ -51,6 +51,7 @@ import stars from './assets/bg-ink-stars.jpg';
 import bamboo from './assets/bg-ink-bamboo.jpg';
 import peak from './assets/bg-ink-peak.jpg';
 import { dingJpg as incense } from '../p13/ritual/view.js';
+import { P15_ROUTES, p15Page, afterP15Render, installP15, systemBar, ziweiChartPage } from '../p15/p15.js';
 import { afterTodayRender, installP14, p14Me, p14Page, p14Today, setTodayHost, todayDeepLink } from '../p14/routes.js';
 import { deleteAllDaora } from '../p14/keys.js';
 
@@ -660,6 +661,7 @@ setTodayHost(() => {
   syncSheetFade(container);
 });
 function p14Html(path) {
+  if (P15_ROUTES.includes(path)) return `<div class="p14-wrap">${p15Page(path, state)}</div>`;
   if (!P14_ROUTES.includes(path)) return null;
   const body = p14Page(path, { chart: state.result?.chart ?? demoSpaceChart, isExample: exampleChart() });
   return body == null ? null : `<div class="p14-wrap">${body}</div>`;
@@ -667,7 +669,7 @@ function p14Html(path) {
 function other(path) {
   if (path === '/fengshui') return head(t('nav.divination'), fengshuiPage(fsSitting || query().get('sit') || ''));
   if (path === '/hepan') return head(tr('因缘盘 · 合盘', 'Compare two charts'), hepanPage(profiles(localStorage), query().get('a') || '', query().get('b') || ''));
-  if (path === '/cards') return head(tr('问事卡', 'Question cards'), questionCardsPage(questionCards(localStorage), hexName));
+  if (path === '/cards') return head(tr('问事卡', 'Question cards'), questionCardsPage(questionCards(localStorage), hexName, profiles(localStorage)));
   if (path === '/profiles') {
     const full = query().get('upgrade') === '1';
     const viewing = profiles(localStorage).find((p) => p.id === query().get('chart'));
@@ -679,9 +681,10 @@ function other(path) {
     const [year, month, day] = value.split('-').map(Number);
     return head(tr(`${birthLabel()} · 大运流年`, `${birthLabel()} · Cycles and flows`), layersPage(state.result?.chart ?? demoSpaceChart, { year, month, day }));
   }
+  if (path === '/chart' && query().get('sys') === 'ziwei') return ziweiChartPage(state);
   if (path === '/chart')
     return state.result && query().get('entry') !== '1'
-      ? chartPage(state) + fengshuiEntry()
+      ? systemBar(state, 'bazi') + chartPage(state) + fengshuiEntry()
       : head(
           t('nav.chart'),
           `<section class="paper">${link('/welcome', tr('填写生辰资料', 'Enter birth details'))}</section>`,
@@ -811,6 +814,7 @@ function huluContext() {
   };
 }
 installP14(() => render());
+installP15(() => render());
 // The folded 宜/不宜 changes the sheet height without a scroll: keep the scroll fade honest.
 document.addEventListener('toggle', (event) => { if (event.target.closest?.('#space-sheet')) syncSheetFade(sheet()); }, true);
 setupHulu({
@@ -914,6 +918,7 @@ function render() {
   if (path === '/space') initialSpace(day, firstFortune);
   document.title = path === '/' ? 'DAORA' : `${root.querySelector('h1').textContent} · DAORA`;
   afterRenderHulu();
+  afterP15Render();
   afterTodayRender();
 }
 function finishStatement() {
