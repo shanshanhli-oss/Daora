@@ -85,7 +85,7 @@ export function tablePage({ now = new Date(), force = '', draw, tool, revealed =
   }
   return `<main id="main" class="p14-table" data-time="${time}" data-art="${TAIMIAN.version}"${draw ? ' data-drawn' : ''}>
     <h1 class="p14-table-title">${tr('今天，用哪一样？', 'Which one today?')}</h1>
-    <div class="tm-scene" style="aspect-ratio:${w}/${h}"><img src="${img}" srcset="${img} 390w, ${TAIMIAN.images2x[time]} 720w" sizes="(min-width: 600px) 430px, 100vw" alt="${tr('台面：签筒、龟甲、铜钱、蓍草、筊杯', 'The table: lot tube, shell, coins, yarrow, moon blocks')}" decoding="async" loading="lazy">${spots}</div>
+    <div class="tm-frame"><div class="tm-scene" style="aspect-ratio:${w}/${h}"><img src="${img}" srcset="${img} 390w, ${TAIMIAN.images2x[time]} 720w" sizes="(min-width: 600px) 430px, 100vw" alt="${tr('台面：签筒、龟甲、铜钱、蓍草、筊杯', 'The table: lot tube, shell, coins, yarrow, moon blocks')}" decoding="async" loading="lazy">${spots}</div></div>
     <div class="tm-chips" role="group" aria-label="${tr('台面上的五样', 'The five tools')}">${chips}</div>
     ${panel}<p class="tm-back"><a class="quiet" href="#/today">← ${tr('今日运势', 'Today')}</a></p></main>`;
 }
@@ -202,8 +202,7 @@ export function askPage({ people = [], draft = {} }) {
         ${people.map((p) => `<button type="button" data-p14="person" data-value="${html(p.id)}" aria-pressed="${(draft.people || []).includes(p.id)}">${html(p.name)} ${relationTagFor(p.relation)}</button>`).join('')}
         <a class="quiet p14-add" href="#/profiles?edit=new">＋ ${tr('添一位', 'Add someone')}</a></fieldset>
       <fieldset class="p14-methods"><legend>${tr('可以这样看', 'Ways to look at it')} <small class="muted">${tr('（已按你的问题推荐，也可自己选）', '(recommended from your question; choose freely)')}</small></legend>
-        ${Object.entries(METHODS).sort(([a], [b]) => (a === 'shifu') - (b === 'shifu') || (recs.indexOf(a) < 0) - (recs.indexOf(b) < 0) || recs.indexOf(a) - recs.indexOf(b)).map(([key, m]) => `<label class="p14-method${recs.includes(key) && key !== 'shifu' ? ' is-rec' : ''}"><input type="radio" name="method" value="${key}" ${chosen === key ? 'checked' : ''}><span class="seal" aria-hidden="true">${m.seal}</span>
-          <span><strong>${tr(m.zh, m.en)}</strong>${m.soon ? ` <em class="p14-soon">${tr('即将推出', 'Coming soon')}</em>` : ''}${recs.includes(key) && key !== 'shifu' ? ` <em class="p14-rec">${tr('推荐', 'Suggested')}</em>` : ''}<small>${tr(...m.note)}</small></span></label>`).join('')}</fieldset>
+        ${Object.entries(METHODS).sort(([a], [b]) => (a === 'shifu') - (b === 'shifu') || (recs.indexOf(a) < 0) - (recs.indexOf(b) < 0) || recs.indexOf(a) - recs.indexOf(b)).map(([key, m]) => `<label class="p14-method${recs.includes(key) && key !== 'shifu' ? ' is-rec' : ''}"><input type="radio" name="method" value="${key}" ${chosen === key ? 'checked' : ''}><span><strong>${tr(m.zh, m.en)}</strong>${m.soon ? ` <em class="p14-soon">${tr('即将推出', 'Coming soon')}</em>` : ''}${recs.includes(key) && key !== 'shifu' ? ` <em class="p14-rec">${tr('推荐', 'Suggested')}</em>` : ''}<small>${tr(...m.note)}</small></span></label>`).join('')}</fieldset>
       <button class="primary" type="submit">${tr('放下这件事', 'Set it down')}</button>
       <button class="quiet" type="button" data-p14="ask-save">${tr('先存着，以后再看', 'Save it for later')}</button>
     </form></main>`;

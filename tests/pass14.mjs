@@ -39,6 +39,20 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
     if (tag === 'phone') boxes.forEach(([, , w, h]) => ok(w >= 43.5 && h >= 43.5, 'tap ≥44px'));
     for (let i = 0; i < 4; i += 1) ok(boxes[i][1] <= boxes[i + 1][0] + 0.5, 'no overlap');
     await shot(`03-table-${scene}`, false);
+    if (tag === 'phone') {
+      const geo = await page.evaluate(() => {
+        const bar = document.querySelector('.bottom-nav').getBoundingClientRect().top;
+        const frame = (document.querySelector('.tm-frame') || document.querySelector('.tm-scene')).getBoundingClientRect();
+        const labels = [...document.querySelectorAll('.tm-spot span')].map((s) => s.getBoundingClientRect());
+        const spots = [...document.querySelectorAll('.tm-spot')].map((s) => s.getBoundingClientRect());
+        const guide = document.querySelector('#platform > .journey-guide');
+        return { bar, frame: [frame.left, frame.right, frame.bottom], labels: labels.map((r) => [r.left, r.right, r.bottom]), spots: spots.map((r) => [r.top, r.bottom]),
+          guide: guide ? getComputedStyle(guide).display : 'none' };
+      });
+      ok(geo.guide === 'none', 'no floating 葫芦 on the 台面');
+      geo.labels.forEach(([l, r, b]) => { ok(b <= geo.bar - 8, 'label above the bar'); ok(l >= geo.frame[0] - 0.5 && r <= geo.frame[1] + 0.5, 'label inside the art'); ok(b <= geo.frame[2], 'label inside the frame'); });
+      geo.spots.forEach(([t, b]) => { ok(b <= geo.bar - 8, 'item above the bar'); ok(t >= 844 * 0.33, 'item in the lower two thirds'); });
+    }
   }
   const tools = [['qian', 'hold'], ['liuyao', 'fill'], ['shicao', 'cast'], ['jiaobei', 'hold'], ['meihua', 'today']];
   for (const [tool, how] of tools) {
@@ -72,6 +86,23 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
   await page.locator('[data-p14="topic"][data-value="工作"]').click();
   ok(await page.locator('.p14-method.is-rec input[value=qimen], .p14-method.is-rec input[value=ziwei]').count() >= 1, 'recommend by question');
   ok(await page.locator('.p14-methods label').last().locator('input[value=shifu]').count() === 1, 'shifu last');
+  {
+    const rows = await page.evaluate(() => {
+      const form = document.querySelector('#ask14-form').getBoundingClientRect().width;
+      const rows = [...document.querySelectorAll('.p14-method')].map((r) => ({ w: r.getBoundingClientRect().width, radio: r.querySelector('input').getBoundingClientRect().width }));
+      const empty = [...document.querySelectorAll('.p14-method em, .p14-chip')].filter((e) => getComputedStyle(e).display !== 'none' && !e.textContent.trim()).length;
+      return { form, rows, empty };
+    });
+    rows.rows.forEach((r) => { ok(r.w >= rows.form * 0.8, 'method row full width'); ok(r.radio <= 24, 'small radio'); });
+    ok(rows.empty === 0, 'no empty pills');
+  }
+  if (tag === 'phone') {
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(150);
+    const clear = await page.evaluate(() => { const bar = document.querySelector('.bottom-nav').getBoundingClientRect().top; const last = [...document.querySelectorAll('#main button, #main a')].pop().getBoundingClientRect().bottom; return last <= bar; });
+    ok(clear, 'last control clears the bar');
+    await page.evaluate(() => window.scrollTo(0, 0));
+  }
   await shot('08-ask');
   await page.locator('input[value=meihua]').check();
   await page.locator('#ask14-form button[type=submit]').click();

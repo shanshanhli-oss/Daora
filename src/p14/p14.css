@@ -1,6 +1,6 @@
 /* Pass 14 · 今日运势, 台面, 一事一问. Apple fonts; shared 五行 tokens. */
 .p14-wrap{--wood:#6DBE8F;--fire:#E8806A;--earth:#BE8A5C;--metal:#F5A623;--water:#7FA8DC}
-.p14-page{max-width:640px;margin:0 auto;padding:24px 18px 110px}
+.p14-page{max-width:640px;margin:0 auto;padding:24px 18px calc(104px + env(safe-area-inset-bottom))}
 .p14-chip{display:inline-block;border:1px solid currentColor;border-radius:999px;padding:2px 10px;font-size:.8rem;opacity:.85}
 .p14-today{max-width:640px;margin:16px auto;padding:0 18px}
 .p14-today-card{display:grid;gap:8px;padding:18px;border-radius:18px;background:rgba(24,22,19,.94);color:#f5efe2;text-decoration:none;box-shadow:0 6px 24px rgba(0,0,0,.12)}
@@ -9,12 +9,12 @@
 .p14-today-card .eyebrow,.p14-today-card small,.p14-today-card .p14-chip{color:#e6dcc8}
 .p14-rel-seals{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}.seal-big{display:grid;justify-items:center;font-size:2rem}.seal-big small{font-size:.75rem}
 .p14-draw-entry{display:grid;gap:10px;justify-items:start}
-.p14-table{max-width:430px;margin:0 auto;padding:12px 0 110px}
+.p14-table{max-width:430px;margin:0 auto;padding:12px 0 calc(104px + env(safe-area-inset-bottom))}
 .p14-table-title{font-size:1.25rem;text-align:center;margin:8px 0}
 .tm-scene{position:relative;width:100%;overflow:hidden;border-radius:12px;background:#1d1a16}
 .tm-scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tm-spot{position:absolute;min-width:44px;min-height:44px;border:0;background:transparent;border-radius:12px;cursor:pointer;padding:0}
-.tm-spot span{position:absolute;left:50%;bottom:-1.5em;transform:translateX(-50%);font-size:.75rem;color:#fff8e8;text-shadow:0 1px 3px #000;white-space:nowrap}
+.tm-spot span{position:absolute;left:50%;bottom:-1.6em;transform:translateX(-50%);font-size:.75rem;color:#fff8e8;text-shadow:0 1px 3px #000;white-space:nowrap}
 .tm-spot:hover,.tm-spot:focus-visible{outline:2px solid rgba(245,166,35,.85);background:rgba(255,240,200,.12)}
 [data-drawn] .tm-scene{filter:saturate(.6) brightness(.8)}
 .tm-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 12px}
@@ -42,11 +42,28 @@
 .p14-askform{display:grid;gap:14px}.p14-askform textarea{min-height:96px;border-radius:12px;padding:12px;font:inherit}
 .p14-chips{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0}
 .p14-methods{border:0;padding:0;display:grid;gap:8px}
-.p14-method{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:12px;border:1px solid #e5dccb;min-height:44px}
+.p14-method{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;align-items:start;width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid #d4af6e55;min-height:44px;cursor:pointer}
+.p14-method input[type=radio]{all:revert;appearance:auto;-webkit-appearance:radio;width:18px;height:18px;min-height:0;margin:3px 0 0;padding:0;accent-color:#F5A623}
+.p14-method strong{font-weight:600}.p14-method:has(input:checked){border-color:#F5A623;background:rgba(245,166,35,.08)}
 .p14-method small{display:block;opacity:.75}.p14-method.is-rec{border-color:#F5A623}
-.p14-soon,.p14-rec{font-style:normal;font-size:.75rem;border-radius:999px;padding:1px 8px;background:#efe6d4}
+.p14-soon,.p14-rec{display:inline-block;font-style:normal;font-size:.72rem;line-height:1.5;border-radius:999px;padding:0 8px;margin-left:4px;vertical-align:1px;background:#efe6d4;color:#2b2620;white-space:nowrap}
+.p14-soon:empty,.p14-rec:empty{display:none}
 .p14-three span{display:flex;gap:8px}.p14-three input{width:5em;min-height:44px}
 .p14-quiet-row{max-width:640px;margin:8px auto;padding:0 18px}
 .p14-reminder{display:grid;gap:10px}
 .p14-banner{position:fixed;left:12px;right:12px;top:12px;z-index:50;padding:14px;border-radius:14px;background:#faf6ec;color:#2b2620;box-shadow:0 8px 24px rgba(0,0,0,.2);text-decoration:none}
 @media (prefers-reduced-motion:reduce){.tm-hold.is-holding i,.tm-stalks i{transition:none}}
+
+/* 台面 route: the floating 葫芦 stays out of the way of the five tools. */
+#platform[data-route='/today/table'] > .journey-guide{display:none}
+/* Scene labels stay inside the art (first and last are edge-aligned). */
+.tm-spot[data-spot=qiantong] span{left:2px;transform:none}
+.tm-spot[data-spot=jiaobei] span{left:auto;right:2px;transform:none}
+/* Phone: crop the tall art so the table and its five items sit in the middle-to-lower part of what is left
+   after the header and the bottom bar (bar + safe area reserved). Hotspots stay aligned: only the frame crops. */
+@media (max-width:550px){
+  .p14-table{--tm-top:150px;--tm-bar:calc(92px + env(safe-area-inset-bottom));--tm-h:max(420px, calc(100svh - var(--tm-top) - var(--tm-bar)))}
+  .p14-table-title{font-size:1.05rem;margin:2px 0 6px}
+  .tm-frame{position:relative;overflow:hidden;height:var(--tm-h);border-radius:12px}
+  .tm-frame .tm-scene{position:absolute;left:0;right:0;border-radius:0;top:calc(var(--tm-h) * .58 - 100vw * 844 / 390 * .60)}
+}
