@@ -178,28 +178,37 @@ export function toolPanel(tool, revealed = 0) {
       </div><p class="muted tm-note" role="status">${tr('结果在你开始时已定，摇多摇少都一样。', 'The result is set when you begin; shaking harder changes nothing.')}</p></section>`;
 }
 
-export function resultInline(record, { plainFor, huluLeft, cardId }) {
+export function resultInline(record, { plainFor, cardId }) {
   const body = resultBody(record, { plainFor });
   return `<article class="p14-inline-result" data-result data-tool="${record.tool}"><div class="p14-result-head"><p class="eyebrow">${toolName(record.tool)}</p><h3>${html(body.title)}</h3><span class="p14-chip">${html(body.chip)}</span></div>
     ${body.html}${record.intent ? `<p class="muted">${tr('带来的心事', 'On your mind')}：${html(record.intent)}</p>` : ''}
-    <p class="p14-saved" data-saved>${cardId ? tr('已存为问事卡', 'Saved as a question card') : ''}</p>
-    <section class="p14-hulu" data-hulu-reading>${record.hulu ? `<p class="eyebrow">${tr('葫芦说', 'Hulu says')}</p><p data-hulu-text>${html(record.hulu)}</p>`
-    : `<p class="muted">${tr('想听听葫芦怎么看？每天一次，免费，只在你想听的时候。', 'Want Hulu’s view? Once a day, free, only if you ask.')}</p>
-      <button data-p14="hulu" ${huluLeft ? '' : 'disabled'}>${huluLeft ? tr('请葫芦说说', 'Ask Hulu') : tr('今天已经听过了', 'Already heard today')}</button>`}</section>
-    <div class="actions"><a class="button" href="#/cards">${tr('看问事卡', 'Question cards')}</a><a class="quiet" href="#/ask">${tr('写进一事一问', 'Into One Question')}</a><a class="quiet" href="#/masters">${tr('找师傅聊聊', 'Talk with a practitioner')}</a></div></article>`;
+    <p class="p14-saved" data-saved>${cardId ? tr('已存为问事卡', 'Saved as a question card') : ''}</p></article>`;
 }
 
-/** 我的空间 · 今日运势: the 台面 band first, then the tool panel or today's result, all in one card. */
-export function todayInline({ todayStem, todayGz, selfStem, draw, tool, time, revealed, isExample, plainFor, huluLeft }) {
+/** After the result and today’s 宜/不宜: 问葫芦, then the way on. */
+export function resultAfter(record, { huluLeft }) {
+  return `<div class="p14-after" data-after><section class="p14-hulu" data-hulu-reading>${record.hulu ? `<p class="eyebrow">${tr('葫芦说', 'Hulu says')}</p><p data-hulu-text>${html(record.hulu)}</p>`
+    : `<p class="muted">${tr('想听听葫芦怎么看？每天一次，免费，只在你想听的时候。', 'Want Hulu’s view? Once a day, free, only if you ask.')}</p>
+      <button data-p14="hulu" ${huluLeft ? '' : 'disabled'}>${huluLeft ? tr('请葫芦说说', 'Ask Hulu') : tr('今天已经听过了', 'Already heard today')}</button>`}</section>
+    <div class="actions"><a class="button" href="#/cards">${tr('看问事卡', 'Question cards')}</a><a class="quiet" href="#/ask">${tr('写进一事一问', 'Into One Question')}</a><a class="quiet" href="#/masters">${tr('找师傅聊聊', 'Talk with a practitioner')}</a></div></div>`;
+}
+
+/**
+ * The unified 今日运势 (inside the 我的空间 sheet): the 台面 band first, then the tool panel or today’s result.
+ * Returns { top, after, drawn }; the sheet places today’s 宜/不宜 between them.
+ */
+export function todayParts({ todayStem, todayGz, selfStem, draw, tool, time, revealed, isExample, plainFor, huluLeft }) {
   const rel = dayRelation(todayStem, selfStem);
   const summary = draw ? `${toolName(draw.tool)} · ${resultBody(draw, { plainFor }).title}` : '';
   const chips = TAIMIAN.hotspots.map(({ id, tool: t, label }) => `<button class="p14-chip-btn" data-p14="tool" data-tool="${t}" data-chip="${id}" aria-pressed="${tool === t}">${tr(...label)}</button>`).join('');
-  return `<section id="p14-today" class="p14-today" aria-labelledby="p14-today-title"><div class="p14-today-card${draw ? ' is-drawn' : ''}">
-    <div class="p14-today-head"><h2 id="p14-today-title">${tr('今日运势', 'Today')}</h2><span class="p14-chip">${draw ? tr('今日已抽', 'Drawn today') : tr('一日一次', 'Once a day')}</span></div>
+  const relLine = `<p class="p14-today-rel"><span>${stemC(todayStem)}<small>${tr('今日', 'Today')}${todayGz ? ' ' + html(todayGz) : ''}</small></span> <b>${rel?.word ?? ''}</b> ${selfStem ? `<span>${stemC(selfStem)}<small>${tr('你的日主', 'Your day master')}${isExample ? tr(' · 示例', ' · example') : ''}</small></span>` : ''}
+      <span class="p14-rel-line">${rel ? rel.line.replace(/（.*?）/, '') : ''} ${tr('只是一个视角，今天怎么过，还在你自己。', 'Just one view; how today goes is up to you.')}</span></p>`;
+  const top = `<div id="p14-today" class="p14-today${draw ? ' is-drawn' : ''}">
     ${tableBand({ time, draw, tool, summary })}
-    ${draw ? '' : `<div class="tm-chips" role="group" aria-label="${tr('台面上的五样', 'The five tools')}">${chips}<button class="p14-chip-btn" data-p14="meihua-today">${tr('起一卦', 'Cast one')}</button></div>`}
-    ${draw ? resultInline(draw, { plainFor, huluLeft, cardId: draw.cardId }) : tool ? toolPanel(tool, revealed) : `<p class="tm-hint muted">${tr('轻触台面上的一样，在这里抽今天的一次。', 'Tap one of the five to draw today’s one.')}</p>`}
-    <p class="p14-today-rel"><span>${stemC(todayStem)}<small>${tr('今日', 'Today')}${todayGz ? ' ' + html(todayGz) : ''}</small></span> <b>${rel?.word ?? ''}</b> ${selfStem ? `<span>${stemC(selfStem)}<small>${tr('你的日主', 'Your day master')}${isExample ? tr(' · 示例', ' · example') : ''}</small></span>` : ''}
-      <span class="p14-rel-line">${rel ? rel.line.replace(/（.*?）/, '') : ''} ${tr('只是一个视角，今天怎么过，还在你自己。', 'Just one view; how today goes is up to you.')}</span></p>
-  </div></section>`;
+    ${draw ? resultInline(draw, { plainFor, cardId: draw.cardId })
+    : `<p class="tm-hint">${tr('轻触台面上的一样，抽今天的一次', 'Tap one of the five to draw today’s one')}</p>
+      <div class="tm-chips" role="group" aria-label="${tr('台面上的五样', 'The five tools')}">${chips}<button class="p14-chip-btn" data-p14="meihua-today">${tr('起一卦', 'Cast one')}</button></div>
+      ${tool ? toolPanel(tool, revealed) : ''}`}
+  </div>`;
+  return { top, after: draw ? resultAfter(draw, { huluLeft }) + relLine : relLine, drawn: Boolean(draw) };
 }

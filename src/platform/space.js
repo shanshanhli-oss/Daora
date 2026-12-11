@@ -36,7 +36,7 @@ export function featureIntro(path) {
 
 const englishPhases = { 木: 'Wood', 火: 'Fire', 土: 'Earth', 金: 'Metal', 水: 'Water' };
 
-export function space({ rhythm, isExample, day, draw }) {
+export function space({ rhythm, isExample, day, draw, today = null }) {
   const { element } = rhythm;
   const phase = element ? tr(element, englishPhases[element]) : '—';
   const phaseLabel = tr('你的五行', 'Your five phases') + ' · ' + phase;
@@ -70,7 +70,7 @@ export function space({ rhythm, isExample, day, draw }) {
       <div class="actions"><a href="#/chart">${tr('看我的命盘', 'View my chart')} →</a>
       <button data-action="wuxing-tint">${tr('给山色着色', 'Tint the mountains')}</button>
       <button data-action="wuxing-close">${tr('收起', 'Close')}</button></div></section>
-    ${fortuneSheet(day, rhythm, isExample)}
+    ${fortuneSheet(day, rhythm, isExample, today)}
     <article class="space-note" data-sheet="draw" hidden><h2>${tr('今日一抽', 'Daily card')}</h2><p>${html(draw)}</p>
       <a href="#/masters?shushu=%E5%91%A8%E6%98%93&from=space&ref=draw">${tr('找师傅聊聊', 'Talk with a practitioner')}</a></article>
     <div class="sheet-fade" aria-hidden="true"></div>

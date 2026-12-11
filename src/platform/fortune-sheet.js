@@ -62,25 +62,32 @@ function dayCorrespondences(phase) {
     </dl></section>`;
 }
 
-export function fortuneSheet(day, rhythm, isExample) {
+export function fortuneSheet(day, rhythm, isExample, today = null) {
   const reading = readings[day];
   const notice = reading.notice ?? steadyNotices[rhythm.affinity] ??
     ['在两件事之间留个小停顿，看看接下来哪一件最值得先做。', 'Pause between tasks and choose what deserves your attention next.'];
   const list = (items) => items.map((item) => `<li>${tr(...item)}</li>`).join('');
-  return `<section class="space-note day-note" data-sheet="rhythm" data-day="${day}" aria-labelledby="fortune-title" hidden>
-    <p class="eyebrow">${tr('今日运势', 'Today’s fortune')}</p>
-    <h2 id="fortune-title">${day === 'low' ? '<span class="fortune-reminder" aria-hidden="true">！</span>' : ''}${tr(...reading.title)}</h2>
-    <p class="fortune-source">${tr('示例 · 模板解读', 'Example · template reading')}${isExample ? ' · ' + tr('示例数据', 'Example data') : ''}</p>
-    <p>${tr(...reading.intro)}</p>
+  const source = `${tr('示例 · 模板解读', 'Example · template reading')}${isExample ? ' · ' + tr('示例数据', 'Example data') : ''}`;
+  const template = `<p>${tr(...reading.intro)}</p>
     <div class="fortune-pair">
       <section class="fortune-section"><h3>${tr('宜', 'Favour')}</h3><ul>${list(reading.suitable)}</ul></section>
       <section class="fortune-section"><h3>${tr('不宜', 'Go gently on')}</h3><ul>${list(reading.gently)}</ul></section>
     </div>
     <section class="fortune-section"><h3>${tr('留意事项', 'Things to notice')}</h3><p>${tr(...notice)}</p></section>
     <section class="fortune-section"><h3>${tr('三条具体建议', 'Three practical suggestions')}</h3><ol>${list(reading.steps)}</ol></section>
-    ${dayCorrespondences(rhythm.today)}
+    ${dayCorrespondences(rhythm.today)}`;
+  // One 今日运势: the 台面 band first; before the draw the template folds to one line, after it the template follows the result.
+  const body = today
+    ? `${today.top}
+    <details class="fortune-template" data-template${today.drawn ? ' open' : ''}><summary><span>${tr('今日宜与不宜', 'Today’s favour and go-gently')} · ${tr(...reading.title)}</span><small class="fortune-source">${source}</small></summary>${template}</details>
+    ${today.after}`
+    : `<p class="fortune-source">${source}</p>${template}`;
+  return `<section class="space-note day-note" data-sheet="rhythm" data-day="${day}" aria-labelledby="fortune-title" hidden>
+    <h2 id="fortune-title">${day === 'low' ? '<span class="fortune-reminder" aria-hidden="true">！</span>' : ''}${today ? tr('今日运势', 'Today’s fortune') : tr(...reading.title)}</h2>
+    ${body}
     <footer class="day-footer">
       <a class="button primary" href="#/${day === 'good' ? 'ask' : 'ritual'}">${day === 'good' ? tr('问一件事', 'Ask one question') : tr('今日仪式', 'Today’s ritual')} →</a>
+      ${today && day === 'good' ? `<a class="quiet" href="#/ritual">${tr('今日仪式', 'Today’s ritual')}</a>` : ''}
       ${day === 'low' ? `<a href="#/masters?shushu=%E5%91%A8%E6%98%93&topic=&from=space&ref=rhythm">${tr('找师傅聊聊', 'Talk with a practitioner')}</a>` : ''}
       <button class="quiet" data-action="close-rhythm">${tr('知道了', 'Done')}</button>
     </footer>

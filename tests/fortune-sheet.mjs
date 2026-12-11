@@ -76,9 +76,19 @@ async function checkChrome(page, day) {
   assert.deepEqual(clipped, []);
 }
 
+// Pass 14d: the template 宜/不宜 folds under the 台面 before today's draw; a tap on its line unfolds it.
+async function openTemplate(page) {
+  const summary = page.locator('#space-sheet .fortune-template > summary');
+  if (await summary.count() && !(await page.locator('#space-sheet .fortune-template').evaluate((d) => d.open))) {
+    await summary.scrollIntoViewIfNeeded();
+    await summary.click();
+  }
+}
+
 async function checkSheetReachable(page, lang) {
   const sheet = page.locator('#space-sheet');
   const note = sheet.locator('.day-note');
+  await openTemplate(page);
   const fade = await sheet.evaluate((node) => node.classList.contains('sheet-overflow'));
   const headings = lang === 'zh'
     ? ['宜', '不宜', '留意事项', '三条具体建议']
@@ -201,7 +211,8 @@ try {
           await page.goto(url(''));
           await page.reload();
           assert.equal(await page.locator('.space-stage').getAttribute('data-day'), 'normal');
-          await chip.click();
+          if (!(await sheet.isVisible())) await chip.click();
+          await openTemplate(page);
           notices.add(await sheet.locator('.fortune-section').filter({ hasText: '留意事项' }).innerText());
         }
         assert.equal(notices.size, 3);

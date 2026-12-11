@@ -54,10 +54,8 @@
 @media (prefers-reduced-motion:reduce){.tm-hold.is-holding i,.tm-stalks i{transition:none}}
 
 /* 台面 route: the floating 葫芦 stays out of the way of the five tools. */
-#platform > .journey-guide.p14-guide-away{opacity:0;pointer-events:none;transition:opacity .2s}
-/* Scene labels stay inside the art (first and last are edge-aligned). */
-.tm-spot[data-spot=qiantong] span{left:2px;transform:none}
-.tm-spot[data-spot=jiaobei] span{left:auto;right:2px;transform:none}
+#platform > .journey-guide.p14-guide-away,.space-guide.p14-guide-away{opacity:0!important;pointer-events:none;transition:opacity .2s}
+
 
 /* 我的空间 · 今日运势 inline: the 台面 as a compact horizontal band (tabletop + five items, a little cloud above). */
 .p14-today-card{padding:16px 16px 18px}
@@ -84,3 +82,16 @@
 .p14-today-card .muted,.p14-today-card .eyebrow{color:#e6dcc8}
 @media (max-width:550px){.p14-today{padding:0 12px}.p14-today-card{padding:14px 14px 16px}.tm-band{width:calc(100% + 28px);margin:0 -14px}}
 .p14-method-text{min-width:0}
+
+/* Unified 今日运势 in the 我的空间 sheet: band first under the title. */
+#space-sheet .day-note #fortune-title{margin:0 44px 10px 0;font-size:1.2rem;letter-spacing:.08em}
+#space-sheet .day-note .tm-band{width:calc(100% + 44px);margin:0 -22px}
+.tm-band .tm-spot span{left:50%;transform:translateX(-50%);padding:0 6px;border-radius:999px;background:rgba(12,10,8,.55);line-height:1.5}
+.p14-today .tm-hint{margin:10px 0 6px;font-size:.88rem;color:#e6dcc8}
+.p14-today .tm-chips{margin:0;gap:6px;justify-content:flex-start}
+.fortune-template{margin:14px 0 0;border-top:1px solid #d4af6e33;padding-top:10px}
+.fortune-template > summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;min-height:44px;font-size:.92rem;color:#e6dcc8}
+.fortune-template > summary .fortune-source{font-size:.75rem;opacity:.85}
+.p14-after{margin-top:14px;display:grid;gap:10px}
+.p14-after .p14-hulu{border:1px solid #d4af6e33;border-radius:12px;padding:12px}
+.p14-hulu-away .hulu-dust{opacity:0!important;transition:opacity .2s}

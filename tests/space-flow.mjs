@@ -140,6 +140,10 @@ try {
     await page.clock.setFixedTime(new Date('2026-12-02T12:00:00Z'));
     await go('/space');
     assert.equal(await page.locator('main').getAttribute('data-day'), 'normal');
+    // Pass 14d: the one 今日运势 (台面 first) opens on the first visit of every day; close it to see the quiet line.
+    await assertSheet('rhythm');
+    await action('close-rhythm').click();
+    await page.waitForTimeout(900); // let the 葫芦 settle back to its rest
     assert.ok(await page.locator('.space-quiet-line').isVisible());
     assert.equal(await bloom.count(), 0);
     await snap('13-normal-day');
@@ -147,7 +151,8 @@ try {
     const resting = await page.locator('.space-guide summary').boundingBox();
     if (width === 390) await sign.tap();
     else await sign.hover();
-    await assertSheet('intro');
+    // Pass 14d: 今日仪式 in the art opens the one 今日运势 (台面 first).
+    await assertSheet('rhythm');
     await page.waitForTimeout(840);
     const target = await sign.boundingBox();
     // The resting 葫芦 no longer wanders toward hovered signs; it only travels during the tour.
@@ -157,7 +162,7 @@ try {
     await action('space-close').click();
     await page.locator('#space-sheet').waitFor({ state: 'hidden' });
     await action('draw').click();
-    await assertSheet('draw');
+    await assertSheet('rhythm'); // 今日一抽 opens the same unified 今日运势
     await snap('10-today-draw');
     await page.evaluate(() => {
       document.querySelector('[data-action=rhythm]').click();
@@ -175,7 +180,7 @@ try {
       for (const viewport of [{ width: 1280, height: 720 }, { width: 1920, height: 1080 }]) {
         await page.setViewportSize(viewport);
         await action('draw').click();
-        await assertSheet('draw');
+        await assertSheet('rhythm');
         await page.keyboard.press('Escape');
       }
       await page.setViewportSize({ width: 1440, height: 900 });

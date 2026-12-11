@@ -9,7 +9,7 @@ import { coinCast, yarrowCast, jiaobeiCast, drawStick } from './casting.js';
 import { LUZU_SAMPLE } from './luzu-sample.js';
 import { reminderPrefs, saveReminderPrefs, reminderDue, nextReminderAt, notificationSupport, REMINDER_COPY, REMINDER_SHOWN_KEY } from './reminder.js';
 import * as sound from './sound.js';
-import { resultBody, reminderSection, askPage, soonPage, meihuaAskPage, recommend, toolName, meihuaPlain, todayInline } from './views.js';
+import { resultBody, reminderSection, askPage, soonPage, meihuaAskPage, recommend, toolName, meihuaPlain, todayParts } from './views.js';
 import { sceneTime } from './hitboxes.js';
 
 const HULU_KEY = 'daora-hulu-daily';
@@ -19,6 +19,9 @@ let askDraft = { people: ['self'] };
 let meihuaCast = null;
 let selectedTool = '';
 let lastToday = null;
+let todayHost = null;
+/** main.js registers how to re-render the unified 今日运势 sheet section in place. */
+export const setTodayHost = (fn) => { todayHost = fn; };
 
 const wall = (d = new Date()) => ({ year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), hour: d.getHours(), minute: d.getMinutes(), second: d.getSeconds() });
 const query = () => new URLSearchParams(location.hash.split('?')[1] || '');
@@ -63,9 +66,7 @@ function finish(tool, intent = '') {
 
 /** Re-render only the inline 今日运势 section, in place. */
 function refreshToday(toResult = false) {
-  const el = document.getElementById('p14-today');
-  if (!el || !lastToday) return;
-  el.outerHTML = p14Today(...lastToday);
+  if (todayHost) todayHost();
   if (toResult) document.querySelector('#p14-today [data-result]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   guideAvoid();
 }
@@ -77,7 +78,7 @@ export function p14Today(chart, isExample) {
   const draw = todayDraw(store());
   const hulu = JSON.parse(store().getItem(HULU_KEY) || 'null');
   if (!selectedTool && q.get('tool') && !draw) selectedTool = ['qian', 'liuyao', 'shicao', 'jiaobei'].includes(q.get('tool')) ? q.get('tool') : '';
-  return todayInline({ todayStem: stem, todayGz: gz, selfStem: chart?.pillars?.day?.[0], draw, tool: selectedTool, time: sceneTime(new Date(), q.get('scene') || ''),
+  return todayParts({ todayStem: stem, todayGz: gz, selfStem: chart?.pillars?.day?.[0], draw, tool: selectedTool, time: sceneTime(new Date(), q.get('scene') || ''),
     revealed, isExample, plainFor, huluLeft: hulu?.day !== localDay() });
 }
 
@@ -92,19 +93,19 @@ export function todayDeepLink() {
   return true;
 }
 export function afterTodayRender() {
-  if (query().get('today') === '1') {
-    const toToday = () => { const el = document.getElementById('p14-today'); if (el) window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 64); };
-    requestAnimationFrame(() => requestAnimationFrame(toToday));
-    setTimeout(toToday, 120);
-  }
   guideAvoid();
 }
 
 /** Hide the floating 葫芦 while it would sit over the 台面 band, the inline panel or the 一事一问 method rows. */
 export function guideAvoid() {
-  const guide = document.querySelector('#platform > .journey-guide');
-  if (!guide) return;
-  if (guide.open) { guide.classList.remove('p14-guide-away'); return; }
+  const guides = [...document.querySelectorAll('#platform > .journey-guide, .space-guide[data-hulu-float]')];
+  if (!guides.length) { document.documentElement.classList.remove('p14-hulu-away'); return; }
+  let away = false;
+  for (const guide of guides) away = avoidOne(guide) || away;
+  document.documentElement.classList.toggle('p14-hulu-away', away);
+}
+function avoidOne(guide) {
+  if (guide.open) { guide.classList.remove('p14-guide-away'); return false; }
   guide.classList.remove('p14-guide-away');
   const g = guide.getBoundingClientRect();
   const hit = [...document.querySelectorAll('.tm-band, .tm-chips, .tm-panel, .p14-inline-result, .p14-method')].some((el) => {
@@ -112,6 +113,7 @@ export function guideAvoid() {
     return r.width && g.left < r.right && g.right > r.left && g.top < r.bottom && g.bottom > r.top;
   });
   guide.classList.toggle('p14-guide-away', hit);
+  return hit;
 }
 
 export function p14Page(path, { chart, isExample, head }) {
@@ -237,6 +239,8 @@ export function installP14(rerender) {
   function keepAsk() { const f = document.getElementById('ask14-form'); if (f) askDraft.question = f.question.value; const m = f?.querySelector('input[name=method]:checked'); if (m && askDraft.method) askDraft.method = m.value; rerender(); }
   window.addEventListener('scroll', () => requestAnimationFrame(guideAvoid), { passive: true });
   window.addEventListener('resize', guideAvoid);
+  setInterval(guideAvoid, 350);
+  for (const type of ['click', 'keyup', 'transitionend']) document.addEventListener(type, () => setTimeout(guideAvoid, 0), true); // the guide glides to sheet triggers; keep it off the band while it moves
   document.addEventListener('toggle', guideAvoid, true);
   scheduleReminder();
 }

@@ -12,7 +12,7 @@ import { spaceRhythm, fortuneMotion } from './space-day.js';
 import { moveGuide, spaceGuide, tourSpotlight } from './space-guide.js';
 import { afterRenderHulu, setupHulu } from './hulu.js';
 import { birthPage, playBirth } from './birth.js';
-import { fortuneSummary } from './fortune-sheet.js';
+import { fortuneSheet, fortuneSummary } from './fortune-sheet.js';
 import { journeyGuide } from '../journey/guide.js';
 import { journeyNav, journeyNavLinks } from '../journey/nav.js';
 import { opening, animateOpening } from './opening.js';
@@ -51,7 +51,7 @@ import stars from './assets/bg-ink-stars.jpg';
 import bamboo from './assets/bg-ink-bamboo.jpg';
 import peak from './assets/bg-ink-peak.jpg';
 import { dingJpg as incense } from '../p13/ritual/view.js';
-import { afterTodayRender, installP14, p14Me, p14Page, p14Today, todayDeepLink } from '../p14/routes.js';
+import { afterTodayRender, installP14, p14Me, p14Page, p14Today, setTodayHost, todayDeepLink } from '../p14/routes.js';
 import { deleteAllDaora } from '../p14/keys.js';
 
 const portraits = Object.values(import.meta.glob('./assets/masters/avatar-*.jpg', {
@@ -407,6 +407,8 @@ function showSpaceSheet(name, trigger) {
 
 function openFeature(button) {
   if (root.querySelector('dialog[open]')) return;
+  // 今日仪式 in the art opens the one 今日运势 (台面 first); the ritual itself is linked from its footer.
+  if (button.dataset.feature === 'ritual' && !query().has('intro')) { showSpaceSheet('rhythm', button); moveGuide(guide(), null, '', 'point'); playFortuneMotion(); return; }
   root.querySelector('#feature-intro').innerHTML = featureIntro(button.dataset.feature);
   showSpaceSheet('intro', button);
 }
@@ -423,13 +425,16 @@ function initialSpace(day, firstFortune) {
   const stage = sheet().closest('main');
   const show = (name, action) => showSpaceSheet(name, root.querySelector(`[data-action="${action}"]`));
   if (intro) openFeature(intro);
-  else if (review.get('draw') === '1') show('draw', 'draw');
+  else if (review.get('draw') === '1' || review.get('today') === '1') { show('rhythm', 'rhythm'); playFortuneMotion(); }
   else if (phase === 'a' || phase === 'b') {
     stage.dataset.wuxing = phase;
     show('phase', 'element-room');
   } else if (firstFortune) {
-    if (day !== 'normal') show('rhythm', 'rhythm');
+    // One 今日运势, with the 台面 first: it opens on the first visit of the day, whatever the day is like.
+    show('rhythm', 'rhythm');
     playFortuneMotion();
+  } else if (review.has('day')) {
+    playFortuneMotion(); // review links (?day=good|low|normal) always show that day's motion
   }
   const chapter = Number(review.get('tour'));
   if ([1, 2, 3].includes(chapter)) {
@@ -638,6 +643,21 @@ function fengshuiEntry() {
   return `<p class="p14-quiet-row"><a class="quiet" href="#/fengshui">${tr('风水布局 · 看看家里怎么摆', 'Feng shui layout · arranging your home')} →</a></p>`;
 }
 const P14_ROUTES = ['/ask', '/ask/meihua', '/ask/soon'];
+// The unified 今日运势 lives in the 我的空间 sheet; casting re-renders just that section, in place.
+let todayArgs = null;
+setTodayHost(() => {
+  const note = root.querySelector('#space-sheet .day-note');
+  if (!note || !todayArgs) return;
+  const { day, rhythm, isExample, chart } = todayArgs;
+  const open = !note.hidden;
+  const container = sheet();
+  const scroll = container.scrollTop;
+  note.outerHTML = fortuneSheet(day, rhythm, isExample, p14Today(chart, isExample));
+  const fresh = root.querySelector('#space-sheet .day-note');
+  fresh.hidden = !open;
+  container.scrollTop = scroll;
+  syncSheetFade(container);
+});
 function p14Html(path) {
   if (!P14_ROUTES.includes(path)) return null;
   const body = p14Page(path, { chart: state.result?.chart ?? demoSpaceChart, isExample: exampleChart() });
@@ -790,6 +810,8 @@ function huluContext() {
   };
 }
 installP14(() => render());
+// The folded 宜/不宜 changes the sheet height without a scroll: keep the scroll fade honest.
+document.addEventListener('toggle', (event) => { if (event.target.closest?.('#space-sheet')) syncSheetFade(sheet()); }, true);
 setupHulu({
   context: huluContext,
   reduced: () => reduced(),
@@ -821,6 +843,7 @@ function render() {
   const firstFortune = path === '/space' && !seenFortunes.has(today) && !['tour', 'intro', 'draw', 'wuxing', 'today'].some((key) => query().has(key));
   if (firstFortune) seenFortunes.add(today);
   const isExample = exampleChart();
+  if (path === '/space') todayArgs = { day, rhythm, isExample, chart };
   const p14 = p14Html(path);
   const content =
     path === '/'
@@ -834,7 +857,7 @@ function render() {
           : path === '/world'
             ? world()
             : path === '/space'
-              ? space({ rhythm, isExample, day, draw: dailyCard() }) + p14Today(chart, isExample) + kinRow(profiles(localStorage)) + fengshuiEntry()
+              ? space({ rhythm, isExample, day, draw: dailyCard(), today: p14Today(chart, isExample) }) + kinRow(profiles(localStorage)) + fengshuiEntry()
               : p14 != null
                 ? p14
               : path.startsWith('/ask')
@@ -1255,7 +1278,9 @@ root.addEventListener('click', (event) => {
       location.hash = '/';
       break;
     case 'draw':
-      showSpaceSheet('draw', button);
+      // 今日一抽 opens the same unified 今日运势 (the 台面 is its first thing).
+      showSpaceSheet('rhythm', button);
+      playFortuneMotion();
       break;
     case 'rhythm':
     case 'element-room': {

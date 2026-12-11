@@ -23,45 +23,70 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
 
   await go('/space');
   await clear();
-  await go('/space');
-  ok(await page.locator('#p14-today .tm-band').count() === 1, 'inline 台面 band in 今日运势');
-  ok(await page.locator('#p14-today .p14-today-card > .tm-band').evaluate((el) => el.previousElementSibling?.classList.contains('p14-today-head')), 'band is first in the card');
+  await page.evaluate(() => localStorage.setItem('daora-tour-seen', 'yes'));
+  await page.reload(); await page.waitForSelector('#main'); await page.waitForTimeout(400);
+  // ONE 今日运势: it opens on the first visit of the day with the 台面 band first under the title.
+  ok(await page.locator('#p14-today').count() === 1, 'exactly one 今日运势 block');
+  ok(await page.locator('#fortune-title').count() === 1 && (await page.locator('#fortune-title').innerText()).includes('今日运势'), 'one 今日运势 title');
+  ok(await page.locator('text=今日运势').evaluateAll((els) => els.filter((e) => e.offsetParent && /^今日运势$/.test(e.textContent.trim())).length) === 1, 'no second 今日运势 card');
+  ok(await page.locator('.day-note[data-sheet=rhythm]').evaluate((el) => !el.hidden), 'opens on first visit');
+  ok(await page.locator('#fortune-title + #p14-today > .tm-band:first-child').count() === 1, 'band directly under the title');
+  ok(await page.locator('.fortune-template').evaluate((d) => !d.open), 'template folded before the draw');
+  ok((await page.locator('.day-note').innerText()).includes('轻触台面上的一样，抽今天的一次'), 'pre-draw line');
   {
     const nav = await page.locator('.bottom-nav > a').evaluateAll((els) => els.map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.nav-symbol,.nav-shifu-hint').forEach((x) => x.remove()); return c.textContent.trim(); }));
     if (tag === 'phone') { assert.deepEqual(nav, ['空间', '问', '命盘', '师傅', '我的'], 'five tab nav'); checks += 1; }
   }
   ok(await page.locator('a[href="#/fengshui"]').count() > 0, '风水 entry in space');
-  const band = await page.locator('.tm-band').evaluate((el) => { const r = el.getBoundingClientRect(); return { top: r.top + scrollY, h: r.height }; });
+  await page.waitForFunction(() => document.querySelector('.tm-band img')?.complete);
+  const first = await page.evaluate(() => {
+    const r = document.querySelector('.tm-band').getBoundingClientRect();
+    const bar = document.querySelector('.bottom-nav');
+    const barTop = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().top : innerHeight;
+    return { top: r.top, bottom: r.bottom, h: r.height, barTop, scrollY };
+  });
   if (tag === 'phone') {
-    ok(band.h <= 844 * 0.36, `band ≤ 36% of the viewport (${Math.round(band.h)}px)`);
-    ok(band.h >= 200, 'band is not tiny');
-    ok(band.top <= 844 * 1.3, `band starts within 1.3 screens (${Math.round(band.top)}px)`);
+    ok(first.scrollY === 0, 'no scrolling needed');
+    ok(first.top >= 0 && first.bottom <= 844 && first.bottom <= first.barTop, `band fully visible in the first 844px, above the bar (${Math.round(first.top)}–${Math.round(first.bottom)})`);
+    ok(first.h <= 844 * 0.36 && first.h >= 200, `band height ${Math.round(first.h)}px`);
   }
-  await shot('01-space-today');
-  for (const scene of ['dawn', 'night']) {
-    await go(`/space?today=1&scene=${scene}`);
+  await shot('01-space-first-view', false);
+  const bandCheck = async (scene) => {
     ok(await page.locator(`.tm-band[data-time=${scene}][data-art=v4]`).count() === 1, scene);
     await page.waitForFunction(() => document.querySelector('.tm-band img')?.complete);
     const geo = await page.evaluate(() => {
       const bandR = document.querySelector('.tm-band').getBoundingClientRect();
       const spots = [...document.querySelectorAll('.tm-band .tm-spot')].map((e) => { const r = e.getBoundingClientRect(); const l = e.querySelector('span').getBoundingClientRect(); return { r: [r.left, r.right, r.top, r.bottom, r.width, r.height], l: [l.left, l.right, l.top, l.bottom] }; });
-      const bar = document.querySelector('.bottom-nav')?.getBoundingClientRect().top ?? innerHeight;
-      return { band: [bandR.left, bandR.right, bandR.top, bandR.bottom], spots, bar };
+      return { band: [bandR.left, bandR.right, bandR.top, bandR.bottom], spots };
     });
     ok(geo.spots.length === 5, 'five tools');
     geo.spots.forEach(({ r, l }) => {
       if (tag === 'phone') ok(r[4] >= 43.5 && r[5] >= 43.5, 'tap ≥44px');
-      ok(l[0] >= geo.band[0] - 0.5 && l[1] <= geo.band[1] + 0.5 && l[3] <= geo.band[3] + 0.5 && l[2] >= geo.band[2], 'label inside the band');
+      ok(l[0] >= geo.band[0] + 4 && l[1] <= geo.band[1] - 4 && l[3] <= geo.band[3] && l[2] >= geo.band[2], 'label inside the band, off the edges');
     });
     for (let i = 0; i < 4; i += 1) ok(geo.spots[i].r[1] <= geo.spots[i + 1].r[0] + 0.5, 'no overlap');
-    if (tag === 'phone') ok(geo.band[3] <= geo.bar, 'deep link scrolls the band fully above the bar');
-    ok(await page.evaluate(() => { const g = document.querySelector('#platform > .journey-guide'); if (!g || g.classList.contains('p14-guide-away')) return true; const a = g.getBoundingClientRect(); return [...document.querySelectorAll('.tm-band')].every((el) => { const r = el.getBoundingClientRect(); return !(a.left < r.right && a.right > r.left && a.top < r.bottom && a.bottom > r.top); }); }), 'floating 葫芦 never over the band');
+    await page.waitForTimeout(500);
+    ok(await page.evaluate(() => {
+      const r = document.querySelector('.tm-band').getBoundingClientRect();
+      const gs = [...document.querySelectorAll('[data-hulu-float], #platform > .journey-guide')];
+      const visibleOver = (el) => { const cs = getComputedStyle(el); if (cs.display === 'none' || Number(cs.opacity) < 0.05 || el.classList.contains('p14-guide-away')) return false; const a = el.getBoundingClientRect(); return a.width > 0 && a.left < r.right && a.right > r.left && a.top < r.bottom && a.bottom > r.top; };
+      const dust = document.querySelector('canvas.hulu-dust');
+      const dustShown = dust && Number(getComputedStyle(dust).opacity) > 0.05;
+      const anyOver = gs.some((g) => { const a = g.getBoundingClientRect(); return a.left < r.right && a.right > r.left && a.top < r.bottom && a.bottom > r.top; });
+      return !gs.some(visibleOver) && !(anyOver && dustShown);
+    }), 'floating 葫芦 and its sparkles never over the band');
+  };
+  for (const scene of ['dawn', 'night']) {
+    await go(`/space?today=1&scene=${scene}`);
+    ok(await page.locator('.day-note[data-sheet=rhythm]').evaluate((el) => !el.hidden), 'deep link opens the unified 今日运势');
+    await bandCheck(scene);
     await shot(`03-band-${scene}`, false);
   }
-  ok((await page.evaluate(() => location.hash)).startsWith('#/space'), 'deep link stays in 我的空间');
   await go('/today/table?tool=qian');
-  ok((await page.evaluate(() => location.hash)).startsWith('#/space?today=1&tool=qian'), 'old #/today/table opens the inline band');
+  ok((await page.evaluate(() => location.hash)).startsWith('#/space?today=1&tool=qian'), 'old #/today/table opens the unified view');
   ok(await page.locator('#p14-today [data-tool-panel=qian]').count() === 1, 'tool panel inline');
+  await page.locator('#p14-today [data-tool-panel]').scrollIntoViewIfNeeded();
+  await shot('02-tool-panel', false);
   const tools = [['qian', 'hold'], ['liuyao', 'fill'], ['shicao', 'cast'], ['jiaobei', 'hold'], ['meihua', 'today']];
   for (const [tool, how] of tools) {
     await clear();
@@ -76,13 +101,21 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
     }
     await page.waitForSelector(`#p14-today [data-result][data-tool=${tool}]`, { timeout: 6000 });
     ok((await page.evaluate(() => location.hash)).startsWith('#/space'), 'result renders inline, no navigation');
-    ok(await page.locator('#p14-today .tm-band + * , #p14-today .tm-band ~ [data-result]').count() >= 1, 'result below the band');
-    const t = await page.locator('#p14-today').innerText();
+    ok(await page.locator('.day-note[data-sheet=rhythm]').evaluate((el) => !el.hidden), 'still in the open 今日运势');
+    ok(await page.locator('#p14-today > .tm-band + [data-result]').count() === 1, 'result right under the band');
+    const order = await page.locator('.day-note').evaluate((n) => { const pos = (s) => { const e = n.querySelector(s); return e ? e.getBoundingClientRect().top : -1; }; return [pos('[data-result]'), pos('.fortune-template'), pos('[data-p14="hulu"]'), pos('.p14-after a[href="#/cards"]')]; });
+    ok(order.every((v) => v >= 0) && order[0] < order[1] && order[1] < order[2] && order[2] < order[3], 'result → 宜/不宜 → 问葫芦 → 看问事卡');
+    ok(await page.locator('.fortune-template').evaluate((d) => d.open), 'template shown after the draw');
+    const t = await page.locator('.day-note').innerText();
     ok(!BANNED.test(t), `gentle ${tool}`);
-    ok(t.includes('已存为问事卡'), 'saved card');
-    ok(await page.locator('#p14-today [data-p14="hulu"]').count() === 1 && await page.locator('#p14-today a[href="#/cards"]').count() === 1, '问葫芦 and 看问事卡 below');
+    ok(t.includes('已存为问事卡') && /示例 · 模板解读/.test(t), 'saved card; template still marked');
     await page.locator('#p14-today [data-result]').scrollIntoViewIfNeeded();
-    await shot(`04-result-${tool}`, false);
+    if (tool === 'qian') {
+      await page.evaluate(() => { const s = document.querySelector('#space-sheet'); const r = document.querySelector('[data-result]'); s.scrollTop = r.offsetTop - 40; });
+      await shot('04-result-qian', false);
+      await page.evaluate(() => { const s = document.querySelector('#space-sheet'); s.scrollTop = document.querySelector('.fortune-template').offsetTop - 30; });
+      await shot('04-result-qian-yi', false);
+    } else await shot(`04-result-${tool}`, false);
   }
   // Daily lock: the band shows a quiet done state, no second draw.
   await go('/space?today=1&done=1');
@@ -90,12 +123,12 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
   ok(await page.locator('#p14-today .tm-band .tm-spot').count() === 0, 'no second draw');
   ok(/今天的已经在这里了/.test(await page.locator('#p14-today .tm-band').innerText()), 'done copy');
   await shot('05-band-done', false);
-  await page.locator('#p14-today [data-p14="hulu"]').click();
-  await page.waitForSelector('#p14-today [data-hulu-text]');
-  await page.locator('#p14-today [data-hulu-reading]').scrollIntoViewIfNeeded();
+  await page.locator('[data-p14="hulu"]').click();
+  await page.waitForSelector('[data-hulu-text]');
+  await page.locator('[data-hulu-reading]').scrollIntoViewIfNeeded();
   await shot('06-hulu', false);
   await go('/space?today=1&again=1');
-  ok(await page.locator('#p14-today [data-hulu-text]').count() === 1, 'hulu kept');
+  ok(await page.locator('[data-hulu-text]').count() === 1, 'hulu kept');
   await go('/cards'); ok((await text()).includes('今日一抽'), 'cards list'); await shot('07-cards');
   await go('/ask');
   ok(await page.locator('#ask14-form').count() === 1, 'one-screen ask');
