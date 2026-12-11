@@ -69,7 +69,8 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
   // 2. 风水布局.
   await go('/fengshui');
   assert.match(await page.locator('h1').innerText(), /风水布局，趋吉避凶/);
-  assert.match(await page.locator('.top nav').first().textContent(), /风水布局，趋吉避凶/);
+  assert.doesNotMatch(await page.locator('.top > nav').first().textContent(), /风水布局/); // locked five-tab nav
+  assert.match(await page.locator('.mobile-menu nav').first().textContent(), /风水布局，趋吉避凶/); // still in the ☰ menu
   await page.locator('[data-dir="N"]').click();
   assert.match(await page.locator('.fs-advice h2').innerText(), /坎宅 · 东四宅/);
   assert.equal(await page.locator('[data-palace="N"]').getAttribute('data-star'), '5');

@@ -125,7 +125,11 @@ try {
     assert.ok(rest.x + rest.width > width - 90 && rest.y > (phone ? 844 : 900) * 0.45, `${width}: resting bottom-right`);
     const sign = page.locator('[data-feature="ritual"]');
     if (phone) await sign.tap();
-    else await sign.hover({ force: true });
+    else {
+      // Wide screens: the first-visit 今日运势 stage is modal over a dim; close it before reaching the sign behind it.
+      if (await page.locator('#space-sheet').waitFor({ state: 'visible', timeout: 4000 }).then(() => true, () => false)) { await page.locator('.space-sheet-close').click(); await page.locator('#space-sheet').waitFor({ state: 'hidden' }); await page.waitForTimeout(400); }
+      await sign.hover();
+    }
     await page.waitForTimeout(900);
     const after = await box(summary);
     assert.ok(Math.abs(after.x - rest.x) < 2 && Math.abs(after.y - rest.y) < 2, 'resting 葫芦 does not wander');

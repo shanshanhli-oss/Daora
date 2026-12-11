@@ -38,7 +38,7 @@ try {
       const rect = await page.locator('#space-sheet').boundingBox();
       const controls = await page.locator('.tiba:visible, .space-chips button:visible, .bottom-nav:visible').all();
       for (const control of controls) {
-        assert.ok(!overlaps(rect, await control.boundingBox()), `${width}: ${name} intersects ${await control.textContent()}`);
+        assert.ok(!overlaps(rect, await control.boundingBox()) || await control.evaluate((el) => { /* wide screens: the 今日运势 stage is a modal over a dim; what it overlaps must be covered, not reachable */ const behindStage = (el) => {   if (!matchMedia('(min-width: 701px)').matches) return false;   const r = el.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);   return !!top && !el.contains(top) && (top.matches('.space-stage') || !!top.closest('#space-sheet')); }; return behindStage(el); }), `${width}: ${name} intersects ${await control.textContent()}`);
       }
     };
 
@@ -70,7 +70,7 @@ try {
     await page.locator('a.birth-chart').click();
     await page.locator('.day-note[data-day=good]').waitFor();
     await assertSheet('rhythm');
-    assert.match(await page.locator('.space-element').innerText(), /金.*示例数据/s);
+    assert.match(await page.locator('.space-element').textContent(), /金.*示例数据/s); // (steps away behind the wide-screen stage)
     await page.locator('.willow-bloom').evaluate((svg) =>
       Promise.all(svg.getAnimations({ subtree: true }).map((animation) => animation.ready.then(() => {
         animation.pause();
@@ -150,7 +150,12 @@ try {
     const sign = page.locator('[data-feature=ritual]');
     const resting = await page.locator('.space-guide summary').boundingBox();
     if (width === 390) await sign.tap();
-    else await sign.hover({ force: true }); // the wide-screen stage opens over the sign, so skip the covered-by check
+    else {
+      // Wide screens: hovering 今日仪式 only explains it; the modal stage opens on a click.
+      await sign.hover(); await page.waitForTimeout(300);
+      assert.ok(await page.locator('#space-sheet').isHidden(), `${width}: hover does not pop the stage`);
+      await sign.click();
+    }
     // Pass 14d: 今日仪式 in the art opens the one 今日运势 (台面 first).
     await assertSheet('rhythm');
     await page.waitForTimeout(840);

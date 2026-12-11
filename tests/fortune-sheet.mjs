@@ -27,13 +27,13 @@ async function freezeEffect(effect) {
 }
 
 async function checkGold(page, effect) {
-  // The wide-screen 今日运势 stage is centred over the sky; look at the effect itself, not at what stands in front of it.
-  await page.evaluate(() => { const sh = document.querySelector('#space-sheet'); if (sh) sh.style.visibility = 'hidden'; });
+  // The wide-screen 今日运势 stage (and its dim) sits in front of the sky; look at the effect itself, not at what stands in front of it.
+  await page.evaluate(() => { const sh = document.querySelector('#space-sheet'); if (sh) sh.style.visibility = 'hidden'; const st = document.createElement('style'); st.id = 'no-dim'; st.textContent = '.space-stage::after{display:none!important}'; document.head.append(st); });
   const before = await effect.screenshot();
   await effect.evaluate((svg) => { svg.style.opacity = '0'; });
   const after = await effect.screenshot();
   await effect.evaluate((svg) => { svg.style.opacity = ''; });
-  await page.evaluate(() => { const sh = document.querySelector('#space-sheet'); if (sh) sh.style.visibility = ''; });
+  await page.evaluate(() => { const sh = document.querySelector('#space-sheet'); if (sh) sh.style.visibility = ''; document.getElementById('no-dim')?.remove(); });
   const count = await page.evaluate(async (screenshots) => {
     const [lit, dark] = await Promise.all(screenshots.map(async (source) => {
       const img = new Image();
@@ -168,7 +168,7 @@ try {
           const box = await control.boundingBox();
           if (!box) continue;
           assert.ok(panel.x + panel.width <= box.x + 1 || box.x + box.width <= panel.x + 1 ||
-            panel.y + panel.height <= box.y + 1 || box.y + box.height <= panel.y + 1,
+            panel.y + panel.height <= box.y + 1 || box.y + box.height <= panel.y + 1 || await control.evaluate((el) => { /* wide screens: the 今日运势 stage is a modal over a dim; what it overlaps must be covered, not reachable */ const behindStage = (el) => {   if (!matchMedia('(min-width: 701px)').matches) return false;   const r = el.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);   return !!top && !el.contains(top) && (top.matches('.space-stage') || !!top.closest('#space-sheet')); }; return behindStage(el); }),
           `${width}px ${lang} ${day}: sheet intersects ${await control.innerText()}`);
         }
         const note = sheet.locator('.day-note');

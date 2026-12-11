@@ -829,7 +829,7 @@ export function render(s) {
   ${brief ? `<details class="top-menu"><summary aria-label="${tr('更多选项', 'More options')}">${icon(Ellipsis)}</summary><div>${link(s, 'hub', tr('师傅连线中枢', 'Master Connect'))}${link(s, 'precall', tr('咨询前测试', 'Pre-call check'))}</div></details>` : ''}</div></header>`;
   const visualLanguage = english ? 'en' : 'zh-Hans';
   const platformPath = `platform.html?lang=${visualLanguage}`;
-  const navLinks = journeyNavLinks(journeyNav, '/masters', (_key, zh, en) => tr(zh, en), platformPath);
+  const navLinks = journeyNavLinks(journeyNav.slice(0, 5), '/masters', (_key, zh, en) => tr(zh, en), platformPath);
   const realmLabel = tr('境界图', 'Realm map');
   const journeyBack = `<div class="journey-wayfinding"><a href="${platformPath}#/space">← ${tr('回到我的空间', 'Back to My Space')}</a>
     ${s.route === 'hub' ? `<details class="hub-realm"><summary>${realmLabel}${realmDiagram}</summary>

@@ -31,6 +31,7 @@ for (const [w, h] of SIZES) {
       return { ovf: document.documentElement.scrollWidth - innerWidth, barShown, barTop, wide };
     });
     ok(g.ovf <= 0, `${tag}: no horizontal overflow (${g.ovf}px; ${g.wide})`);
+    if (w >= 701) ok(await page.locator('.top > nav > a').evaluateAll((els) => els.map((e) => e.getAttribute('href')).join(' ')) === '#/space #/ask #/chart #/masters #/me', `${tag}: top nav is exactly 空间·问·命盘·师傅·我的`);
     if (route !== '/space') {
       // Scrolled to the end, the last piece of content must sit above the bar.
       await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await page.waitForTimeout(150);
@@ -53,6 +54,15 @@ for (const [w, h] of SIZES) {
       ok(geo.text === '' && !geo.under, `${tag}: no text on or under the image`);
       if (w >= 744) ok((geo.band[3] - geo.band[2]) / geo.vh >= (w <= 820 && h > w ? 0.4 : 0.48), `${tag}: band is big (${Math.round((geo.band[3] - geo.band[2]) / geo.vh * 100)}% of the height)`);
       ok(geo.spots.length === 5, `${tag}: five hit areas`);
+      if (w >= 744) {
+        const stage = await page.evaluate(() => {
+          const hidden = [...document.querySelectorAll('.space-draw, .space-rhythm, .space-element, .space-title')].every((e) => getComputedStyle(e).visibility === 'hidden' || getComputedStyle(e).display === 'none');
+          const covered = [...document.querySelectorAll('.tiba')].every((el) => { const r = el.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, Math.min(innerHeight - 1, r.top + r.height / 2)); return !t || !el.contains(t); });
+          return { hidden, covered, dim: getComputedStyle(document.querySelector('.space-stage'), '::after').content !== 'none' };
+        });
+        ok(stage.dim && stage.covered, `${tag}: stage is modal over a dim (scrolls behind it can't be reached)`);
+        ok(stage.hidden, `${tag}: bottom-left widgets and 留白 label step away while the stage is open`);
+      }
       for (const s of geo.spots) {
         ok(s.r[0] >= geo.band[0] - 0.5 && s.r[1] <= geo.band[1] + 0.5 && s.r[2] >= geo.band[2] - 0.5 && s.r[3] <= geo.band[3] + 0.5, `${tag}: ${s.id} area inside the image`);
         ok(s.r[0] >= 0 && s.r[1] <= geo.vw && s.r[2] >= 0 && s.r[3] <= geo.vh, `${tag}: ${s.id} area inside the viewport`);
@@ -67,6 +77,12 @@ for (const [w, h] of SIZES) {
     const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     assert.deepEqual(scan.violations.filter(({ impact }) => ['critical', 'serious'].includes(impact)).map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target).slice(0, 3) })), [], tag);
     checks += 1;
+  }
+  if (w >= 744 && (!only || only.includes('/space'))) {
+    await page.goto(`${base}?lang=zh-Hans&d=${w}#/space?today=1&scene=dawn`); await page.reload(); await page.waitForSelector('.tm-band img'); await page.waitForTimeout(600);
+    await page.mouse.click(8, h - 8);
+    await page.waitForTimeout(400);
+    ok(await page.locator('#space-sheet').isHidden(), `${w}×${h}: a click on the dim closes the stage`);
   }
   // Orientation change / live resize: the band stays whole with no jump.
   if (!only || only.includes('/space')) {

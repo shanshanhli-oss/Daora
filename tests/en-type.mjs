@@ -86,7 +86,7 @@ try {
       if (entries.includes(route)) {
         if (width > 800) {
           const navLinks = await boxes(page, '.top > nav > a');
-          assert.equal(navLinks.length, 8, label);
+          assert.equal(navLinks.length, 5, label); // locked: 空间·问·命盘·师傅·我的
           assert.ok(navLinks.every(({ top }) => Math.abs(top - navLinks[0].top) < 1), `${label}: navigation wraps`);
         }
         const parts = await boxes(page, entryParts);
@@ -107,8 +107,8 @@ try {
         }
         await page.locator('.tiba').first().click();
         const [sheet] = await boxes(page, '#space-sheet');
-        const stillShown = await boxes(page, '.tiba'); // wide screens hide the scrolls behind the centred 今日运势 stage
-        assert.ok(sheet && stillShown.every((feature) => !intersects(feature, sheet)), `${label}: sheet overlaps feature labels`);
+        const reachable = await page.locator('.tiba').evaluateAll((els) => { /* wide screens: the 今日运势 stage is a modal over a dim; what it overlaps must be covered, not reachable */ const behindStage = (el) => {   if (!matchMedia('(min-width: 701px)').matches) return false;   const r = el.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);   return !!top && !el.contains(top) && (top.matches('.space-stage') || !!top.closest('#space-sheet')); }; return els.filter((el) => !behindStage(el)).map((el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, x: r.x, y: r.y, width: r.width, height: r.height, label: el.textContent.trim() }; }); });
+        assert.ok(sheet && features.filter((f) => reachable.some((r) => r.label === f.label)).every((feature) => !intersects(feature, sheet)), `${label}: sheet overlaps feature labels`);
         await page.locator('.space-sheet-close').click();
         await page.evaluate(() => { location.hash = '/space?tour=1'; });
         await page.locator('dialog[data-tour][open] article').waitFor();

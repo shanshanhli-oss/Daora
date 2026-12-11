@@ -228,6 +228,26 @@ export function installP14(rerender) {
     for (const type of ['pointerup', 'pointercancel', 'pointerleave']) spot.addEventListener(type, end, { once: true });
   });
   document.addEventListener('contextmenu', (event) => { if (event.target.closest('.tm-band')) event.preventDefault(); });
+  // Wide screens: the stage hides the bottom-left widgets, so a trigger that just opened it can't keep focus — move focus into the stage
+  // (its close button), and let Escape close it from anywhere on the page.
+  const openStage = () => matchMedia('(min-width: 701px)').matches && document.querySelector('#space-sheet[data-active="rhythm"]:not([hidden])');
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest?.('[aria-controls="space-sheet"]')) return;
+    setTimeout(() => {
+      const stage = openStage(); const active = document.activeElement;
+      if (stage && (!active || active === document.body || getComputedStyle(active).visibility === 'hidden')) stage.querySelector('.space-sheet-close')?.focus({ preventScroll: true });
+    }, 60);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+    const stage = openStage();
+    if (stage && !document.querySelector('#platform')?.contains(event.target)) stage.querySelector('.space-sheet-close')?.click();
+  });
+  // Wide screens: the 今日运势 stage is modal; a click on the dimmed backdrop (the stage itself, outside the sheet) closes it.
+  document.addEventListener('click', (event) => {
+    if (!event.target.matches?.('.space-stage') || !matchMedia('(min-width: 701px)').matches) return;
+    document.querySelector('#space-sheet[data-active="rhythm"]:not([hidden]) .space-sheet-close')?.click();
+  });
   document.addEventListener('keydown', (event) => { const b = event.target.closest?.('[data-p14="hold"]'); if (b && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); cast(b.dataset.tool); } });
   document.addEventListener('input', (event) => { if (event.target.id === 'ask14-q') { askDraft.question = event.target.value; } });
   document.addEventListener('change', (event) => {

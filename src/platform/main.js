@@ -219,11 +219,12 @@ function chrome(path) {
   const bottom = journeyNavLinks(journeyNav.slice(0, 5), path, localize, '', true);
   const extra = journeyNavLinks(journeyNav.slice(5), path, localize);
   const links = journeyNavLinks(journeyNav, path, localize);
+  const tabs = journeyNavLinks(journeyNav.slice(0, 5), path, localize); // locked: 空间·问·命盘·师傅·我的
   const arrival = ['/', '/transition', '/welcome', '/birth'].includes(path);
   const current = journeyNav.find(([href]) => path === href || path.startsWith(href + '/'));
   return `<a class="skip-link" href="#main" data-action="main">${tr('跳到内容', 'Skip to content')}</a>
     <header class="top"><a class="brand" href="#/"><i aria-hidden="true">道</i> DAORA</a>
-    <nav aria-label="${tr('主导航', 'Main navigation')}">${links}</nav>
+    <nav aria-label="${tr('主导航', 'Main navigation')}">${tabs}</nav>
     ${current ? `<span class="mobile-current">${localize(...current.slice(1, 4))}</span>` : ''}
     ${arrival ? '' : `<details class="mobile-menu"><summary aria-label="${tr('菜单', 'Menu')}">☰</summary><nav aria-label="${tr('移动导航', 'Mobile navigation')}">${links}</nav></details>`}
     <button class="journey-language" data-action="language">${arrival ? tr('中 / EN', 'EN / 中') : tr('EN', '中文')}</button></header>
@@ -1384,6 +1385,8 @@ root.addEventListener('pointerover', (event) => {
   // If a sheet has just closed under the cursor, this pointerover is not a real hover.
   if (target.matches('.tiba')) {
     if (event.relatedTarget?.closest('#space-sheet')) return;
+    // Wide screens: 今日仪式 opens the modal 今日运势 stage, so it waits for a click; a passing cursor must not pop a modal.
+    if (target.dataset.feature === 'ritual' && matchMedia('(min-width: 701px)').matches) { explain(target); return; }
     openFeature(target);
   }
   explain(target);
