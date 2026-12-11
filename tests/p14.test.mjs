@@ -123,7 +123,7 @@ test('删除 clears every DAORA key, including others’ profiles and question c
   for (const key of ['daora-profiles', 'daora-question-cards', 'daora-session-profile']) assert.ok(DAORA_KEYS.includes(key));
 });
 
-test('台面 v4 tap areas are at least 44px and never overlap', async () => {
+test('台面 v5 phone-still tap areas are at least 44px and never overlap', async () => {
   const { hitAreas, sceneTime } = await import('../src/p14/hitboxes.js');
   const areas = hitAreas();
   assert.equal(areas.length, 5);
@@ -135,17 +135,28 @@ test('台面 v4 tap areas are at least 44px and never overlap', async () => {
   assert.equal(sceneTime(new Date(2026, 0, 1, 12, 0), 'night'), 'night');
 });
 
-test('inline band crop: tap areas recomputed for the crop, ≥44px, no overlap, labels have room', async () => {
-  const { bandLayout, BAND } = await import('../src/p14/hitboxes.js');
-  const { aspect, image, areas } = bandLayout();
-  const bandH = 844 * (BAND.bottom - BAND.top) / 100;
-  assert.equal(aspect, `390 / ${bandH.toFixed(1)}`);
-  assert.ok(Math.abs(image.top + BAND.top / (BAND.bottom - BAND.top) * 100) < 1e-9);
-  areas.forEach((a) => { assert.ok(a.width / 100 * 390 >= 43.9); assert.ok(a.height / 100 * bandH >= 43.9); assert.ok(a.top >= 0 && a.top + a.height <= 92); });
-  for (let i = 0; i < 4; i += 1) assert.ok(areas[i].left + areas[i].width <= areas[i + 1].left + 1e-9);
-  // 铜钱 keeps its place: full-image centre y 65.03 % → band (65.03 − 44)/33.
-  const coins = areas.find((a) => a.id === 'tongqian');
-  assert.ok(Math.abs((coins.top + coins.height / 2) - ((62.75 + 4.56 / 2 - BAND.top) / (BAND.bottom - BAND.top)) * 100) < 1e-6);
+test('v5 band: tap areas ≥44px at the narrowest phone band, inside the band, no overlap, padded around each item', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { bandAreas, withTools } = await import('../src/p14/hitboxes.js');
+  for (const time of ['dawn', 'night']) {
+    const raw = JSON.parse(readFileSync(new URL(`../src/p14/assets/taimian-v5-${time}-band-hitboxes.json`, import.meta.url)));
+    const boxes = withTools(raw);
+    assert.deepEqual(boxes.map((b) => b.tool), ['qian', 'liuyao', 'liuyao', 'shicao', 'jiaobei']);
+    const { trimSides } = await import('../src/p14/hitboxes.js');
+    const side = 8; const shownW = 1170 * (1 - 2 * side / 100);
+    const width = 340; const height = width * 700 / shownW;
+    const trimmed = trimSides(boxes, side);
+    trimmed.forEach((b) => assert.ok(b.x >= 5 && b.x + b.w <= 95, `${b.id} keeps a clear margin after the side trim`));
+    const areas = bandAreas(trimmed, [shownW, 700], width);
+    assert.equal(areas.length, 5);
+    areas.forEach((a, k) => {
+      assert.ok(a.width / 100 * width >= 43.9 && a.height / 100 * height >= 43.9, `${a.id} ≥44px`);
+      assert.ok(a.left >= 0 && a.top >= 0 && a.left + a.width <= 100 + 1e-9 && a.top + a.height <= 100 + 1e-9, `${a.id} inside`);
+      const b = trimmed[k]; // the area still covers the drawn item
+      assert.ok(a.left <= b.x + 1e-9 && a.left + a.width >= b.x + b.w - 1e-9 && a.top <= b.y + 1e-9 && a.top + a.height >= b.y + b.h - 1e-9, `${a.id} covers its item`);
+    });
+    for (let i = 0; i < 4; i += 1) assert.ok(areas[i].left + areas[i].width <= areas[i + 1].left + 1e-9);
+  }
 });
 
 test('一事一问 order: built methods first, 即将推出 after, 师傅 last; unbuilt never recommended', async () => {

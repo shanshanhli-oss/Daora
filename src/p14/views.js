@@ -3,8 +3,8 @@ import './p14.css';
 import { html, tr } from '../platform/format.js';
 import { coloured, phase } from '../platform/chart.js';
 import { GENERATES, CONTROLS, STEM_ELEMENT, TRIGRAMS, hexagramFromLines } from '../divination/core.js';
-import { TAIMIAN, hitAreas, sceneTime } from './scene.js';
-import { bandLayout } from './hitboxes.js';
+import { bandAreas, trimSides } from './hitboxes.js';
+import { BAND_ART } from './art.js';
 import { methodOrder } from './recommend.js';
 import { LUZU_SAMPLE, LUZU_SOURCE, GRADES } from './luzu-sample.js';
 import { JIAOBEI } from './casting.js';
@@ -151,14 +151,14 @@ export function meihuaAskPage(card, fig) {
     <div class="actions"><a class="button" href="#/cards">${tr('看问事卡', 'Question cards')}</a><a class="quiet" href="#/masters">${tr('带去问师傅', 'Take it to a practitioner')}</a></div></main>`;
 }
 
-/** The 台面 band: the art cropped to the tabletop, tap areas recomputed for the crop, labels inside. */
+/** The 台面 band: the whole art width, only the objects are tappable (no visible labels); a quiet done state once drawn. */
 export function tableBand({ time, draw, tool, summary = '' }) {
-  const { aspect, image, areas } = bandLayout();
-  const img = TAIMIAN.images[time];
-  const spots = areas.map(({ id, tool: t, label, left, top, width, height }) =>
-    `<button class="tm-spot" data-p14="tool" data-tool="${t}" data-spot="${id}" style="left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;width:${width.toFixed(2)}%;height:${height.toFixed(2)}%" aria-pressed="${tool === t}"${draw ? ' disabled' : ''}><span>${tr(...label)}</span></button>`).join('');
-  return `<div class="tm-band" data-time="${time}" data-art="${TAIMIAN.version}" style="aspect-ratio:${aspect}"${draw ? ' data-drawn' : ''}>
-    <img src="${img}" srcset="${img} 390w, ${TAIMIAN.images2x[time]} 720w" sizes="(min-width: 600px) 600px, 100vw" alt="" decoding="async" loading="lazy" style="top:${image.top.toFixed(2)}%;height:${image.height.toFixed(2)}%">
+  const { images, size: [fullW, h], hotspots, version, side = 0 } = BAND_ART;
+  const w = Math.round(fullW * (1 - (2 * side) / 100));
+  const spots = bandAreas(trimSides(hotspots[time] || hotspots.dawn, side), [w, h]).map(({ id, tool: t, label, left, top, width, height }) =>
+    `<button type="button" class="tm-spot" data-p14="tool" data-tool="${t}" data-spot="${id}" style="left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;width:${width.toFixed(2)}%;height:${height.toFixed(2)}%" aria-label="${tr(...label)}" aria-pressed="${tool === t}" data-tip="${tr(...label)}"></button>`).join('');
+  return `<div class="tm-band" data-time="${time}" data-art="${version}" style="aspect-ratio:${w} / ${h}"${draw ? ' data-drawn' : ''} role="group" aria-label="${tr('台面：轻触一样，抽今天的一次', 'The table: tap one to draw today’s one')}">
+    <img src="${images[time]}" width="${fullW}" height="${h}" alt="" decoding="async">
     ${draw ? `<div class="tm-done-note" data-done><strong>${tr('今天的已经在这里了', 'Today’s is already here')}</strong><span>${html(summary)}</span><small>${tr('明天早上，台面会重新摆好。', 'The table is set again tomorrow morning.')}</small></div>` : spots}</div>`;
 }
 
@@ -200,15 +200,12 @@ export function resultAfter(record, { huluLeft }) {
 export function todayParts({ todayStem, todayGz, selfStem, draw, tool, time, revealed, isExample, plainFor, huluLeft }) {
   const rel = dayRelation(todayStem, selfStem);
   const summary = draw ? `${toolName(draw.tool)} · ${resultBody(draw, { plainFor }).title}` : '';
-  const chips = TAIMIAN.hotspots.map(({ id, tool: t, label }) => `<button class="p14-chip-btn" data-p14="tool" data-tool="${t}" data-chip="${id}" aria-pressed="${tool === t}">${tr(...label)}</button>`).join('');
   const relLine = `<p class="p14-today-rel"><span>${stemC(todayStem)}<small>${tr('今日', 'Today')}${todayGz ? ' ' + html(todayGz) : ''}</small></span> <b>${rel?.word ?? ''}</b> ${selfStem ? `<span>${stemC(selfStem)}<small>${tr('你的日主', 'Your day master')}${isExample ? tr(' · 示例', ' · example') : ''}</small></span>` : ''}
       <span class="p14-rel-line">${rel ? rel.line.replace(/（.*?）/, '') : ''} ${tr('只是一个视角，今天怎么过，还在你自己。', 'Just one view; how today goes is up to you.')}</span></p>`;
   const top = `<div id="p14-today" class="p14-today${draw ? ' is-drawn' : ''}">
     ${tableBand({ time, draw, tool, summary })}
-    ${draw ? resultInline(draw, { plainFor, cardId: draw.cardId })
-    : `<p class="tm-hint">${tr('轻触台面上的一样，抽今天的一次', 'Tap one of the five to draw today’s one')}</p>
-      <div class="tm-chips" role="group" aria-label="${tr('台面上的五样', 'The five tools')}">${chips}<button class="p14-chip-btn" data-p14="meihua-today">${tr('起一卦', 'Cast one')}</button></div>
-      ${tool ? toolPanel(tool, revealed) : ''}`}
+    ${draw ? resultInline(draw, { plainFor, cardId: draw.cardId }) : tool ? toolPanel(tool, revealed) : ''}
   </div>`;
-  return { top, after: draw ? resultAfter(draw, { huluLeft }) + relLine : relLine, drawn: Boolean(draw) };
+  const titleExtra = draw ? '' : `<button type="button" class="p14-cast-one quiet" data-p14="meihua-today">${tr('或起一卦', 'or cast one')}</button>`;
+  return { top, after: draw ? resultAfter(draw, { huluLeft }) + relLine : relLine, drawn: Boolean(draw), titleExtra };
 }

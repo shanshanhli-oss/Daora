@@ -218,6 +218,16 @@ export function installP14(rerender) {
     else if (act === 'reminder-toggle') toggleReminder(el);
   });
   document.addEventListener('pointerdown', (event) => { const b = event.target.closest('[data-p14="hold"]'); if (b) { event.preventDefault(); holdStart(b); } });
+  // The band objects: a soft glow while pressed; a tiny name tip on long-press (hover shows it on desktop via CSS).
+  document.addEventListener('pointerdown', (event) => {
+    const spot = event.target.closest('.tm-band .tm-spot');
+    if (!spot) return;
+    spot.classList.add('is-pressed');
+    const tip = setTimeout(() => spot.classList.add('show-tip'), 450);
+    const end = () => { clearTimeout(tip); spot.classList.remove('is-pressed'); setTimeout(() => spot.classList.remove('show-tip'), 900); };
+    for (const type of ['pointerup', 'pointercancel', 'pointerleave']) spot.addEventListener(type, end, { once: true });
+  });
+  document.addEventListener('contextmenu', (event) => { if (event.target.closest('.tm-band')) event.preventDefault(); });
   document.addEventListener('keydown', (event) => { const b = event.target.closest?.('[data-p14="hold"]'); if (b && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); cast(b.dataset.tool); } });
   document.addEventListener('input', (event) => { if (event.target.id === 'ask14-q') { askDraft.question = event.target.value; } });
   document.addEventListener('change', (event) => {

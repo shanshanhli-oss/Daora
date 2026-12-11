@@ -83,7 +83,7 @@ export function fortuneSheet(day, rhythm, isExample, today = null) {
     ${today.after}`
     : `<p class="fortune-source">${source}</p>${template}`;
   return `<section class="space-note day-note" data-sheet="rhythm" data-day="${day}" aria-labelledby="fortune-title" hidden>
-    <h2 id="fortune-title">${day === 'low' ? '<span class="fortune-reminder" aria-hidden="true">！</span>' : ''}${today ? tr('今日运势', 'Today’s fortune') : tr(...reading.title)}</h2>
+    ${today ? '<div class="p14-title-row">' : ''}<h2 id="fortune-title">${day === 'low' ? '<span class="fortune-reminder" aria-hidden="true">！</span>' : ''}${today ? tr('今日运势', 'Today’s fortune') : tr(...reading.title)}</h2>${today ? `${today.titleExtra ?? ''}</div>` : ''}
     ${body}
     <footer class="day-footer">
       <a class="button primary" href="#/${day === 'good' ? 'ask' : 'ritual'}">${day === 'good' ? tr('问一件事', 'Ask one question') : tr('今日仪式', 'Today’s ritual')} →</a>

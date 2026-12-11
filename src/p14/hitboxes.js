@@ -1,11 +1,17 @@
 /** Pure 台面 geometry (no image imports), so Node unit tests can check it. */
+/** v5 phone still (390×844) hitboxes, % of the image — Design's taimian-v5-{dawn,night}-hitboxes.json (same for both). */
 export const HOTSPOTS = [
-    { id: 'qiantong', tool: 'qian', label: ['签筒', 'Lot tube'], x: 1.74, y: 52.9, w: 15.97, h: 14.89 },
-    { id: 'guijia', tool: 'liuyao', label: ['龟甲', 'Shell'], x: 20.75, y: 61.79, w: 16.94, h: 5.52 },
-    { id: 'tongqian', tool: 'liuyao', label: ['铜钱', 'Coins'], x: 40.8, y: 62.75, w: 16.25, h: 4.56 },
-    { id: 'shicao', tool: 'shicao', label: ['蓍草', 'Yarrow'], x: 60.16, y: 63.39, w: 16.94, h: 3.91 },
-    { id: 'jiaobei', tool: 'jiaobei', label: ['筊杯', 'Moon blocks'], x: 80.21, y: 61.85, w: 17.93, h: 5.29 },
+    { id: 'qiantong', tool: 'qian', label: ['签筒', 'Lot tube'], x: 8.97, y: 55.45, w: 12.56, h: 12.2 },
+    { id: 'guijia', tool: 'liuyao', label: ['龟甲', 'Shell'], x: 25.13, y: 62.8, w: 13.85, h: 4.38 },
+    { id: 'tongqian', tool: 'liuyao', label: ['铜钱', 'Coins'], x: 42.56, y: 63.63, w: 13.08, h: 3.55 },
+    { id: 'shicao', tool: 'shicao', label: ['蓍草', 'Yarrow'], x: 59.23, y: 64.1, w: 13.85, h: 3.08 },
+    { id: 'jiaobei', tool: 'jiaobei', label: ['筊杯', 'Moon blocks'], x: 76.67, y: 62.8, w: 14.62, h: 4.27 },
   ];
+const BY_ID = Object.fromEntries(HOTSPOTS.map((s) => [s.id, s]));
+/** Design's hitbox JSON ({id,label,x,y,w,h}) → hotspots with the tool and both-language labels. */
+export function withTools(list) {
+  return list.map(({ id, x, y, w, h }) => ({ id, tool: BY_ID[id].tool, label: BY_ID[id].label, x, y, w, h }));
+}
 export const SIZE = [390, 844];
 
 /**
@@ -37,17 +43,16 @@ export function sceneTime(now = new Date(), force = '') {
   return h >= 6 && h < 18 ? 'dawn' : 'night';
 }
 
-/**
- * The inline band in 我的空间: the art cropped to the tabletop and the five items, with a little cloud above.
- * top/bottom are % of the full image height (the five items span 52.9–67.8 %, labels sit just below them).
- */
-export const BAND = { top: 42, bottom: 75 };
+/** Tap areas for a band image of `size` px shown at `displayWidth` px: each ≥ `min` px (padded around the item), overlaps split at midpoints.
+ * 340 px is the narrowest band in the phone sheet, so every area is ≥ 44 px wherever it is shown. */
+export function bandAreas(hotspots, [w, h], displayWidth = 340, min = 44) {
+  const scale = displayWidth / w;
+  return hitAreas(hotspots, [w * scale, h * scale], min);
+}
 
-/** Where the full image sits inside the band (in % of the band), and the tap areas recomputed for the crop. */
-export function bandLayout(crop = BAND, hotspots = HOTSPOTS, [w, h] = SIZE, min = 44) {
-  const span = crop.bottom - crop.top;
-  const bandH = (h * span) / 100;
-  const image = { top: (-crop.top / span) * 100, height: (100 / span) * 100 };
-  const inBand = hotspots.map((s) => ({ ...s, y: ((s.y - crop.top) / span) * 100, h: (s.h / span) * 100 }));
-  return { aspect: `${w} / ${bandH.toFixed(1)}`, image, areas: hitAreas(inBand, [w, bandH], min) };
+/** Trim `side` % of plain sky/table off each side of a band image so the band can be taller; hitboxes re-expressed in % of what shows.
+ * The v5 items span 13.9–86.2 % of the width, so an 8 % trim still leaves ≈ 6 % clear margin beside the 签筒 and the 筊杯. */
+export function trimSides(hotspots, side = 0) {
+  const keep = 100 - 2 * side;
+  return hotspots.map((s) => ({ ...s, x: ((s.x - side) / keep) * 100, w: (s.w / keep) * 100 }));
 }

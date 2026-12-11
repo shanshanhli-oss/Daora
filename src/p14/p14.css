@@ -13,8 +13,6 @@
 .p14-table-title{font-size:1.25rem;text-align:center;margin:8px 0}
 
 .tm-spot{position:absolute;min-width:44px;min-height:44px;border:0;background:transparent;border-radius:12px;cursor:pointer;padding:0}
-.tm-spot span{position:absolute;left:50%;bottom:-1.6em;transform:translateX(-50%);font-size:.75rem;color:#fff8e8;text-shadow:0 1px 3px #000;white-space:nowrap}
-.tm-spot:hover,.tm-spot:focus-visible{outline:2px solid rgba(245,166,35,.85);background:rgba(255,240,200,.12)}
 [data-drawn] .tm-scene{filter:saturate(.6) brightness(.8)}
 .tm-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 12px}
 .p14-chip-btn,.p14-chips button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #c9bfa8;background:#faf6ec;color:#2b2620}
@@ -60,9 +58,8 @@
 /* 我的空间 · 今日运势 inline: the 台面 as a compact horizontal band (tabletop + five items, a little cloud above). */
 .p14-today-card{padding:16px 16px 18px}
 .p14-today-head{margin-bottom:10px}.p14-today-head h2{margin:0;font-size:1.15rem;letter-spacing:.08em}
-.tm-band{position:relative;width:calc(100% + 32px);margin:0 -16px;overflow:hidden;background:#15120f;max-height:36svh}
-.tm-band img{position:absolute;left:0;width:100%;object-fit:cover;pointer-events:none}
-.tm-band .tm-spot span{bottom:auto;top:calc(100% + 2px);font-size:.78rem}
+.tm-band{position:relative;width:calc(100% + 32px);margin:0 -16px;overflow:hidden;background:#15120f;border-radius:10px}
+.tm-band img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;pointer-events:none;user-select:none;-webkit-user-select:none}
 .tm-band[data-drawn] img{filter:saturate(.55) brightness(.62)}
 .tm-done-note{position:absolute;inset:auto 12px 12px;display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:rgba(20,18,15,.72);color:#f5efe2}
 .tm-done-note span{color:#F5A623}.tm-done-note small{color:#e6dcc8}
@@ -85,8 +82,8 @@
 
 /* Unified 今日运势 in the 我的空间 sheet: band first under the title. */
 #space-sheet .day-note #fortune-title{margin:0 44px 10px 0;font-size:1.2rem;letter-spacing:.08em}
-#space-sheet .day-note .tm-band{width:calc(100% + 44px);margin:0 -22px}
-.tm-band .tm-spot span{left:50%;transform:translateX(-50%);padding:0 6px;border-radius:999px;background:rgba(12,10,8,.55);line-height:1.5}
+#space-sheet .day-note .tm-band{width:calc(100% + 44px);margin:0 -22px;max-height:calc(54svh - 152px)}
+@media (min-width:551px){#space-sheet .day-note .tm-band{max-height:none}}
 .p14-today .tm-hint{margin:10px 0 6px;font-size:.88rem;color:#e6dcc8}
 .p14-today .tm-chips{margin:0;gap:6px;justify-content:flex-start}
 .fortune-template{margin:14px 0 0;border-top:1px solid #d4af6e33;padding-top:10px}
@@ -95,3 +92,17 @@
 .p14-after{margin-top:14px;display:grid;gap:10px}
 .p14-after .p14-hulu{border:1px solid #d4af6e33;border-radius:12px;padding:12px}
 .p14-hulu-away .hulu-dust{opacity:0!important;transition:opacity .2s}
+
+/* Pass 14e: the image is the interface. No visible labels; the objects glow softly on press / hover; a tiny tip on hover or long-press. */
+.tm-band .tm-spot{background:transparent;border:0;border-radius:18px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background .18s ease,box-shadow .18s ease,transform .18s ease}
+.tm-band .tm-spot:is(:hover,.is-pressed,:active){background:radial-gradient(closest-side,rgba(255,214,140,.34),rgba(245,166,35,.12) 62%,transparent);box-shadow:0 0 22px 4px rgba(245,166,35,.28);transform:translateY(-2px)}
+.tm-band .tm-spot:focus-visible{outline:2px solid #F5A623;outline-offset:2px;box-shadow:0 0 0 5px rgba(20,18,15,.55)}
+.tm-band .tm-spot::after{content:attr(data-tip);position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);padding:2px 8px;border-radius:999px;background:rgba(12,10,8,.78);color:#f5efe2;font-size:.72rem;line-height:1.5;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+@media (hover:hover){.tm-band .tm-spot:hover::after{opacity:1}}
+.tm-band .tm-spot.show-tip::after{opacity:1}
+.tm-band .tm-spot[data-spot=qiantong]::after{left:0;transform:translate(0,-100%)}
+.tm-band .tm-spot[data-spot=jiaobei]::after{left:auto;right:0;transform:translate(0,-100%)}
+#space-sheet .p14-title-row{display:flex;align-items:center;gap:10px;margin:0 44px 10px 0;min-height:38px}
+#space-sheet .p14-title-row #fortune-title{margin:0}
+.p14-cast-one{font-size:.78rem;font-weight:400;letter-spacing:0;min-height:32px;min-width:44px;padding:0 10px;color:#e6dcc8;border:1px solid #d4af6e44;border-radius:999px;background:transparent}
+@media (prefers-reduced-motion:reduce){.tm-band .tm-spot{transition:none}.tm-band .tm-spot:is(:hover,.is-pressed,:active){transform:none}}

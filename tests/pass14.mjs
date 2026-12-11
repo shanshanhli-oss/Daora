@@ -1,4 +1,4 @@
-// Pass 14: 今日运势 card → 台面 (dawn/night, v4), five tools with a daily lock, 问事卡, 问葫芦, one-screen 一事一问, 5-tab nav.
+// Pass 14: 今日运势 card → 台面 (dawn/night, v5), five tools with a daily lock, 问事卡, 问葫芦, one-screen 一事一问, 5-tab nav.
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -30,9 +30,12 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
   ok(await page.locator('#fortune-title').count() === 1 && (await page.locator('#fortune-title').innerText()).includes('今日运势'), 'one 今日运势 title');
   ok(await page.locator('text=今日运势').evaluateAll((els) => els.filter((e) => e.offsetParent && /^今日运势$/.test(e.textContent.trim())).length) === 1, 'no second 今日运势 card');
   ok(await page.locator('.day-note[data-sheet=rhythm]').evaluate((el) => !el.hidden), 'opens on first visit');
-  ok(await page.locator('#fortune-title + #p14-today > .tm-band:first-child').count() === 1, 'band directly under the title');
+  ok(await page.locator('.p14-title-row:has(#fortune-title) + #p14-today > .tm-band:first-child').count() === 1, 'band directly under the title');
   ok(await page.locator('.fortune-template').evaluate((d) => !d.open), 'template folded before the draw');
-  ok((await page.locator('.day-note').innerText()).includes('轻触台面上的一样，抽今天的一次'), 'pre-draw line');
+  ok(!(await page.locator('.day-note').innerText()).includes('轻触台面上的一样'), 'no instruction line under the band');
+  ok(await page.locator('.tm-chips, .tm-hint, .tm-band .tm-spot span').count() === 0, 'no chip row, hint or label spans');
+  ok(await page.evaluate(() => { const band = document.querySelector('.tm-band'); const t = band.innerText.trim(); const after = band.parentElement.querySelector('.tm-band ~ *:not(details)'); return t === '' && (!after || !after.innerText.trim()); }), 'no visible text on or under the band');
+  ok(await page.locator('.p14-title-row .p14-cast-one').count() === 1, '起一卦 sits quietly in the title row');
   {
     const nav = await page.locator('.bottom-nav > a').evaluateAll((els) => els.map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.nav-symbol,.nav-shifu-hint').forEach((x) => x.remove()); return c.textContent.trim(); }));
     if (tag === 'phone') { assert.deepEqual(nav, ['空间', '问', '命盘', '师傅', '我的'], 'five tab nav'); checks += 1; }
@@ -48,23 +51,53 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
   if (tag === 'phone') {
     ok(first.scrollY === 0, 'no scrolling needed');
     ok(first.top >= 0 && first.bottom <= 844 && first.bottom <= first.barTop, `band fully visible in the first 844px, above the bar (${Math.round(first.top)}–${Math.round(first.bottom)})`);
-    ok(first.h <= 844 * 0.36 && first.h >= 200, `band height ${Math.round(first.h)}px`);
+    ok(first.h >= 240, `band is bigger: ${Math.round(first.h)}px`);
   }
   await shot('01-space-first-view', false);
   const bandCheck = async (scene) => {
-    ok(await page.locator(`.tm-band[data-time=${scene}][data-art=v4]`).count() === 1, scene);
+    ok(await page.locator(`.tm-band[data-time=${scene}][data-art=v5]`).count() === 1, scene);
     await page.waitForFunction(() => document.querySelector('.tm-band img')?.complete);
     const geo = await page.evaluate(() => {
       const bandR = document.querySelector('.tm-band').getBoundingClientRect();
-      const spots = [...document.querySelectorAll('.tm-band .tm-spot')].map((e) => { const r = e.getBoundingClientRect(); const l = e.querySelector('span').getBoundingClientRect(); return { r: [r.left, r.right, r.top, r.bottom, r.width, r.height], l: [l.left, l.right, l.top, l.bottom] }; });
-      return { band: [bandR.left, bandR.right, bandR.top, bandR.bottom], spots };
+      const spots = [...document.querySelectorAll('.tm-band .tm-spot')].map((e) => { const r = e.getBoundingClientRect(); const tip = getComputedStyle(e, '::after'); return { r: [r.left, r.right, r.top, r.bottom, r.width, r.height], label: e.getAttribute('aria-label'), tag: e.tagName, tab: e.tabIndex, tipHidden: Number(tip.opacity) === 0, text: e.textContent.trim() }; });
+      const img = document.querySelector('.tm-band img'); const ir = img.getBoundingClientRect(); const fit = getComputedStyle(img).objectFit;
+      return { band: [bandR.left, bandR.right, bandR.top, bandR.bottom], spots, img: [ir.left, ir.right, ir.width, img.naturalWidth / img.naturalHeight, ir.width / ir.height], fit, vw: innerWidth, vh: innerHeight };
     });
     ok(geo.spots.length === 5, 'five tools');
-    geo.spots.forEach(({ r, l }) => {
+    { // Only empty sky/table is trimmed: every drawn item (Design's v5 boxes) shows in full with a clear margin to the band edges.
+      const items = await page.evaluate(async () => {
+        const band = document.querySelector('.tm-band'); const r = band.getBoundingClientRect(); const img = band.querySelector('img');
+        const scale = Math.max(r.width / img.naturalWidth, r.height / img.naturalHeight); const dw = img.naturalWidth * scale; const dh = img.naturalHeight * scale;
+        const ox = r.left + (r.width - dw) / 2; const oy = r.top + (r.height - dh) / 2;
+        const boxes = await (await fetch(new URL(`/src/p14/assets/taimian-v5-${band.dataset.time}-band-hitboxes.json`, location.origin))).json().catch(() => null);
+        return boxes && boxes.map((b) => ({ id: b.id, l: ox + b.x / 100 * dw - r.left, rr: r.right - (ox + (b.x + b.w) / 100 * dw), t: oy + b.y / 100 * dh - r.top, bt: r.bottom - (oy + (b.y + b.h) / 100 * dh) }));
+      });
+      if (items) items.forEach((it) => ok(it.l >= 12 && it.rr >= 12 && it.t >= 0 && it.bt >= 0, `${it.id} fully shown with margin (${Math.round(Math.min(it.l, it.rr))}px)`));
+    }
+    const names = ['签筒', '龟甲', '铜钱', '蓍草', '筊杯'];
+    geo.spots.forEach(({ r, label, tag: el, tab, tipHidden, text }, i) => {
       if (tag === 'phone') ok(r[4] >= 43.5 && r[5] >= 43.5, 'tap ≥44px');
-      ok(l[0] >= geo.band[0] + 4 && l[1] <= geo.band[1] - 4 && l[3] <= geo.band[3] && l[2] >= geo.band[2], 'label inside the band, off the edges');
+      ok(r[0] >= geo.band[0] - 0.5 && r[1] <= geo.band[1] + 0.5 && r[2] >= geo.band[2] - 0.5 && r[3] <= geo.band[3] + 0.5, `${names[i]} hit area inside the band`);
+      ok(r[0] >= 0 && r[1] <= geo.vw && r[2] >= 0 && r[3] <= geo.vh, `${names[i]} hit area inside the viewport`);
+      ok(el === 'BUTTON' && tab === 0 && (label || '').includes(names[i]), `${names[i]} is a focusable button with its name`);
+      ok(text === '' && tipHidden, `${names[i]}: no visible label at rest`);
     });
     for (let i = 0; i < 4; i += 1) ok(geo.spots[i].r[1] <= geo.spots[i + 1].r[0] + 0.5, 'no overlap');
+    if (tag !== 'phone') {
+      await page.locator('.tm-spot[data-spot=tongqian]').hover(); await page.waitForTimeout(260);
+      ok(await page.locator('.tm-spot[data-spot=tongqian]').evaluate((e) => getComputedStyle(e).boxShadow !== 'none' && Number(getComputedStyle(e, '::after').opacity) > 0.9), 'hover: soft gold glow and a tiny tip');
+      await page.mouse.move(2, 2);
+    } else {
+      await page.locator('.tm-spot[data-spot=tongqian]').dispatchEvent('pointerdown');
+      ok(await page.locator('.tm-spot[data-spot=tongqian]').evaluate((e) => e.classList.contains('is-pressed')), 'press: glow class on');
+      await page.waitForTimeout(520);
+      ok(await page.locator('.tm-spot[data-spot=tongqian]').evaluate((e) => e.classList.contains('show-tip')), 'long-press: tiny tip');
+      await page.locator('.tm-spot[data-spot=tongqian]').dispatchEvent('pointercancel');
+      ok(await page.locator('.tm-spot[data-spot=tongqian]').evaluate((e) => !e.classList.contains('is-pressed')), 'release: glow off');
+    }
+    await page.keyboard.press('Tab');
+    await page.locator('.tm-spot[data-spot=qiantong]').focus();
+    ok(await page.locator('.tm-spot[data-spot=qiantong]').evaluate((e) => e.matches(':focus') && getComputedStyle(e).outlineStyle !== 'none'), 'visible focus ring');
     await page.waitForTimeout(500);
     ok(await page.evaluate(() => {
       const r = document.querySelector('.tm-band').getBoundingClientRect();
@@ -92,7 +125,7 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
     await clear();
     await go(`/space?today=1&t=${tool}`);
     await page.reload(); await page.waitForSelector('#p14-today');
-    if (tool === 'meihua') await page.locator('#p14-today [data-p14="meihua-today"]').click();
+    if (tool === 'meihua') await page.locator('.day-note [data-p14="meihua-today"]').click();
     else {
       await page.locator(`#p14-today .tm-band [data-tool=${tool}]`).first().click();
       await page.waitForSelector(`#p14-today [data-tool-panel=${tool}]`);
