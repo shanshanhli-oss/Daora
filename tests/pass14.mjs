@@ -179,12 +179,14 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
   ok(await page.locator('.p14-methods label').last().locator('input[value=shifu]').count() === 1, 'shifu last');
   {
     const rows = await page.evaluate(() => {
-      const form = document.querySelector('#ask14-form').getBoundingClientRect().width;
+      const form = document.querySelector('#ask14-form .p14-methods').getBoundingClientRect().width; // the methods column (two columns from 1280)
       const rows = [...document.querySelectorAll('.p14-method')].map((r) => ({ w: r.getBoundingClientRect().width, radio: r.querySelector('input').getBoundingClientRect().width }));
       const empty = [...document.querySelectorAll('.p14-method em, .p14-chip, .tm-chips button')].filter((e) => getComputedStyle(e).display !== 'none' && !e.textContent.trim()).length;
-      return { form, rows, empty };
+      const f = document.querySelector('#ask14-form').getBoundingClientRect(); const m = document.querySelector('#ask14-form .p14-methods').getBoundingClientRect(); const q = document.querySelector('#ask14-q').getBoundingClientRect();
+      return { form, rows, empty, twoCol: innerWidth >= 1280 ? m.left > q.right && m.width >= f.width * 0.4 : Math.abs(m.left - q.left) < 6 && m.top > q.bottom };
     });
-    rows.rows.forEach((r) => { ok(r.w >= rows.form * 0.8, 'method row full width'); ok(r.radio <= 24, 'small radio'); });
+    ok(rows.twoCol, 'desktop: question left, methods right; phone: one column');
+    rows.rows.forEach((r) => { ok(r.w >= rows.form * 0.8, 'method row fills its column'); ok(r.radio <= 24, 'small radio'); });
     ok(rows.empty === 0, 'no empty pills');
   }
   if (tag === 'phone') {
