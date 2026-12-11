@@ -129,7 +129,7 @@ export function qimenAskPage() {
   const lines = qimenSummary(plate, focus);
   return `<main id="main" class="p14-page cg-page cg-qimen" data-chart="qimen">${head}
     <div class="cg-summary paper"><p class="eyebrow">${tr('用神', 'Focus')} · ${QIMEN_TOPIC_LABEL[focus.key] || QIMEN_TOPIC_LABEL.时干}</p>${lines.map((l) => `<p class="cg-line">${l}</p>`).join('')}</div>
-    ${qimenBoard(plate, focus)}<p class="muted cg-foot">${tr('起局于', 'Cast at')} ${html(plate.input.clock)} · ${html(plate.input.timeZone || '')}</p>${actions('奇门遁甲', card)}</main>`;
+    ${qimenBoard(plate, focus)}<p class="muted cg-foot">${tr('起局于', 'Cast at')} ${html(plate.input.clock)}${plate.input.timeZone || plate.timeZone ? ` · ${html(plate.input.timeZone || plate.timeZone)}` : ''}</p>${actions('奇门遁甲', card)}</main>`;
 }
 
 export function castCard(cardId, instant = Date.now()) {
