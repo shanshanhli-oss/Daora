@@ -169,12 +169,12 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
   await page.locator('[data-p14="topic"][data-value="工作"]').click();
   {
     const order = await page.locator('.p14-method').evaluateAll((els) => els.map((e) => e.dataset.method));
-    assert.deepEqual(order.slice(3), ['qimen', 'ziwei', 'shifu'].filter((m) => order.slice(3).includes(m)).sort((a, b) => order.indexOf(a) - order.indexOf(b))); checks += 1;
-    assert.deepEqual([...order.slice(3)].sort(), ['qimen', 'shifu', 'ziwei']); checks += 1;
-    ok(['meihua', 'bazi', 'hepan'].includes(order[0]) && ['meihua', 'bazi', 'hepan'].every((m) => order.indexOf(m) < 3), 'built methods first');
-    ok(order.indexOf('qimen') > 2 && order.indexOf('ziwei') > 2 && order.at(-1) === 'shifu', 'coming-soon after, 师傅 last');
-    ok(await page.locator('.p14-method[data-method=qimen] .p14-rec, .p14-method[data-method=ziwei] .p14-rec').count() === 0, 'unbuilt never 推荐');
-    ok(await page.locator('.p14-method[data-method=qimen] input, .p14-method[data-method=ziwei] input').evaluateAll((els) => els.every((e) => !e.checked)), 'unbuilt not pre-selected');
+    // Pass 15: 紫微 and 奇门 are built; 明年 questions now suggest 紫微/八字 first, never 奇门.
+    ok(order.length === 6 && order.at(-1) === 'shifu', 'five methods, 师傅 last');
+    ok(['ziwei', 'bazi'].includes(order[0]), `明年 → 紫微/八字 first (${order.join(',')})`);
+    ok(await page.locator('.p14-method[data-method=qimen] .p14-rec').count() === 0, '奇门 not suggested for 明年');
+    ok(await page.locator('.p14-soon').count() === 0, 'no 即将推出 left');
+    ok(await page.locator('.p14-method[data-method=qimen] svg.p15-mark, .p14-method[data-method=ziwei] svg.p15-mark').count() === 2, '24px marks');
   }
   ok(await page.locator('.p14-methods label').last().locator('input[value=shifu]').count() === 1, 'shifu last');
   {

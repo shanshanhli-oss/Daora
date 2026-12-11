@@ -71,3 +71,5 @@
   .cg-board{grid-auto-rows:minmax(118px,auto)}.cg-cell{font-size:.88rem;padding:8px}.cg-q-board{grid-auto-rows:minmax(140px,auto)}
 }
 @media (prefers-reduced-motion:reduce){.cg-inspector{transition:none}}
+
+.cg-bar .cg-chip,.cg-page .cg-chip,.cg-seg a{color:#3b3328}.cg-bar .cg-chip{background:#FFFCF6}.cg-seg{background:#FFFCF6}.cg-seg a[aria-selected="true"]{color:#2a2214}
