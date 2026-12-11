@@ -222,7 +222,7 @@ try {
     await checkDetail('bazi', 'detail-bazi');
     assert.match(await page.locator('.detail-reading[data-detail="bazi"] .detail-basis').first().innerText(), /月干/);
 
-    await page.evaluate(() => { location.hash = '/ask'; });
+    await page.evaluate(() => { location.hash = '/ask?view=entry'; });
     await page.locator('[data-action="open-tool"]').click();
     await page.locator('[name="question"]').fill('工作上该怎样安排？');
     await page.locator('#question-form button').click();

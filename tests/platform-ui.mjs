@@ -11,7 +11,7 @@ const routes = [
   '/birth',
   '/world',
   '/space',
-  '/ask',
+  '/ask?view=entry',
   '/ask/cast',
   '/ask/hexagram',
   '/ask/reading',
@@ -36,7 +36,7 @@ async function open(page, path) {
     location.hash = hash;
   }, path);
   await page.waitForFunction((expected) => location.hash === '#' + expected, path);
-  await page.waitForFunction((expected) => document.querySelector('#platform')?.dataset.route === expected, path);
+  await page.waitForFunction((expected) => document.querySelector('#platform')?.dataset.route === expected.split('?')[0], path);
 }
 
 try {
@@ -65,7 +65,7 @@ try {
         await page.locator('[data-preset="lin"]').click();
         await page.locator('#birth-form button[type=submit]').click();
         await page.waitForURL('**#/birth');
-        await open(page, '/ask');
+        await open(page, '/ask?view=entry');
         await page.locator('[data-action="open-tool"]').click();
         await page
           .locator('[name="question"]')
@@ -197,7 +197,7 @@ try {
     [[7, 7, 9, 8, 8, 8], /九三：/],
     [[9, 9, 9, 9, 9, 9], /用九：/],
   ]) {
-    await open(page, '/ask');
+    await open(page, '/ask?view=entry');
     await page.locator('[data-action="open-tool"]').click();
     await page.locator('[name="question"]').fill('What could I reflect on today?');
     await page.locator('#question-form button').click();

@@ -42,7 +42,7 @@ import { installRitual, mountRitual, ritualBody, ritualSnapshot } from '../p13/r
 import { canAddProfile, deleteProfile, profiles, questionCards, saveProfile, saveQuestionCard } from '../p13/store.js';
 import { phaseWeights } from '../divination/dayun.js';
 import { masters } from './data/masters-placeholder.json';
-import morning from './assets/s3-shanju-morning.png';
+import morning from './assets/s3-shanju-morning.jpg';
 import hangu from './assets/scene-hangu.jpg';
 import butterfly from './assets/scene-butterfly.jpg';
 import luofu from './assets/scene-luofu.jpg';
@@ -51,6 +51,8 @@ import stars from './assets/bg-ink-stars.jpg';
 import bamboo from './assets/bg-ink-bamboo.jpg';
 import peak from './assets/bg-ink-peak.jpg';
 import { dingJpg as incense } from '../p13/ritual/view.js';
+import { installP14, p14Me, p14Page, p14Today } from '../p14/routes.js';
+import { deleteAllDaora } from '../p14/keys.js';
 
 const portraits = Object.values(import.meta.glob('./assets/masters/avatar-*.jpg', {
   eager: true, import: 'default', query: '?url',
@@ -214,8 +216,8 @@ function figures(lines, moving = []) {
 
 function chrome(path) {
   const localize = (key, zh, en) => key ? t(key) : tr(zh, en);
-  const bottom = journeyNavLinks(journeyNav.slice(0, 4), path, localize, '', true);
-  const extra = journeyNavLinks(journeyNav.slice(4), path, localize);
+  const bottom = journeyNavLinks(journeyNav.slice(0, 5), path, localize, '', true);
+  const extra = journeyNavLinks(journeyNav.slice(5), path, localize);
   const links = journeyNavLinks(journeyNav, path, localize);
   const arrival = ['/', '/transition', '/welcome', '/birth'].includes(path);
   const current = journeyNav.find(([href]) => path === href || path.startsWith(href + '/'));
@@ -259,7 +261,8 @@ function welcomeFormData() {
   if (['filled', 'error', 'unknown'].includes(review) && !state.statement) {
     return { ...sample, ...(review === 'error' ? { birthPlace: null, place: '', placeZh: '', timeZone: '' } : {}), unknownTime: review === 'unknown' };
   }
-  return draft ?? sample;
+  // Real forms start empty; the sample is only an explicit choice (or ?state=filled for reviews).
+  return draft ?? {};
 }
 
 function welcome() {
@@ -631,6 +634,15 @@ const usefulPhase = () => {
   const weights = phaseWeights(state.result?.chart ?? demoSpaceChart);
   return Object.keys(weights).find((key) => weights[key] === 2) || '土';
 };
+function fengshuiEntry() {
+  return `<p class="p14-quiet-row"><a class="quiet" href="#/fengshui">${tr('风水布局 · 看看家里怎么摆', 'Feng shui layout · arranging your home')} →</a></p>`;
+}
+const P14_ROUTES = ['/today', '/today/table', '/today/result', '/ask', '/ask/meihua', '/ask/soon'];
+function p14Html(path) {
+  if (!P14_ROUTES.includes(path)) return null;
+  const body = p14Page(path, { chart: state.result?.chart ?? demoSpaceChart, isExample: exampleChart() });
+  return body == null ? null : `<div class="p14-wrap">${body}</div>`;
+}
 function other(path) {
   if (path === '/fengshui') return head(t('nav.divination'), fengshuiPage(fsSitting || query().get('sit') || ''));
   if (path === '/hepan') return head(tr('因缘盘 · 合盘', 'Compare two charts'), hepanPage(profiles(localStorage), query().get('a') || '', query().get('b') || ''));
@@ -648,7 +660,7 @@ function other(path) {
   }
   if (path === '/chart')
     return state.result && query().get('entry') !== '1'
-      ? chartPage(state)
+      ? chartPage(state) + fengshuiEntry()
       : head(
           t('nav.chart'),
           `<section class="paper">${link('/welcome', tr('填写生辰资料', 'Enter birth details'))}</section>`,
@@ -705,7 +717,7 @@ function other(path) {
     ${link(mastersLink('六爻', '', 'me', entry.no), tr('找师傅细看', 'Talk it through'), 'quiet')}</article>`).join('')}</div>
     <div class="actions">${link('/profiles', tr('档案库', 'Profile library'))} ${link('/cards', tr('问事卡', 'Question cards'))} ${link('/chart/layers', tr('大运流年', 'Cycles and flows'))} ${link('/glossary', tr('术语', 'Glossary'))} ${link('/masters', tr('找师傅', 'Practitioners'))} ${connectLink()}
     <button data-action="motion" aria-pressed="${state.reduced}">${tr('减少动态效果', 'Reduce motion')}</button>
-    <button data-action="delete">${tr('删除我的资料', 'Delete my data')}</button></div></section>`,
+    <button data-action="delete">${tr('删除我的资料', 'Delete my data')}</button></div></section>${p14Me()}`,
     );
   return glossary(path);
 }
@@ -777,6 +789,7 @@ function huluContext() {
     cast: cast ? { name: hexName(cast.base.no) } : null,
   };
 }
+installP14(() => render());
 setupHulu({
   context: huluContext,
   reduced: () => reduced(),
@@ -807,6 +820,7 @@ function render() {
   const firstFortune = path === '/space' && !seenFortunes.has(today) && !['tour', 'intro', 'draw', 'wuxing'].some((key) => query().has(key));
   if (firstFortune) seenFortunes.add(today);
   const isExample = exampleChart();
+  const p14 = p14Html(path);
   const content =
     path === '/'
       ? opening(state.tool)
@@ -819,7 +833,9 @@ function render() {
           : path === '/world'
             ? world()
             : path === '/space'
-              ? space({ rhythm, isExample, day, draw: dailyCard() }) + kinRow(profiles(localStorage))
+              ? space({ rhythm, isExample, day, draw: dailyCard() }) + p14Today(chart, isExample) + kinRow(profiles(localStorage)) + fengshuiEntry()
+              : p14 != null
+                ? p14
               : path.startsWith('/ask')
                 ? ask(path)
                 : path === '/masters'
@@ -1227,9 +1243,8 @@ root.addEventListener('click', (event) => {
       <button data-action="confirm-delete">${tr('确认删除', 'Confirm deletion')}</button>`);
       break;
     case 'confirm-delete':
-      [key, lotStorageKey, 'daora-platform-interest', 'daora-enter-seen-v3', 'daora-lang'].forEach((item) =>
-        localStorage.removeItem(item),
-      );
+      [key, lotStorageKey].forEach((item) => localStorage.removeItem(item));
+      deleteAllDaora(localStorage, sessionStorage);
       Object.assign(state, { result: null, input: null, history: [], question: '', values: [] });
       draft = null;
       cast = null;

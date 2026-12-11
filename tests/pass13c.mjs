@@ -38,7 +38,7 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
   // Type: system stack first, no WenKai/Noto Serif in the UI.
   await go('/space?day=normal');
   const family = await page.evaluate(() => getComputedStyle(document.querySelector('h1, .brand') || document.body).fontFamily);
-  assert.match(family, /^-apple-system, (?:BlinkMacSystemFont|"system-ui"), "SF Pro Text", "SF Pro Display", "PingFang SC", "Daora Inter", "Daora Sans SC", "Noto Sans SC", sans-serif$/);
+  assert.match(family, /^-apple-system, (?:BlinkMacSystemFont|"system-ui"), "SF Pro Text", "SF Pro Display", "PingFang SC", "Daora Inter", "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif$/);
   const serif = await page.evaluate(() => [...document.querySelectorAll('body *')].some((n) => /WenKai|Noto Serif|Songti|Cormorant/.test(getComputedStyle(n).fontFamily)));
   assert.equal(serif, false, 'no serif/kai faces in the UI');
   await shot('20-space');

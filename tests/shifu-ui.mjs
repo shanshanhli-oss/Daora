@@ -61,7 +61,7 @@ try {
               const stack = getComputedStyle(document.querySelector('#shifu')).fontFamily;
               return {
                 overWeight: overWeight.map((element) => element.textContent.trim()),
-                loaded: /^-apple-system/.test(stack) && /PingFang SC/.test(stack) && /Daora Sans SC/.test(stack),
+                loaded: /^-apple-system/.test(stack) && /PingFang SC/.test(stack) && /Noto Sans CJK SC/.test(stack),
               };
             });
             assert.deepEqual(typography.overWeight, [], name);

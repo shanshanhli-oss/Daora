@@ -129,7 +129,7 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
   assert.equal(day.length, 3);
   assert.ok(day.every((c) => PHASE_COLOURS.includes(c)), '日主 in its 五行 colour');
   assert.equal(await page.locator('.space-kin a[href="#/hepan"]').count(), 1);
-  assert.equal(await page.locator('.bottom-nav > a').count(), 4, 'no extra nav items');
+  assert.equal(await page.locator('.bottom-nav > a').count(), 5, 'five tabs: 空间·问·命盘·师傅·我的');
   await noOverflow();
   await shot('06-space-kin');
   await page.locator('.space-kin .kin-card').first().click();

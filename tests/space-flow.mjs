@@ -51,6 +51,10 @@ try {
     await page.locator('.tx-skip').click();
     const form = page.locator('#birth-form');
     await form.waitFor();
+    // Pass 14: a real form starts empty; the sample is an explicit choice.
+    assert.equal(await form.locator('[name=date]').inputValue(), '');
+    await page.locator('[data-preset="lin"]').click();
+    await form.waitFor();
     assert.equal(await form.locator('[name=date]').inputValue(), '1990-06-15');
     assert.equal(await form.locator('[name=time]').inputValue(), '10:30');
     await page.locator('#city-search').fill('北京');

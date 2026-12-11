@@ -99,7 +99,9 @@ export function profilesPage(list, editingId, full, buyNote = false) {
     ${form}<ul class="profile-list">${list.map((item) => `<li class="paper profile-card" data-profile="${html(item.id)}"><div><strong>${html(item.name)}</strong> ${relationTag(item.relation)}
       <p>${html(tr(item.gender, item.gender === '女' ? 'Female' : item.gender === '男' ? 'Male' : ''))} · ${html(item.date)} ${html(item.time || tr('时辰未知', 'time unknown'))} · ${html(tr(item.placeZh || item.place, item.place || item.placeZh))}</p></div>
       <div class="actions"><a class="quiet" href="#/profiles?chart=${encodeURIComponent(item.id)}">${tr('看命盘', 'View chart')}</a><a class="quiet" href="#/profiles?edit=${encodeURIComponent(item.id)}">${tr('编辑', 'Edit')}</a>
-      <button data-action="profile-delete" data-id="${html(item.id)}">${tr('删除', 'Delete')}</button></div></li>`).join('')}</ul>
+      <button data-action="profile-delete" data-id="${html(item.id)}">${tr('删除', 'Delete')}</button></div>
+      ${item.consentAt && (item.relation || '本人') !== '本人' ? `<p class="consent-note muted" data-consent-row><small>${tr(`对方同意保存 · ${html(String(item.consentAt).slice(0, 10))}`, `Consent recorded · ${html(String(item.consentAt).slice(0, 10))}`)}</small>
+      <button class="quiet" data-action="profile-delete" data-revoke data-id="${html(item.id)}">${tr('撤回同意并删除', 'Withdraw consent and delete')}</button></p>` : ''}</li>`).join('')}</ul>
     ${editing ? '' : `<div class="actions"><button class="primary" data-action="profile-new">${tr('新建档案', 'New profile')}</button>
     ${list.length >= 2 ? `<a class="button" href="#/hepan">${tr('因缘盘 · 合盘', 'Compare two charts')}</a>` : ''}
     <a class="quiet" href="shifu.html?role=client&room=demo&lang=${tr('zh-Hans', 'en')}#attach">${tr('带档案去咨询 →', 'Bring profiles to a consultation →')}</a></div>`}</div>`;

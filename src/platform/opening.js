@@ -1,6 +1,6 @@
 import './opening.css';
 import ring from './opening-ring.html?raw';
-import dawn from './assets/s1-luofu-dawn.png';
+import dawn from './assets/s1-luofu-dawn.jpg';
 import { XIANTIAN_RING, TRIGRAMS } from '../divination/core.js';
 import { tr } from './format.js';
 

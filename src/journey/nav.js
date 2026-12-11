@@ -5,15 +5,16 @@ document.addEventListener('click', (event) => {
   if (event.target.closest('a.nav-shifu')) sessionStorage.setItem(visited, 'yes');
 });
 
+// Pass 14: five tabs (空间·问·命盘·师傅·我的). 风水 lives inside 我的空间 and 命盘; the rest fold under 更多.
 export const journeyNav = [
-  ['/space', 'nav.mySpace', '我的空间', 'My Space', '空'],
-  ['/ask', 'nav.oneQuestion', '一事一问', 'One Question', '问'],
+  ['/space', null, '空间', 'Space', '空'],
+  ['/ask', null, '问', 'Ask', '问'],
   ['/chart', 'nav.chart', '命盘', 'My Chart', '盘'],
-  ['/fengshui', 'nav.divination', '风水布局，趋吉避凶', 'Feng Shui Layout · Seek the Auspicious', '宅'],
+  ['/masters', null, '师傅', 'Practitioners', '师'],
+  ['/me', 'nav.me', '我的', 'Me', '我'],
+  ['/fengshui', 'nav.divination', '风水布局', 'Feng Shui Layout', '宅'],
   ['/tongling', 'nav.tongling', '通灵', 'Inner Listening', '灵'],
   ['/ritual', 'nav.ritual', '今日仪式', 'Daily Ritual', '仪'],
-  ['/me', 'nav.me', '我的', 'Me', '我'],
-  ['/masters', null, '师傅', 'Practitioners', '师'],
 ];
 
 /** Long names keep their full text; the tail after 「，」 or 「 · 」 folds away on narrow bars. */

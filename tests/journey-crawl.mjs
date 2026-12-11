@@ -45,6 +45,8 @@ try {
   await page.locator('[data-feature="ask"]').click();
   await page.locator('#feature-intro a').click();
   await checkRoute('/ask');
+  await page.locator('#ask14-form').waitFor(); // pass 14: one-screen 一事一问
+  await page.evaluate(() => { location.hash = '/ask?view=entry'; });
   await action('open-tool').click();
   await page.waitForURL('**#/ask?view=tool');
   await page.locator('[name="question"]').waitFor();

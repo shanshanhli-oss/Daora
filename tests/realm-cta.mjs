@@ -18,7 +18,7 @@ const realms = [
     opened: (page) => page.locator('.method-card').first(),
   },
   {
-    path: '/ask',
+    path: '/ask?view=entry',
     opened: (page) => page.locator('[name="question"]'),
   },
   {

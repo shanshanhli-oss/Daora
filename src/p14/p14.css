@@ -1,0 +1,52 @@
+/* Pass 14 · 今日运势, 台面, 一事一问. Apple fonts; shared 五行 tokens. */
+.p14-wrap{--wood:#6DBE8F;--fire:#E8806A;--earth:#BE8A5C;--metal:#F5A623;--water:#7FA8DC}
+.p14-page{max-width:640px;margin:0 auto;padding:24px 18px 110px}
+.p14-chip{display:inline-block;border:1px solid currentColor;border-radius:999px;padding:2px 10px;font-size:.8rem;opacity:.85}
+.p14-today{max-width:640px;margin:16px auto;padding:0 18px}
+.p14-today-card{display:grid;gap:8px;padding:18px;border-radius:18px;background:rgba(24,22,19,.94);color:#f5efe2;text-decoration:none;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+.p14-today-card.is-drawn{opacity:.88}.p14-today-head{display:flex;justify-content:space-between;align-items:center}
+.p14-today-seals{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.p14-go{margin-left:auto;color:#F5A623}
+.p14-today-card .eyebrow,.p14-today-card small,.p14-today-card .p14-chip{color:#e6dcc8}
+.p14-rel-seals{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}.seal-big{display:grid;justify-items:center;font-size:2rem}.seal-big small{font-size:.75rem}
+.p14-draw-entry{display:grid;gap:10px;justify-items:start}
+.p14-table{max-width:430px;margin:0 auto;padding:12px 0 110px}
+.p14-table-title{font-size:1.25rem;text-align:center;margin:8px 0}
+.tm-scene{position:relative;width:100%;overflow:hidden;border-radius:12px;background:#1d1a16}
+.tm-scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tm-spot{position:absolute;min-width:44px;min-height:44px;border:0;background:transparent;border-radius:12px;cursor:pointer;padding:0}
+.tm-spot span{position:absolute;left:50%;bottom:-1.5em;transform:translateX(-50%);font-size:.75rem;color:#fff8e8;text-shadow:0 1px 3px #000;white-space:nowrap}
+.tm-spot:hover,.tm-spot:focus-visible{outline:2px solid rgba(245,166,35,.85);background:rgba(255,240,200,.12)}
+[data-drawn] .tm-scene{filter:saturate(.6) brightness(.8)}
+.tm-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 12px}
+.p14-chip-btn,.p14-chips button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #c9bfa8;background:#faf6ec;color:#2b2620}
+.p14-chip-btn[aria-pressed=true],.p14-chips button[aria-pressed=true]{background:#2b2620;color:#faf6ec}
+.tm-panel{margin:12px;padding:18px;border-radius:16px;background:rgba(250,246,236,.96);color:#2b2620;display:grid;gap:10px}
+.p14-intent{display:grid;gap:4px}.p14-intent input{min-height:44px;border-radius:10px;border:1px solid #c9bfa8;padding:0 10px}
+.tm-gesture{display:flex;flex-wrap:wrap;gap:10px}.tm-gesture button{min-height:48px}
+.tm-hold{position:relative;overflow:hidden}.tm-hold i{position:absolute;left:0;bottom:0;height:3px;width:0;background:#F5A623}
+.tm-hold.is-holding i{width:100%;transition:width 1.2s linear}
+.tm-lines{display:flex;flex-direction:column-reverse;gap:6px;list-style:none;padding:0;margin:0}
+.tm-lines li{height:8px;border-radius:4px;background:#e5dccb}.tm-lines li.on{background:#2b2620}
+.tm-stalks{display:flex;gap:3px;height:40px;align-items:end}.tm-stalks i{flex:1;height:100%;background:#BE8A5C;border-radius:2px;transition:transform .6s}
+.tm-stalks.is-counting i:nth-child(odd){transform:translateY(-12px) rotate(-4deg)}.tm-stalks.is-counting i:nth-child(4n){transform:translateY(8px)}
+.tm-back{text-align:center}
+.p14-result-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.p14-verse{display:grid;gap:4px;font-size:1.2rem;letter-spacing:.12em}
+.p14-plain small{display:block;opacity:.7}
+.p14-hex{list-style:none;padding:0;margin:0;display:grid;gap:7px;width:120px}
+.p14-hex .yao i{display:block;height:10px;background:#2b2620;border-radius:3px}
+.p14-hex .yin i{background:linear-gradient(90deg,#2b2620 42%,transparent 42% 58%,#2b2620 58%)}
+.p14-hex .moving i{background:#F5A623}.p14-hex .yin.moving i{background:linear-gradient(90deg,#F5A623 42%,transparent 42% 58%,#F5A623 58%)}
+.p14-hexwrap{display:flex;gap:18px;align-items:center}
+.p14-blocks{display:flex;gap:16px}.blk{width:54px;height:28px;border-radius:50% 50% 8px 8px;background:#E8806A}.blk.flat{border-radius:8px;background:#BE8A5C}
+.p14-askform{display:grid;gap:14px}.p14-askform textarea{min-height:96px;border-radius:12px;padding:12px;font:inherit}
+.p14-chips{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0}
+.p14-methods{border:0;padding:0;display:grid;gap:8px}
+.p14-method{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:12px;border:1px solid #e5dccb;min-height:44px}
+.p14-method small{display:block;opacity:.75}.p14-method.is-rec{border-color:#F5A623}
+.p14-soon,.p14-rec{font-style:normal;font-size:.75rem;border-radius:999px;padding:1px 8px;background:#efe6d4}
+.p14-three span{display:flex;gap:8px}.p14-three input{width:5em;min-height:44px}
+.p14-quiet-row{max-width:640px;margin:8px auto;padding:0 18px}
+.p14-reminder{display:grid;gap:10px}
+.p14-banner{position:fixed;left:12px;right:12px;top:12px;z-index:50;padding:14px;border-radius:14px;background:#faf6ec;color:#2b2620;box-shadow:0 8px 24px rgba(0,0,0,.2);text-decoration:none}
+@media (prefers-reduced-motion:reduce){.tm-hold.is-holding i,.tm-stalks i{transition:none}}

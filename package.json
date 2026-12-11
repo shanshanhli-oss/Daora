@@ -45,7 +45,8 @@
     "test:pass13b": "node tests/pass13b.mjs",
     "test:pass13c": "node tests/pass13c.mjs",
     "test:pass13d": "node tests/pass13d.mjs",
-    "test:pass13e": "node tests/pass13e.mjs"
+    "test:pass13e": "node tests/pass13e.mjs",
+    "test:pass14": "node tests/pass14.mjs"
   },
   "dependencies": {
     "iztro": "^2.5.7",

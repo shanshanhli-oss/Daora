@@ -53,7 +53,7 @@ try {
       page.on('pageerror', (error) => errors.push(error.message));
       const url = new URL(base);
       url.searchParams.set('lang', lang);
-      url.hash = '/ask';
+      url.hash = '/ask?view=entry';
       await page.goto(url.href);
       const action = (name) => page.locator(`[data-action="${name}"]`);
       await geometry(page);

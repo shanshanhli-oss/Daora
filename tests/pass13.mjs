@@ -29,7 +29,7 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
     await page.waitForSelector('#main');
   };
   // 4. Name: enter "Summer" over the sample data.
-  await go('/welcome');
+  await go('/welcome?state=filled');
   await page.fill('input[name=name]', 'Summer');
   const gender = page.locator('input[name=gender][value="女"]');
   if (!(await gender.isChecked())) await gender.check({ force: true });

@@ -18,7 +18,7 @@ const chrome = '#platform > .top, .wayfinding > a, .realm-trigger, .bottom-nav, 
 const forbidden = /\b(?:energ(?:y|ies)|accurac(?:y|ies)|accurate(?:ly)?|guarantee[ds]?|doom(?:ed)?|disaster|bad luck|misfortune)\b|[%％]/iu;
 // Pass 13.2: Apple-style system stack first (SF Pro / PingFang are never bundled), Inter as the hosted fallback.
 const firstFace = /^-apple-system, (?:BlinkMacSystemFont|"system-ui"), "SF Pro Text", "SF Pro Display", "PingFang SC", "Daora Inter"/;
-const entries = ['/ask', '/divination', '/chart', '/tongling', '/ritual'];
+const entries = ['/ask?view=entry', '/divination', '/chart', '/tongling', '/ritual'];
 const routes = ['/', '/transition?frame=line', '/welcome?instant=1', '/birth?instant=1', '/world', '/space', ...entries, '/masters'];
 const views = [[390, 844], [1024, 768], [1440, 900]];
 
@@ -114,7 +114,7 @@ try {
         await open(page, base, route);
       }
       if (route === '/divination' || width === 1024 && (entries.includes(route) || route === '/space') ||
-          width === 390 && ['/space', '/ask'].includes(route)) {
+          width === 390 && ['/space', '/ask?view=entry'].includes(route)) {
         await page.screenshot({ path: join(output, `${route.slice(1)}-${width}-after.png`) });
       }
     }

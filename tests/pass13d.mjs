@@ -29,7 +29,7 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
   await page.evaluate((list) => { localStorage.setItem('daora-profiles', JSON.stringify(list)); localStorage.removeItem('daora-session-profile'); }, sample);
 
   // Main chart, for comparison.
-  await go('/welcome');
+  await go('/welcome?state=filled');
   await page.fill('input[name=name]', '示例·林小姐');
   const female = page.locator('input[name=gender][value="女"]');
   if (!(await female.isChecked())) await female.check({ force: true });

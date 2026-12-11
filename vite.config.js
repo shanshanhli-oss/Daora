@@ -25,7 +25,9 @@ export default defineConfig({
         manualChunks(id) {
           if (id.includes('node_modules/three')) return 'three';
           if (id.includes('places.json')) return 'places';
-          if (id.includes('node_modules/iztro') || id.includes('node_modules/lunar-javascript')) return 'charts';
+          // Split so the platform (which only needs the calendar) never downloads iztro.
+          if (id.includes('node_modules/lunar-javascript')) return 'charts';
+          if (id.includes('node_modules/iztro')) return 'ziwei';
         },
       },
     },
