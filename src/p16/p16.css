@@ -93,3 +93,9 @@
 .p16-main,.p16-layout>*{min-width:0}.p16-scroll{max-width:100%}
 .p16-matrix th,.p16-matrix td{box-sizing:border-box}
 @media (max-width:1023px){.p16-cell,.p16-colhead{width:62px;min-width:62px;max-width:62px}.p16-page{padding-left:12px;padding-right:12px}}
+
+:root{--p16-line:rgba(212,175,110,.18);--p16-ivory:#F2E8D5}
+.p16-page .p16-relations.paper,.p16-page .p16-rules.paper{background:#FFFCF6;color:#3b3328}
+.p16-page .p16-relations .muted,.p16-page .p16-rules .muted{color:#6b6052}
+.cg-page .p16-flow{color:#F2E8D5}.cg-page .p16-pill{color:#F2E8D5}.cg-page .p16-crumbs{color:#F2E8D5}
+.zp-lines line{opacity:.7}
