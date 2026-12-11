@@ -123,7 +123,7 @@ const yearGz = (y) => STEMS10[(((y - 4) % 10) + 10) % 10] + BRANCH12[(((y - 4) %
  * 紫微 from the canonical pillar clock ('YYYY-MM-DD HH:MM'). Returns a stable, versioned object (no iztro types).
  * `baziYear` (the 八字 年柱) lets the view explain 立春 vs 正月初一 births.
  */
-export function ziweiFromClock(clock, gender, { today = new Date(), baziYear = '' } = {}) {
+export function ziweiFromClock(clock, gender, { today = new Date(), baziYear = '', cursorDate = null } = {}) {
   const [date, time] = String(clock).split(' ');
   let [y, m, d] = date.split('-').map(Number);
   const [h, min] = (time || '').split(':').map(Number);
@@ -142,8 +142,19 @@ export function ziweiFromClock(clock, gender, { today = new Date(), baziYear = '
       isBody: Boolean(palace.isBodyPalace),
       major: palace.majorStars.map(starBrief), minor: palace.minorStars.map(starBrief), adjective: palace.adjectiveStars.map(starBrief),
       decadal: { range, years: range.length ? [lunar.lunarYear + range[0] - 1, lunar.lunarYear + range[1] - 1] : [] },
+      // Pass 16 专业版 layers
+      isOriginal: Boolean(palace.isOriginalPalace), ages: [...(palace.ages || [])],
+      gods: { changsheng: palace.changsheng12, boshi: palace.boshi12, suiqian: palace.suiqian12, jiangqian: palace.jiangqian12 },
+      selfMutagen: MUTAGENS.filter((m) => chart.palace(i).selfMutaged(m)),
+      flies: chart.palace(i).mutagedPlaces().map((target, k) => ({ mutagen: MUTAGENS[k], to: target ? palaceLabel(target.name) : '' })).filter((f) => f.to),
     };
   });
+  const cursor = cursorDate || today;
+  const layer = (h, kind) => h ? { kind, index: h.index, stem: h.heavenlyStem, branch: h.earthlyBranch, mutagen: [...(h.mutagen || [])], ...(h.nominalAge ? { nominalAge: h.nominalAge } : {}) } : null;
+  const flow = chart.horoscope(new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate(), 12));
+  const layers = { decadal: layer(flow.decadal, 'decadal'), age: layer(flow.age, 'age'), yearly: layer(flow.yearly, 'yearly'), monthly: layer(flow.monthly, 'monthly'), daily: layer(flow.daily, 'daily') };
+  const hourIdx = index === 12 ? 0 : index;
+  const lunarMonth = lunar.isLeap && lunar.lunarDay > 15 ? lunar.lunarMonth + 1 : lunar.lunarMonth;
   return {
     available: true, engine: ZIWEI_ENGINE,
     rules: { yearDivide: '正月初一', leap: '闰月十五日中分', mutagen: '通行全书/中州四化', lateZi: '晚子时入次日' },
@@ -151,6 +162,19 @@ export function ziweiFromClock(clock, gender, { today = new Date(), baziYear = '
     lunarYearGz: yearGz(lunar.lunarYear), yearBoundaryNote: Boolean(baziYear) && baziYear !== yearGz(lunar.lunarYear),
     fiveElementsClass: chart.fiveElementsClass, soul: chart.soul, body: chart.body, gender,
     decadalIndex: horo.decadal?.index ?? -1, yearlyIndex: horo.yearly?.index ?? -1,
-    palaces,
+    palaces, layers, sign: chart.sign, zodiac: chart.zodiac,
+    birthMutagen: palaces.flatMap((p) => [...p.major, ...p.minor].filter((x) => x.mutagen).map((x) => ({ star: x.name, mutagen: x.mutagen, palace: p.name }))),
+    lunarMonth, hourIdx, ziDouJun: palaceAtBranch(palaces, douJun(0, lunarMonth, hourIdx)),
   };
 }
+
+const MUTAGENS = ['禄', '权', '科', '忌'];
+const BRANCH_ORDER = '子丑寅卯辰巳午未申酉戌亥';
+/**
+ * 斗君 (Pass 16): start the year's branch as 正月, count backward to the birth lunar month, then forward to the birth hour.
+ * 子年斗君 = douJun(0, …). Returns the branch.
+ */
+export function douJun(yearBranchIndex, lunarMonth, hourIndex) {
+  return BRANCH_ORDER[(((yearBranchIndex - (lunarMonth - 1) + hourIndex) % 12) + 12) % 12];
+}
+function palaceAtBranch(palaces, branch) { const p = palaces.find((q) => q.branch === branch); return { branch, palace: p ? p.name : '' }; }

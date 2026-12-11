@@ -1,6 +1,7 @@
 /** Lazy 紫微 board (loaded with dynamic import so iztro stays out of the first paint). */
 import { ziweiFromClock } from '../ziwei.js';
 import { tr } from '../platform/format.js';
+import { proBoardHtml, ziweiStrip } from '../p16/ziwei-pro.js';
 import { PALACE_PLAIN, STAR_PLAIN, MUTAGEN_PLAIN, HARSH_STARS, EMPTY_PALACE, html } from './copy.js';
 
 const BRANCHES = '子丑寅卯辰巳午未申酉戌亥';
@@ -68,10 +69,12 @@ let current = null;
 export function mount(host) {
   const d = host.dataset;
   try {
-    const z = ziweiFromClock(d.clock, d.gender, { baziYear: d.baziyear || '' });
+    const z = ziweiFromClock(d.clock, d.gender, { baziYear: d.baziyear || '', cursorDate: d.cursor ? new Date(`${d.cursor}T12:00:00`) : null });
     if (!z.available) { host.innerHTML = `<p class="muted">${tr('请先选择性别。', 'Choose a gender first.')}</p>`; return null; }
     current = z;
-    host.innerHTML = boardHtml(z, { name: d.name, focus: d.focus || '命宫', withs: (d.withs || '').split(',').filter(Boolean), estimate: d.estimate === '1' });
+    host.innerHTML = d.view === 'pro'
+      ? ziweiStrip(z) + proBoardHtml(z, { name: d.name, focus: d.focus || '命宫', mode: d.mode || 'sanhe', godSet: d.godset || 'changsheng', bazi: d.bazi || '', qiyun: d.qiyun || '' })
+      : boardHtml(z, { name: d.name, focus: d.focus || '命宫', withs: (d.withs || '').split(',').filter(Boolean), estimate: d.estimate === '1' });
     host.dataset.ready = '1';
     return z;
   } catch (error) { host.innerHTML = `<p class="muted">${tr('这份档案暂时排不出紫微盘。', 'This profile cannot be charted yet.')}</p>`; return null; }
@@ -79,6 +82,12 @@ export function mount(host) {
 export function select(host, index) {
   if (!current) return;
   const p = current.palaces[Number(index)];
+  if (host.dataset.view === 'pro') {
+    const d = host.dataset; d.focus = p.name;
+    const strip = host.querySelector('.p16-flow')?.outerHTML || '';
+    host.innerHTML = strip + proBoardHtml(current, { name: d.name, focus: p.name, mode: d.mode || 'sanhe', godSet: d.godset || 'changsheng', bazi: d.bazi || '', qiyun: d.qiyun || '' });
+    return;
+  }
   const sf = sanfang(p.branch);
   host.querySelectorAll('.cg-cell').forEach((b) => { const q = current.palaces[Number(b.dataset.index)]; b.classList.toggle('is-selected', q === p); b.classList.toggle('is-sanfang', q !== p && sf.includes(q.branch)); b.setAttribute('aria-pressed', String(q === p)); });
   host.querySelector('[data-inspector-body]').innerHTML = palaceDetail(current, p);

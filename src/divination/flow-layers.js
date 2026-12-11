@@ -6,10 +6,9 @@
 import { Solar } from 'lunar-javascript';
 import { STEMS, BRANCHES, STEM_ELEMENT, BRANCH_ELEMENT, GENERATES, CONTROLS } from './core.js';
 
-const CLASH = ['子午', '丑未', '寅申', '卯酉', '辰戌', '巳亥'];
-const COMBINE = ['子丑', '寅亥', '卯戌', '辰酉', '巳申', '午未'];
-const STEM_COMBINE = ['甲己', '乙庚', '丙辛', '丁壬', '戊癸'];
-const pairIn = (list, a, b) => list.includes(a + b) || list.includes(b + a);
+import { STEM_COMBINE, SIX_COMBINE as COMBINE, SIX_CLASH as CLASH } from './relations.js';
+// Shared relation tables (Pass 16): one source for chartLinks, interactions and the 专业版 matrix.
+const pairIn = (set, a, b) => set.has(a + b);
 
 export function tenGod(dayStem, stem) {
   const self = STEM_ELEMENT[dayStem];

@@ -106,8 +106,7 @@ export function pillarsTable(chart, { compact = false } = {}) {
   <div class="table-scroll"><table><tbody>
   ${row(term('空亡'), (key) => ganzhi(chart.voids[key]))}
   ${row(term('星运'), (key) => (chart.pillars[key] ? term(lifeStage(chart.pillars.day[0], chart.pillars[key][1])) : '—'))}
-  ${row(term('自坐'), (key) => (chart.pillars[key] ? term(lifeStage(...chart.pillars[key])) : '—'))}
-  ${row(term('神煞'), (key) => marks[key].map(term).join(' ') || '—')}</tbody></table></div></details>${masters('四柱', 'Four pillars')}`
+  ${row(term('自坐'), (key) => (chart.pillars[key] ? term(lifeStage(...chart.pillars[key])) : '—'))}</tbody></table></div></details>${masters('四柱', 'Four pillars')}`
     }`;
 }
 
@@ -398,11 +397,7 @@ export function chartPage(state) {
         ${masters('关系', 'Relationships')}`,
       )}
       ${elements(chart, approximate)}${relationships(chart, approximate)}${pattern(chart, approximate)}
-      ${panel(
-        term('神煞'),
-        `<p>${tr('传统文化小注', 'Traditional cultural notes')}</p>
-        <p>${marks.length ? marks.map(term).join(' · ') : tr('此处可留白。', 'This space can stay quiet.')}</p>${masters('神煞', 'Symbolic notes')}`,
-      )}
+      ${'' /* Pass 16: 基础版 hides 神煞 (it lives in the 专业版 matrix, inside [data-classical]). */}
       ${panel(term('六亲'), `<p>${tr('可以从照顾、同伴和责任三个角度想想自己的关系。', 'You might reflect on your relationships through care, companionship and responsibility.')}</p>${masters('六亲', 'Relationships with others')}`)}
       <details class="paper"><summary>${tr('参数', 'Calculation settings')}</summary><p>${html(result.timeZone)} · ${tr('年、月柱按节气；日、时柱按出生地标准时。', 'The year and month follow solar terms. The day and hour follow the birthplace meridian.')}</p>
       <label><input type="checkbox" data-action="monochrome" ${monochrome ? 'checked' : ''}> ${tr('单色模式', 'Monochrome')}</label>

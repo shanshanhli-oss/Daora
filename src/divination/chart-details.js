@@ -1,33 +1,19 @@
 import { LunarUtil, Solar } from 'lunar-javascript';
 import { BRANCHES, STEMS } from './core.js';
+import { pairRelations, RELATION_COPY } from './relations.js';
 
 const mod = (value, length) => ((value % length) + length) % length;
 const cycle = Array.from({ length: 60 }, (_, i) => STEMS[i % 10] + BRANCHES[i % 12]);
-const pairings = [
-  ['合', ['甲己', '乙庚', '丙辛', '丁壬', '戊癸'], 0],
-  ['冲', ['甲庚', '乙辛', '丙壬', '丁癸'], 0],
-  ['合', ['子丑', '寅亥', '卯戌', '辰酉', '巳申', '午未'], 1],
-  ['冲', ['子午', '丑未', '寅申', '卯酉', '辰戌', '巳亥'], 1],
-  ['礼数需留意', ['子卯'], 1],
-  ['势强相争', ['寅巳', '巳申', '申寅'], 1],
-  ['恩义需经营', ['丑戌', '戌未', '未丑'], 1],
-  ['彼此相妨', ['子未', '丑午', '寅巳', '卯辰', '申亥', '酉戌'], 1],
-];
 const stageNames = { 病: '气弱', 死: '静歇', 墓: '入库', 绝: '受气' };
 
+/** Plain natal links, now read from the shared relations module (same output as before Pass 16). */
 export function chartLinks(pillars) {
   const entries = Object.entries(pillars).filter(([, pillar]) => pillar);
   return entries.flatMap(([first, a], index) =>
-    entries.slice(index + 1).flatMap(([second, b]) => {
-      const links = pairings.flatMap(([term, pairs, part]) => {
-        const x = a[part];
-        const y = b[part];
-        return pairs.includes(x + y) || pairs.includes(y + x) ? [{ first, second, term, pair: x + y }] : [];
-      });
-      if (a[1] === b[1] && '辰午酉亥'.includes(a[1]))
-        links.push({ first, second, term: '自我较劲', pair: a[1] + b[1] });
-      return links;
-    }),
+    entries.slice(index + 1).flatMap(([second, b]) =>
+      pairRelations({ key: first, gz: a }, { key: second, gz: b })
+        .map((r) => ({ first, second, term: RELATION_COPY[r.type].legacy, pair: r.part === 'stem' ? a[0] + b[0] : a[1] + b[1] }))
+        .filter((r) => r.term)),
   );
 }
 

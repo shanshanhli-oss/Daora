@@ -7,6 +7,7 @@ import { askHulu } from '../ai/hulu-adapter.js';
 import { castQimen, focusPalace } from '../qimen/engine.js';
 import { STAR_GLOSS, DOOR_GLOSS, DOOR_NOTE, GOD_GLOSS, MARK_GLOSS, LUOSHU_ROWS, QIMEN_TOPIC_LABEL, ziweiTopic, html } from './copy.js';
 import './chart-grid.css';
+import { densityToggle, chartView } from '../p16/p16.js';
 
 const SHICHEN = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
 const store = () => localStorage;
@@ -21,11 +22,12 @@ function subject(state, id) {
   if (p) {
     const unknown = Boolean(p.unknownTime) || !p.time;
     let clock = ''; let baziYear = '';
-    try { const r = computeMingpan(birthInput(profileBirth({ ...p, time: unknown ? '12:00' : p.time, unknownTime: false }))); clock = r.clock; baziYear = r.chart.pillars.year; } catch { /* missing data */ }
-    return { id: p.id, name: p.name, gender: p.gender, clock, baziYear, unknown };
+    let pillars = ''; let qiyun = '';
+    try { const r = computeMingpan(birthInput(profileBirth({ ...p, time: unknown ? '12:00' : p.time, unknownTime: false }))); clock = r.clock; baziYear = r.chart.pillars.year; pillars = Object.values(r.chart.pillars).filter(Boolean).join(' '); qiyun = r.chart.luck?.cycles?.[0]?.startAge ?? ''; } catch { /* missing data */ }
+    return { id: p.id, name: p.name, gender: p.gender, clock, baziYear, unknown, pillars, qiyun };
   }
   if (!state.result) return null;
-  return { id: 'self', name: state.input.name || tr('示例·林小姐', 'Sample · Ms Lin'), gender: state.input.gender, clock: state.result.clock, baziYear: state.result.chart.pillars.year, unknown: Boolean(state.input.unknownTime) };
+  return { id: 'self', name: state.input.name || tr('示例·林小姐', 'Sample · Ms Lin'), gender: state.input.gender, clock: state.result.clock, baziYear: state.result.chart.pillars.year, unknown: Boolean(state.input.unknownTime), pillars: Object.values(state.result.chart.pillars).filter(Boolean).join(' '), qiyun: state.result.chart.luck?.cycles?.[0]?.startAge ?? '' };
 }
 const shiClock = (clock, k) => `${clock.slice(0, 10)} ${String(k === 0 ? 0 : k * 2).padStart(2, '0')}:30`;
 
@@ -34,8 +36,9 @@ export function systemBar(state, sys) {
   const pid = q().get('p') || 'self';
   const chip = (id, label) => `<a class="cg-chip" href="#/chart?sys=${sys}${id === 'self' ? '' : `&p=${html(id)}`}" aria-current="${pid === id}">${html(label)}</a>`;
   const people = `<nav class="cg-people" aria-label="${tr('看谁的盘', 'Whose chart')}">${state.result ? chip('self', state.input.name || tr('我的命盘', 'My chart')) : ''}${list.map((p) => chip(p.id, p.name)).join('')}</nav>`;
-  const seg = `<div class="cg-seg" role="tablist" aria-label="${tr('命盘体系', 'Chart system')}"><a role="tab" href="#/chart${pid !== 'self' ? '' : ''}" aria-selected="${sys !== 'ziwei'}">${tr('八字', 'Ba Zi')}</a><a role="tab" href="#/chart?sys=ziwei${pid !== 'self' ? `&p=${html(pid)}` : ''}" aria-selected="${sys === 'ziwei'}">${tr('紫微', 'Zi Wei')}</a></div>`;
-  return `<div class="cg-bar">${people}${seg}</div>`;
+  const seg = `<div class="cg-seg" role="tablist" aria-label="${tr('命盘体系', 'Chart system')}"><a role="tab" href="#/chart${pid !== 'self' ? `?p=${html(pid)}` : ''}" aria-selected="${sys !== 'ziwei'}">${tr('八字', 'Ba Zi')}</a><a role="tab" href="#/chart?sys=ziwei${pid !== 'self' ? `&p=${html(pid)}` : ''}" aria-selected="${sys === 'ziwei'}">${tr('紫微', 'Zi Wei')}</a></div>`;
+  // Pass 16: 基础 | 专业 sits on the right of the same row as 八字 | 紫微 (no extra bar).
+  return `<div class="cg-bar">${people}<div class="p16-row">${seg}${densityToggle(sys)}</div></div>`;
 }
 
 function ziweiHost(s, { focus = '命宫', withs = [], card = '' } = {}) {
@@ -49,7 +52,13 @@ function ziweiHost(s, { focus = '命宫', withs = [], card = '' } = {}) {
   }
   if (g !== '男' && g !== '女') return `<section class="paper"><p>${tr('紫微排盘需要性别（大限顺逆）。', 'Zi Wei needs a gender to order the decades.')}</p>${['女', '男'].map((x) => `<a class="cg-chip" href="#/chart?sys=ziwei${s.id !== 'self' ? `&p=${html(s.id)}` : ''}&g=${x}">${x}</a>`).join(' ')}</section>`;
   const clock = s.unknown ? shiClock(s.clock, Number(shi)) : s.clock;
-  return `<div id="ziwei-host" class="cg-host" data-clock="${clock}" data-gender="${g}" data-name="${html(s.name)}" data-baziyear="${s.baziYear}" data-focus="${html(focus)}" data-withs="${html(withs.join(','))}" data-estimate="${s.unknown ? '1' : ''}" data-card="${html(card)}" data-profile="${html(s.id)}">
+  const p = q(); const view = card ? 'basic' : chartView();
+  const ly = Number(p.get('ly')) || null; const lm = Number(p.get('lm')) || null; const ld = p.get('ld') || '';
+  const cursor = /^\d{4}-\d{2}-\d{2}$/.test(ld) ? ld : ly ? (lm ? `${lm === 12 ? ly + 1 : ly}-${String(lm === 12 ? 1 : lm + 1).padStart(2, '0')}-15` : `${ly}-07-01`) : '';
+  const mode = ['sanhe', 'sihua', 'feixing'].includes(p.get('zm')) ? p.get('zm') : (localStorage.getItem('daora-ziwei-mode') || 'sanhe');
+  try { if (p.get('zm')) localStorage.setItem('daora-ziwei-mode', mode); } catch { /* ignore */ }
+  const godset = ['changsheng', 'boshi', 'suiqian', 'jiangqian'].includes(p.get('zg')) ? p.get('zg') : 'changsheng';
+  return `<div id="ziwei-host" class="cg-host" data-clock="${clock}" data-gender="${g}" data-name="${html(s.name)}" data-baziyear="${s.baziYear}" data-focus="${html(focus)}" data-withs="${html(withs.join(','))}" data-estimate="${s.unknown ? '1' : ''}" data-card="${html(card)}" data-profile="${html(s.id)}" data-view="${view}" data-mode="${mode}" data-godset="${godset}" data-cursor="${cursor}" data-bazi="${html(s.pillars || '')}" data-qiyun="${s.qiyun ?? ''}">
     <div class="cg-skeleton" aria-busy="true"><p class="muted">${tr('正在排紫微盘……', 'Charting…')}</p><div class="cg-board is-skeleton"></div></div></div>`;
 }
 

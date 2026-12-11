@@ -51,6 +51,7 @@ import stars from './assets/bg-ink-stars.jpg';
 import bamboo from './assets/bg-ink-bamboo.jpg';
 import peak from './assets/bg-ink-peak.jpg';
 import { dingJpg as incense } from '../p13/ritual/view.js';
+import { baziProPage, chartView, afterP16Render, installP16 } from '../p16/p16.js';
 import { P15_ROUTES, p15Page, afterP15Render, installP15, systemBar, ziweiChartPage } from '../p15/p15.js';
 import { afterTodayRender, installP14, p14Me, p14Page, p14Today, setTodayHost, todayDeepLink } from '../p14/routes.js';
 import { deleteAllDaora } from '../p14/keys.js';
@@ -684,7 +685,9 @@ function other(path) {
   if (path === '/chart' && query().get('sys') === 'ziwei') return ziweiChartPage(state);
   if (path === '/chart')
     return state.result && query().get('entry') !== '1'
-      ? systemBar(state, 'bazi') + chartPage(state) + fengshuiEntry()
+      ? chartView() === 'pro'
+        ? `<div class="p16-shell">${systemBar(state, 'bazi')}${baziProPage(state)}</div>`
+        : systemBar(state, 'bazi') + chartPage(state) + fengshuiEntry()
       : head(
           t('nav.chart'),
           `<section class="paper">${link('/welcome', tr('填写生辰资料', 'Enter birth details'))}</section>`,
@@ -815,6 +818,7 @@ function huluContext() {
 }
 installP14(() => render());
 installP15(() => render());
+installP16();
 // The folded 宜/不宜 changes the sheet height without a scroll: keep the scroll fade honest.
 document.addEventListener('toggle', (event) => { if (event.target.closest?.('#space-sheet')) syncSheetFade(sheet()); }, true);
 setupHulu({
@@ -919,6 +923,7 @@ function render() {
   document.title = path === '/' ? 'DAORA' : `${root.querySelector('h1').textContent} · DAORA`;
   afterRenderHulu();
   afterP15Render();
+  afterP16Render();
   afterTodayRender();
 }
 function finishStatement() {
