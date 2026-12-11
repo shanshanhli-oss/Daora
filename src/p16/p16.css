@@ -99,3 +99,6 @@
 .p16-page .p16-relations .muted,.p16-page .p16-rules .muted{color:#6b6052}
 .cg-page .p16-flow{color:#F2E8D5}.cg-page .p16-pill{color:#F2E8D5}.cg-page .p16-crumbs{color:#F2E8D5}
 .zp-lines line{opacity:.7}
+
+.p16-page .p16-relations,.p16-page .p16-rules{background:#FFFCF6!important;background-image:none!important;color:#3b3328!important;border:1px solid rgba(212,175,110,.35)}
+.p16-shell>.cg-bar{max-width:1300px;margin:8px auto 12px;padding:0 14px}
