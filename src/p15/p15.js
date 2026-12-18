@@ -1,3 +1,4 @@
+import { displayName } from '../p13/person.js';
 /** Pass 15: 紫微 on #/chart, /ask/ziwei and /ask/qimen, shared inspector (sheet ≤1023px, sticky side ≥1024px). */
 import { tr } from '../platform/format.js';
 import { computeMingpan } from '../divination/bazi.js';
@@ -27,15 +28,15 @@ function subject(state, id) {
     return { id: p.id, name: p.name, gender: p.gender, clock, baziYear, unknown, pillars, qiyun };
   }
   if (!state.result) return null;
-  return { id: 'self', name: state.input.name || tr('示例·林小姐', 'Sample · Ms Lin'), gender: state.input.gender, clock: state.result.clock, baziYear: state.result.chart.pillars.year, unknown: Boolean(state.input.unknownTime), pillars: Object.values(state.result.chart.pillars).filter(Boolean).join(' '), qiyun: state.result.chart.luck?.cycles?.[0]?.startAge ?? '' };
+  return { id: 'self', name: displayName(state.input, true, tr, tr('我的命盘', 'My chart')), gender: state.input.gender, clock: state.result.clock, baziYear: state.result.chart.pillars.year, unknown: Boolean(state.input.unknownTime), pillars: Object.values(state.result.chart.pillars).filter(Boolean).join(' '), qiyun: state.result.chart.luck?.cycles?.[0]?.startAge ?? '' };
 }
 const shiClock = (clock, k) => `${clock.slice(0, 10)} ${String(k === 0 ? 0 : k * 2).padStart(2, '0')}:30`;
 
 export function systemBar(state, sys) {
-  const list = profiles(store()).filter((p) => p.date);
+  const list = profiles(store()).filter((p) => p.date && !(state.result && p.id === state.input?.selfProfileId));
   const pid = q().get('p') || 'self';
   const chip = (id, label) => `<a class="cg-chip" href="#/chart?sys=${sys}${id === 'self' ? '' : `&p=${html(id)}`}" aria-current="${pid === id}">${html(label)}</a>`;
-  const people = `<nav class="cg-people" aria-label="${tr('看谁的盘', 'Whose chart')}">${state.result ? chip('self', state.input.name || tr('我的命盘', 'My chart')) : ''}${list.map((p) => chip(p.id, p.name)).join('')}</nav>`;
+  const people = `<nav class="cg-people" aria-label="${tr('看谁的盘', 'Whose chart')}">${state.result ? chip('self', displayName(state.input, true, tr, tr('我的命盘', 'My chart'))) : ''}${list.map((p) => chip(p.id, p.name)).join('')}</nav>`;
   const seg = `<div class="cg-seg" role="tablist" aria-label="${tr('命盘体系', 'Chart system')}"><a role="tab" href="#/chart${pid !== 'self' ? `?p=${html(pid)}` : ''}" aria-selected="${sys !== 'ziwei'}">${tr('八字', 'Ba Zi')}</a><a role="tab" href="#/chart?sys=ziwei${pid !== 'self' ? `&p=${html(pid)}` : ''}" aria-selected="${sys === 'ziwei'}">${tr('紫微', 'Zi Wei')}</a></div>`;
   // Pass 16: 基础 | 专业 sits on the right of the same row as 八字 | 紫微 (no extra bar).
   return `<div class="cg-bar">${people}<div class="p16-row">${seg}${densityToggle(sys)}</div></div>`;

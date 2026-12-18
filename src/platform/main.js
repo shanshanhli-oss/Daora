@@ -34,9 +34,9 @@ import { chartPage } from './chart.js';
 import { chartTerms, english, ganzhi, html, setLanguage, sharedTerms, t, tr } from './format.js';
 import { bindPlacePicker, promptForPlace } from './place-picker.js';
 import { birthFields, captureBirth, updateBirthFields, validateBirth } from './birth-entry.js';
-import { birthInput } from './birth-input.js';
+import { birthInput, profileBirth } from './birth-input.js';
 import { linSample } from './data/lin-sample.js';
-import { displayName } from '../p13/person.js';
+import { displayName, userName, SAMPLE_NAMES } from '../p13/person.js';
 import { fengshuiPage, hepanPage, kinRow, layersPage, profileChartView, profilesPage, questionCardsPage } from '../p13/pages.js';
 import { installRitual, mountRitual, ritualBody, ritualSnapshot } from '../p13/ritual/controller.js';
 import { canAddProfile, deleteProfile, profiles, questionCards, saveProfile, saveQuestionCard } from '../p13/store.js';
@@ -95,6 +95,29 @@ const state = {
   ritualDone: false,
   listeningDone: false,
 };
+/**
+ * 本人 sync (name bug, 2026-12-18): a profile saved as 本人 is the user's own chart. It replaces the main chart when the
+ * main chart is still the sample (or missing), or when the main chart was taken from that same profile. A chart the user
+ * entered by hand on the welcome form is never overwritten by a profile.
+ */
+function selfIsSample() {
+  const preset = presets[state.input?.preset];
+  return !state.result || Boolean(preset && ['date', 'time', 'timeZone', 'gender'].every((field) => state.input[field] === preset[field]) && !userName(state.input));
+}
+function adoptSelfProfile(profile) {
+  if (!profile || (profile.relation || '本人') !== '本人' || !profile.date) return false;
+  if (!(selfIsSample() || state.input?.selfProfileId === profile.id || (state.result && !userName(state.input) && !state.input?.preset))) return false;
+  try {
+    // An unnamed chart entered by hand keeps its own birth data and only takes the name.
+    const keepOwnBirth = Boolean(state.result && !userName(state.input) && !state.input?.preset && !selfIsSample());
+    const input = keepOwnBirth ? { ...state.input, name: profile.name } : { ...profileBirth(profile), name: profile.name, selfProfileId: profile.id };
+    state.result = computeMingpan(birthInput(input));
+    state.input = draft = input;
+    state.alternate = false;
+    persist();
+    return true;
+  } catch { return false; }
+}
 const persist = () =>
   localStorage.setItem(key, JSON.stringify({ input: state.input, result: state.result, history: state.history }));
 const route = () => (location.hash.slice(1) || '/').split('?')[0].replace(/\/$/, '') || '/';
@@ -171,6 +194,9 @@ const presets = {
   },
 };
 let draft = state.input;
+// Returning users: a sample chart left in place while a 本人 profile was saved earlier → show that profile.
+{ const self = profiles(localStorage).find((p) => (p.relation || '本人') === '本人' && p.name && !SAMPLE_NAMES.includes(p.name));
+  if (self && state.input?.preset && !state.input?.keepSample && selfIsSample()) adoptSelfProfile(self); }
 let timer;
 let cast;
 let castMeta;
@@ -1476,6 +1502,9 @@ root.addEventListener('submit', (event) => {
     if (!result) return;
     const returning = Boolean(state.result);
     state.input = draft = capture(form);
+    // Choosing a sample on purpose keeps it, even when a 本人 profile exists.
+    if (state.input.preset && (!state.input.name || SAMPLE_NAMES.includes(String(state.input.name).trim()))) state.input.keepSample = true;
+    if (state.input.name && SAMPLE_NAMES.includes(String(state.input.name).trim()) && !form.dataset.birthPreset) state.input.name = '';
     state.result = result;
     state.alternate = false;
     state.tab = 'chart';
@@ -1494,6 +1523,7 @@ root.addEventListener('submit', (event) => {
     if (!form.elements.name.reportValidity() || !validateBirth(form) || !updateBirthFields(form)) return;
     const saved = saveProfile(localStorage, { id: form.dataset.id, name: fields.get('name'), relation: fields.get('relation'), consent: fields.get('consent') === 'on', ...captureBirth(form) });
     if (saved.reason === 'consent') { const line = form.querySelector('[data-consent]'); line.hidden = false; line.querySelector('input').required = true; line.querySelector('input').focus(); return; }
+    if (saved.ok) adoptSelfProfile(saved.profile);
     location.hash = saved.ok ? '/profiles' : '/profiles?upgrade=1';
   } else if (form.id === 'hepan-form') {
     location.hash = `/hepan?a=${encodeURIComponent(fields.get('a'))}&b=${encodeURIComponent(fields.get('b'))}`;

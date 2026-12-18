@@ -7,7 +7,8 @@ export function userName(input) {
 export function displayName(input, hasResult, tr, fallback) {
   const own = userName(input);
   if (own) return own;
-  if (!hasResult || input?.preset === 'lin') return tr('示例·林小姐', 'Example · Ms Lin');
+  // The sample label belongs to the sample choice only; a chart entered by hand without a name gets the neutral fallback.
+  if (input?.preset === 'lin' || (!hasResult && !input?.preset)) return tr('示例·林小姐', 'Example · Ms Lin');
   if (input?.preset === 'chen') return tr('示例·陈先生', 'Example · Mr Chen');
   return fallback;
 }

@@ -1,3 +1,4 @@
+import { displayName } from '../p13/person.js';
 /** Pass 16: 基础 | 专业 for #/chart (八字 问真-level matrix, shared 时运 cursor) and the 紫微 专业版 board. */
 import { tr, html } from '../platform/format.js';
 import { calendarFacts } from '../divination/calendar.js';
@@ -177,7 +178,7 @@ export function baziProPage(state) {
     [tr('命宫', 'Life palace'), p.hour ? c.minggong : null], [tr('身宫', 'Body palace'), p.hour ? shenGong(result.clock, input.ziRule) : null], [tr('胎元', 'Conception'), c.taiyuan], [tr('胎息', 'Breath'), taiXi(p.day)],
   ];
   return `<main id="main" class="chart-page p16-page" data-view="pro">
-    <header class="p16-head"><h1 class="p16-name">${html(input.name || tr('我的命盘', 'My chart'))} ${gender ? `<span class="p16-tag" title="${tr('传统称男命为乾造、女命为坤造，用于排大运顺逆', 'Traditional labels for the luck direction')}">${gender}</span>` : ''} <small>${tr('属', '')}${html(c.zodiac || '')}</small></h1>
+    <header class="p16-head"><h1 class="p16-name">${html(displayName(input, true, tr, tr('我的命盘', 'My chart')))} ${gender ? `<span class="p16-tag" title="${tr('传统称男命为乾造、女命为坤造，用于排大运顺逆', 'Traditional labels for the luck direction')}">${gender}</span>` : ''} <small>${tr('属', '')}${html(c.zodiac || '')}</small></h1>
       <p class="muted">${html(input.date)} ${input.unknownTime ? tr('时辰不详', 'hour unknown') : html(input.time)} · ${html(tr(input.placeZh || input.place, input.place))}</p>
       <p>${tr('日主', 'Day master')} ${p.day[0]} · ${now(c, flow)}</p>
       <div class="actions"><a class="button primary" href="#/ask?view=tool&amp;from=mingpan">${tr('就这份命盘问一件事', 'Ask one question about this chart')} →</a></div>
