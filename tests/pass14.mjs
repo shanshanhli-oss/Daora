@@ -28,7 +28,7 @@ for (const [width, height, tag] of [[390, 844, 'phone'], [1440, 900, 'desktop']]
   // ONE 今日运势: it opens on the first visit of the day with the 台面 band first under the title.
   ok(await page.locator('#p14-today').count() === 1, 'exactly one 今日运势 block');
   ok(await page.locator('#fortune-title').count() === 1 && (await page.locator('#fortune-title').innerText()).includes('今日运势'), 'one 今日运势 title');
-  ok(await page.locator('text=今日运势').evaluateAll((els) => els.filter((e) => e.offsetParent && /^今日运势$/.test(e.textContent.trim())).length) === 1, 'no second 今日运势 card');
+  ok(await page.locator('text=今日运势').evaluateAll((els) => els.filter((e) => e.offsetParent && /^！?今日运势$/.test(e.textContent.trim())).length) === 1, 'no second 今日运势 card');
   ok(await page.locator('.day-note[data-sheet=rhythm]').evaluate((el) => !el.hidden), 'opens on first visit');
   ok(await page.locator('.p14-title-row:has(#fortune-title) + #p14-today > .tm-band:first-child').count() === 1, 'band directly under the title');
   ok(await page.locator('.fortune-template').evaluate((d) => !d.open), 'template folded before the draw');

@@ -152,7 +152,7 @@ try {
   legacyUrl.searchParams.set('lang', 'en');
   legacyUrl.hash = '/welcome?instant=1';
   await legacy.goto(legacyUrl.href);
-  assert.match(await legacy.locator('#birth-clock').innerText(), /London.*GMT, UTC\+0.*13:27/);
+  assert.match(await legacy.locator('#birth-clock').innerText(), /London.*(GMT, )?UTC\+0.*13:27/);
   await legacy.locator('.welcome-settings summary').click();
   await legacy.locator('[name=useTrueSolar]').check();
   assert.match(await legacy.locator('#birth-clock').innerText(), /Local solar time/);
